@@ -38,6 +38,9 @@ export const maxDuration = 60
 
 const TIMEOUT_MS = 12_000
 
+/** Pause before re-running a failed check. See the retry in GET. */
+const RETRY_DELAY_MS = 15_000
+
 /** Balance below this is reported as unhealthy. At roughly $1/day of DataForSEO spend
  *  this is about a week of notice — enough to top up before tools start failing, which
  *  is the same silent death as an expired key. */
@@ -221,14 +224,32 @@ export async function GET(req: NextRequest) {
 
   // Parallel, and each already catches its own failure — one dead provider must not hide
   // the state of the other five, which is exactly what a sequential run would do.
-  const checks = await Promise.all([
-    checkDatabase(),
-    checkLLM(),
-    checkDataForSEO(),
-    checkAuthority(),
-    checkRedis(),
-    checkPageSpeed(),
-  ])
+  const all = [checkDatabase, checkLLM, checkDataForSEO, checkAuthority, checkRedis, checkPageSpeed]
+  const first = await Promise.all(all.map(c => c()))
+
+  // One retry for whatever failed, after a pause, before anything is alerted.
+  //
+  // DataForSEO drops connections for a few seconds at a time: "fetch failed" in under 300ms,
+  // no HTTP status at all, on 2026-11-16, 12-07 and 12-14 — every one the Monday 06:00 run —
+  // and the next run six hours later passed each time. An email for a blip that has already
+  // cleared is one more reason to stop reading these, which is the failure this route exists
+  // to prevent. A real outage — expired key, empty balance, retired endpoint — is still there
+  // 15s later, so it alerts exactly as before.
+  //
+  // A recovered check is recorded as ok but keeps its first error in `detail`, so the blips
+  // stay visible in CronRun history rather than vanishing. Budget: 12s + 15s + 12s inside
+  // maxDuration 60.
+  let checks = first
+  if (first.some(c => !c.ok)) {
+    await new Promise(r => setTimeout(r, RETRY_DELAY_MS))
+    checks = await Promise.all(
+      first.map(async (c, i) => {
+        if (c.ok) return c
+        const again = await all[i]()
+        return again.ok ? { ...again, detail: `${again.detail} (recovered on retry; first: ${c.detail})` } : again
+      })
+    )
+  }
 
   const failed = checks.filter(c => !c.ok)
   const healthy = failed.length === 0
