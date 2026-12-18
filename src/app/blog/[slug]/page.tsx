@@ -7,6 +7,7 @@ import { getAllPosts, getPost, getRelatedPosts } from '@/lib/blog'
 import { PageHeader } from '@/components/page-header'
 import { BlogSubscribeForm } from '@/components/blog-subscribe-form'
 import { extractFaqPairs, buildFaqJsonLd, buildArticleJsonLd } from '@/lib/faq-schema'
+import { authorPath, getAuthorByName } from '@/lib/authors'
 import { ProductHuntBadge } from '@/components/product-hunt-badge'
 
 /**
@@ -64,6 +65,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     Promise.resolve(post.contentType === 'html' ? extractFaqPairs(post.content) : []),
   ])
 
+  const author = getAuthorByName(post.author)
+  const longDate = (iso: string) =>
+    new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+
   return (
     <div className="min-h-screen bg-white">
       <script
@@ -83,14 +88,17 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           ← Back to Blog
         </Link>
 
-        <div className="flex items-center gap-3 mb-5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-5">
           <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${CATEGORY_COLORS[post.category] ?? 'bg-slate-100 text-slate-600'}`}>
             {post.category}
           </span>
           <span className="text-xs text-slate-400">{post.readingTime}</span>
           <span className="text-xs text-slate-400">
-            {new Date(post.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+            {longDate(post.date)}
           </span>
+          {post.updated !== post.date && (
+            <span className="text-xs text-slate-400">Last updated {longDate(post.updated)}</span>
+          )}
         </div>
 
         <h1 className="text-3xl font-black tracking-tight text-slate-900 leading-tight mb-6">
@@ -106,7 +114,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             {post.author.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
           </div>
           <div className="flex-1">
-            <p className="text-sm font-semibold text-slate-900">{post.author}</p>
+            <p className="text-sm font-semibold text-slate-900">
+              {author
+                ? <Link href={authorPath(author)} rel="author" className="hover:text-blue-700 hover:underline">{post.author}</Link>
+                : post.author}
+            </p>
             <p className="text-xs text-slate-400">{post.authorTitle}</p>
           </div>
           <div className="flex items-center gap-3">

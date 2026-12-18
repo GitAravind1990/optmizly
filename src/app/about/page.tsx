@@ -85,7 +85,7 @@ export default function AboutPage() {
               A
             </div>
             <div>
-              <div className="font-bold text-slate-900">Aravindraj</div>
+              <Link href="/authors/aravindraj" className="font-bold text-slate-900 hover:text-brand-600 hover:underline">Aravindraj</Link>
               <div className="text-sm text-slate-500">Founder — design, code, support and the replies</div>
             </div>
           </div>
