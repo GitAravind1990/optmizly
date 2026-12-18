@@ -1,3 +1,5 @@
+import { authorRef, getAuthorByName } from './authors'
+
 const APP_URL = 'https://optmizly.com'
 
 export interface ArticleSchemaProps {
@@ -14,6 +16,7 @@ export interface ArticleSchemaProps {
 }
 
 export function buildArticleJsonLd({ slug, title, description, date, modified, author, tags }: ArticleSchemaProps): string {
+  const known = getAuthorByName(author)
   return JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -23,7 +26,8 @@ export function buildArticleJsonLd({ slug, title, description, date, modified, a
     dateModified: modified ?? date,
     url: `${APP_URL}/blog/${slug}`,
     mainEntityOfPage: { '@type': 'WebPage', '@id': `${APP_URL}/blog/${slug}` },
-    author: { '@type': 'Person', name: author, url: APP_URL },
+    // The homepage used to stand in as the author's URL, which says the person is the site.
+    author: known ? authorRef(known) : { '@type': 'Person', name: author },
     publisher: {
       '@type': 'Organization',
       name: 'Optmizly',

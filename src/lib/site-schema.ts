@@ -74,13 +74,17 @@ export function buildPageGraph(opts: {
   dateModified?: string
   breadcrumb?: Array<{ name: string; path: string }>
   extra?: Array<Record<string, unknown>>
+  /** A more specific WebPage subtype, where one fits. */
+  pageType?: 'WebPage' | 'ProfilePage'
+  /** What the page is about, as a reference to a node in `extra`. */
+  mainEntity?: { '@id': string }
 }): string {
   const url = `${APP_URL}${opts.path === '/' ? '' : opts.path}`
   const graph: Array<Record<string, unknown>> = [
     { ...organizationNode },
     { ...websiteNode },
     {
-      '@type': 'WebPage',
+      '@type': opts.pageType ?? 'WebPage',
       '@id': `${url}#webpage`,
       url,
       name: opts.name,
@@ -89,6 +93,7 @@ export function buildPageGraph(opts: {
       datePublished: opts.datePublished ?? SITE_PUBLISHED,
       dateModified: opts.dateModified ?? SITE_MODIFIED,
       inLanguage: 'en',
+      ...(opts.mainEntity ? { mainEntity: opts.mainEntity } : {}),
     },
   ]
 

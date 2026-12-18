@@ -1,5 +1,6 @@
 ﻿import { MetadataRoute } from 'next'
 import { getAllPosts } from '@/lib/blog'
+import { AUTHORS, authorPath } from '@/lib/authors'
 import { PRICING_UPDATED } from '@/lib/pricing-faq'
 import { EXTENSION_PRIVACY_UPDATED } from '@/lib/legal'
 import { METHODOLOGY_UPDATED } from '@/lib/content-score'
@@ -76,6 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Above the legal pages: these two carry the trust signals a first-time visitor and an
     // AI crawler both look for — who builds this, and how to reach them.
     { url: `${APP_URL}/about`, changeFrequency: 'monthly', priority: 0.6 },
+    ...AUTHORS.map(a => ({ url: `${APP_URL}${authorPath(a)}`, changeFrequency: 'monthly' as const, priority: 0.5 })),
     { url: `${APP_URL}/contact`, changeFrequency: 'yearly', priority: 0.5 },
     { url: `${APP_URL}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
     // Linked from the Chrome Web Store listing, so it is reachable from outside the site and
