@@ -1,5 +1,6 @@
 ﻿'use client'
 
+import { SCORE_DIMS } from './content-score'
 import { AUDIT_FRAMEWORK } from '@/lib/seo-audit/framework'
 import { parseDataQuality } from '@/lib/competitor-spy-quality'
 import { MAGIC_MAX_KD, MAGIC_MIN_VOLUME, isMagicCandidate, isBrandQuery, parseTopDomains } from '@/lib/magic-keywords'
@@ -354,17 +355,6 @@ type AnalysisResult = {
   quick_wins: string[]; entity_gaps: string[]; llm_citation_tip: string
 }
 
-const SCORE_DIMS = [
-  { key: 'technical_seo',          label: 'Technical SEO',      weight: '10%' },
-  { key: 'on_page_seo',            label: 'On-Page SEO',        weight: '20%' },
-  { key: 'entity_optimization',    label: 'Entity Optimization', weight: '15%' },
-  { key: 'eeat_signals',           label: 'E-E-A-T Signals',    weight: '15%' },
-  { key: 'semantic_richness',      label: 'Semantic Richness',   weight: '10%' },
-  { key: 'llm_citation_triggers',  label: 'LLM Citation',       weight: '20%' },
-  { key: 'structured_data',        label: 'Structured Data',    weight: '5%'  },
-  { key: 'authority_reinforcement',label: 'Authority',          weight: '5%'  },
-]
-
 export function exportScoresCSV(data: AnalysisResult) {
   const rows: string[][] = [
     ['CONTENT ANALYSIS REPORT'],
@@ -373,7 +363,7 @@ export function exportScoresCSV(data: AnalysisResult) {
     [''],
     ['SCORE BREAKDOWN'],
     ['Dimension', 'Score', 'Weight'],
-    ...SCORE_DIMS.map(d => [d.label, String(data.scores?.[d.key] ?? 0), d.weight]),
+    ...SCORE_DIMS.map(d => [d.label, String(data.scores?.[d.key] ?? 0), `${d.weight}%`]),
     [''],
     ['TOP ISSUES'],
     ['Issue', 'Impact', 'Category', 'Fix'],
@@ -392,7 +382,7 @@ export function exportScoresPDF(data: AnalysisResult) {
   const dimRows = SCORE_DIMS.map(d => {
     const v = data.scores?.[d.key] ?? 0
     const bar = '█'.repeat(Math.round(v / 10)) + '░'.repeat(10 - Math.round(v / 10))
-    return `<tr><td>${d.label}</td><td style="font-family:monospace;font-size:10px;letter-spacing:-1px">${bar}</td><td style="text-align:right"><strong>${v}</strong>/100</td><td style="color:#6b7280;font-size:10px">${d.weight}</td></tr>`
+    return `<tr><td>${d.label}</td><td style="font-family:monospace;font-size:10px;letter-spacing:-1px">${bar}</td><td style="text-align:right"><strong>${v}</strong>/100</td><td style="color:#6b7280;font-size:10px">${d.weight}%</td></tr>`
   }).join('')
   const issueRows = (data.top_issues ?? []).map(i => `<tr><td>${i.issue}</td><td><span class="badge ${i.impact}">${i.impact}</span></td><td style="font-size:10px;color:#6b7280">${i.category}</td><td style="font-size:10px">${i.fix}</td></tr>`).join('')
   downloadPDF('Optmizly Content Score', `

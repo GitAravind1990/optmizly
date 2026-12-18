@@ -2,6 +2,7 @@
 import { getAllPosts } from '@/lib/blog'
 import { PRICING_UPDATED } from '@/lib/pricing-faq'
 import { EXTENSION_PRIVACY_UPDATED } from '@/lib/legal'
+import { METHODOLOGY_UPDATED } from '@/lib/content-score'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://optmizly.com'
 
@@ -70,6 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${APP_URL}/tools/ai-search-readiness`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${APP_URL}/tools/ai-regex`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${APP_URL}/tools/eeat`, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${APP_URL}/methodology`, lastModified: new Date(`${METHODOLOGY_UPDATED}T00:00:00Z`), changeFrequency: 'monthly', priority: 0.6 },
     ...posts,
     // Above the legal pages: these two carry the trust signals a first-time visitor and an
     // AI crawler both look for — who builds this, and how to reach them.

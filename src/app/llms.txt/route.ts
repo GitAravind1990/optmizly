@@ -69,6 +69,7 @@ ${guides}
 ## Optional
 
 - [About](${APP_URL}/about): Who builds Optmizly, why it exists, and an honest account of how early it is.
+- [Scoring methodology](${APP_URL}/methodology): How the content score and E-E-A-T score are calculated, and what they cannot tell you.
 - [Contact](${APP_URL}/contact): How to reach support, billing, privacy and security.
 - [Privacy Policy](${APP_URL}/privacy): What data is collected, which sub-processors receive it, and how long it is kept.
 - [Terms of Service](${APP_URL}/terms): Plan limits, billing frequency and cancellation behaviour.

@@ -117,6 +117,7 @@ export default function AboutPage() {
         </section>
 
         <div className="flex gap-6 border-t border-slate-200 pt-8 text-sm text-slate-400">
+          <Link href="/methodology" className="hover:text-slate-700">How we score</Link>
           <Link href="/contact" className="hover:text-slate-700">Contact</Link>
           <Link href="/privacy" className="hover:text-slate-700">Privacy Policy</Link>
           <Link href="/terms" className="hover:text-slate-700">Terms of Service</Link>
