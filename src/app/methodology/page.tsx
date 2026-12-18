@@ -84,7 +84,9 @@ export default function MethodologyPage() {
           <span className="text-slate-600">Methodology</span>
         </nav>
 
-        <h1 className="mb-4 text-4xl font-black tracking-tight text-slate-900">{TITLE}</h1>
+        <h1 className="mb-4 text-4xl font-black tracking-tight text-slate-900">
+          How We Score Content and <span className="whitespace-nowrap">E-E-A-T</span>
+        </h1>
         <p className="mb-4 text-lg leading-relaxed text-slate-600">
           An AI model reads your content and scores each part of it from 0 to 100. For the content
           score, our code then combines eight of those scores using fixed weights. For the E-E-A-T
