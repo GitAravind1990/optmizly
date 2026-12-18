@@ -50,3 +50,6 @@ video/
 
 # Outreach audit output: third-party sites and findings, not for the public repo
 outreach/
+
+# Previous versions saved by scripts/publish-draft.mjs
+.post-backups/

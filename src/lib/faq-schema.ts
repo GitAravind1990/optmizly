@@ -47,7 +47,29 @@ function stripHtml(html: string): string {
   return html
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
+    // Inline tags become spaces, so "<a>score</a>, then" would read "score , then".
+    .replace(/ ([.,;:!?)])/g, '$1')
     .trim()
+}
+
+const MAX_ANSWER_CHARS = 500
+
+/**
+ * As many whole paragraphs as fit. This used to be a plain slice(0, 500), which published
+ * answers ending mid-word ("your site's reputation and th") in the markup an answer engine
+ * quotes from. A first paragraph that is too long on its own is cut after a sentence.
+ */
+function fitAnswer(paragraphs: string[]): string {
+  let out = ''
+  for (const p of paragraphs) {
+    const next = out ? `${out} ${p}` : p
+    if (next.length > MAX_ANSWER_CHARS) break
+    out = next
+  }
+  if (out || !paragraphs.length) return out
+  const head = paragraphs[0].slice(0, MAX_ANSWER_CHARS + 1)
+  const sentence = head.match(/^[\s\S]*[.!?](?=\s)/)?.[0]
+  return sentence ?? head.slice(0, Math.max(head.lastIndexOf(' '), 1)).trim()
 }
 
 export function extractFaqPairs(html: string): FaqPair[] {
@@ -64,12 +86,7 @@ export function extractFaqPairs(html: string): FaqPair[] {
     const bodyHtml = h2Match[2].trim()
     // Take the first 1–3 paragraphs as the answer
     const paraMatches = [...bodyHtml.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
-    const answerText = paraMatches
-      .slice(0, 3)
-      .map(m => stripHtml(m[1]))
-      .join(' ')
-      .slice(0, 500)
-      .trim()
+    const answerText = fitAnswer(paraMatches.slice(0, 3).map(m => stripHtml(m[1])).filter(Boolean))
 
     if (question && answerText) {
       pairs.push({ question, answer: answerText })
