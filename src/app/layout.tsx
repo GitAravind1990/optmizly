@@ -6,8 +6,7 @@ import { PHProvider } from '@/components/posthog-provider'
 import { PostHogUserIdentity } from '@/components/posthog-user-identity'
 import { ReferralCapture } from '@/components/referral-capture'
 import { Suspense } from 'react'
-import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
+import { VercelAnalytics } from '@/components/vercel-analytics'
 import localFont from 'next/font/local'
 import { headers } from 'next/headers'
 import './globals.css'
@@ -100,8 +99,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {clarityId && <Clarity projectId={clarityId} nonce={nonce} />}
           </ClerkProviderWrapper>
         </PHProvider>
-        <Analytics />
-        <SpeedInsights />
+        <VercelAnalytics />
       </body>
     </html>
   )

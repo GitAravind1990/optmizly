@@ -281,7 +281,8 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
       {/* ── Result ── */}
       <div ref={resultRef} aria-live="polite">
         {report && (
-          <div style={{
+          // Kept out of session recordings: the report names the site that was audited.
+          <div className="ph-no-capture" data-clarity-mask="True" style={{
             marginTop: 28, background: '#fff', border: `1px solid ${T.line}`,
             borderRadius: 24, overflow: 'hidden', boxShadow: '0 20px 50px -24px rgba(11,17,32,0.18)',
             textAlign: 'left',

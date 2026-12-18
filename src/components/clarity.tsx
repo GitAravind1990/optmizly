@@ -22,6 +22,9 @@ import { useEffect, useState } from 'react'
  */
 export function Clarity({ projectId, nonce }: { projectId: string; nonce?: string }) {
   const [consented, setConsented] = useState(false)
+  // Clarity records the page URL and offers no hook to edit it, so a page opened with an
+  // address to audit (`?url=`, from the Chrome extension) is not recorded at all.
+  const [carriesAuditUrl, setCarriesAuditUrl] = useState(true)
 
   useEffect(() => {
     function read() {
@@ -32,6 +35,7 @@ export function Clarity({ projectId, nonce }: { projectId: string; nonce?: strin
         setConsented(false)
       }
     }
+    setCarriesAuditUrl(new URLSearchParams(window.location.search).has('url'))
     read()
     window.addEventListener('cookie-consent-change', read)
     // Another tab accepting or declining counts too; `storage` only fires cross-tab.
@@ -45,7 +49,7 @@ export function Clarity({ projectId, nonce }: { projectId: string; nonce?: strin
   // The id lands inside a script body, so it is checked rather than trusted. It is our own
   // env var and not user input, but a stray quote would either break every page's JS or, if
   // the value were ever set from somewhere less controlled, close the string and run.
-  if (!consented || !/^[a-z0-9]{1,32}$/i.test(projectId)) return null
+  if (!consented || carriesAuditUrl || !/^[a-z0-9]{1,32}$/i.test(projectId)) return null
 
   return (
     <Script id="ms-clarity" nonce={nonce} strategy="afterInteractive">

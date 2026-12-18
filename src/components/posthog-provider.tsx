@@ -4,6 +4,7 @@ import posthog from 'posthog-js'
 import { PostHogProvider } from 'posthog-js/react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, Suspense } from 'react'
+import { scrubAuditUrl, scrubDeep } from '@/lib/analytics-scrub'
 
 // Store utm/ref params in sessionStorage so signup_completed can read them
 // even after Clerk redirects strip the query string.
@@ -21,8 +22,16 @@ if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_POSTHOG_KEY) {
     capture_pageleave: true,
     capture_exceptions: true,  // auto-captures unhandled JS errors + promise rejections
     respect_dnt: true,
+    // Drops the audited address from every event. Recordings are skipped here and scrubbed by
+    // the hook below instead: a snapshot is the whole DOM, too much to walk on each flush.
+    before_send: event => (event && event.event !== '$snapshot' ? scrubDeep(event) : event),
     session_recording: {
       maskAllInputs: true,     // masks passwords, card fields, emails by default
+      // The recorder passes page URLs through this too, not only network requests.
+      maskCapturedNetworkRequestFn: request => ({
+        ...request,
+        name: request.name ? scrubAuditUrl(request.name) : request.name,
+      }),
     },
   })
 }
