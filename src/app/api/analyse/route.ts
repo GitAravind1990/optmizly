@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { requireAuth, type AuthedUser, refundUsage, AuthError } from '@/lib/auth'
-import { callLLM, extractJSON } from '@/lib/llm'
+import { callLLM, extractJSON, AIResponseParseError } from '@/lib/llm'
+import { scoreContent } from '@/lib/content-score'
 import { apiError, apiSuccess } from '@/lib/api'
 import { prisma } from '@/lib/prisma'
 import { captureServerEvent, captureServerException } from '@/lib/posthog-server'
@@ -12,8 +13,6 @@ const SYSTEM = `You are an expert SEO and content analyst. Analyse the provided 
 
 Return this exact structure:
 {
-  "overall_score": 0-100,
-  "grade": "S|A|B|C|D",
   "summary": "brief summary",
   "scores": {
     "technical_seo": 0-100,
@@ -59,8 +58,8 @@ Never quote the block back as if it were body copy, and never treat it as conten
 readability.
 
 RULES:
-- overall_score: 0-100
-- grade: S(90+) A(80+) B(70+) C(55+) D(<55)
+- Score all eight dimensions. The overall score and grade are calculated from them afterwards,
+  so do not state either in the summary
 - top_issues: 5-7 ranked by impact
 - EVERY issue MUST have a category field inside JSON
 - Do NOT append category to fix text
@@ -95,7 +94,16 @@ export async function POST(req: NextRequest) {
       'claude-haiku-4-5-20251001'
     )
 
-    const result = extractJSON(raw)
+    const parsed = extractJSON(raw)
+    const scored = scoreContent(parsed.scores)
+    // Thrown, not defaulted: the catch refunds the unit and the user is asked to try again.
+    if (!scored) throw new AIResponseParseError('Analysis came back without all eight dimension scores')
+    const result: Record<string, unknown> = {
+      ...parsed,
+      overall_score: scored.overall,
+      grade: scored.grade,
+      scores: scored.scores,
+    }
 
     // Validate and ensure all issues have category and type
     if (result.top_issues && Array.isArray(result.top_issues)) {
@@ -108,14 +116,13 @@ export async function POST(req: NextRequest) {
 
     await trackToolRun(user, 'analyse').catch(() => {})
 
-    const r = result as { overall_score?: number; grade?: string }
     prisma.analysisHistory.create({
       data: {
         userId: user.userId,
         contentSnippet: content.slice(0, 100).trim(),
         contentUrl: contentUrl ?? null,
-        overallScore: r.overall_score ?? 0,
-        grade: r.grade ?? '?',
+        overallScore: scored.overall,
+        grade: scored.grade,
         result: JSON.stringify(result),
       },
     }).catch(() => {})

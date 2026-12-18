@@ -81,7 +81,7 @@ will appear to hang.
 Quote **the Agency figure** in marketing copy, since it is the platform's size — 24 today, and
 the tier table above is the one place to read it from rather than copying a number. Per-plan
 copy uses the tier table above, and `8 Score Dims` on the share image tracks `SCORE_DIMS` in
-`src/lib/export.ts`, which is a different number with its own drift risk.
+`src/lib/content-score.ts`, which is a different number with its own drift risk.
 
 **Gating must never be written as a plan-rank comparison or an equality check.** Starter
 ranks below Pro on price yet unlocks the same tools, so `rank >= rank` locks paying customers

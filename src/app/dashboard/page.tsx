@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect } from 'react'
 import { ToolRunner } from '@/components/tools/ToolRunner'
 import { exportScoresCSV, exportScoresPDF, exportEntitiesCSV, exportEntitiesPDF } from '@/lib/export'
+import { SCORE_DIMS } from '@/lib/content-score'
 import { Card, ScoreBar, Badge, EmptyState } from '@/components/ui'
 import { useContent } from '@/context/ContentContext'
 import { ShareScoreButton } from '@/components/share-score-button'
@@ -20,17 +21,6 @@ type HistoryItem = {
   result: string
   createdAt: string
 }
-
-const SCORE_DIMS = [
-  { key: 'technical_seo',          label: 'Technical SEO',     weight: '10%' },
-  { key: 'on_page_seo',            label: 'On-Page SEO',       weight: '20%' },
-  { key: 'entity_optimization',    label: 'Entity Optim.',     weight: '15%' },
-  { key: 'eeat_signals',           label: 'E-E-A-T Signals',   weight: '15%' },
-  { key: 'semantic_richness',      label: 'Semantic Richness', weight: '10%' },
-  { key: 'llm_citation_triggers',  label: 'LLM Citation',      weight: '20%' },
-  { key: 'structured_data',        label: 'Structured Data',   weight: '5%'  },
-  { key: 'authority_reinforcement', label: 'Authority',        weight: '5%'  },
-]
 
 const GRADE_COLORS: Record<string, string> = { S: 'text-purple-600', A: 'text-emerald-600', B: 'text-blue-600', C: 'text-amber-600', D: 'text-red-600' }
 
@@ -162,7 +152,7 @@ export default function DashboardPage() {
             <Card>
               <h2 className="text-sm font-bold text-slate-800 mb-4">Score Breakdown</h2>
               {SCORE_DIMS.map(d => (
-                <ScoreBar key={d.key} value={analysisResult.scores?.[d.key] ?? 0} label={d.label} weight={d.weight} />
+                <ScoreBar key={d.key} value={analysisResult.scores?.[d.key] ?? 0} label={d.shortLabel} weight={`${d.weight}%`} />
               ))}
             </Card>
 
