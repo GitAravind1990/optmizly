@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { requireAuth, type AuthedUser, refundUsage, AuthError } from '@/lib/auth'
 import { callLLM, extractJSON, AIResponseParseError } from '@/lib/llm'
-import { scoreContent } from '@/lib/content-score'
+import { CONTENT_ANALYSED_CHARS, scoreContent } from '@/lib/content-score'
 import { apiError, apiSuccess } from '@/lib/api'
 import { prisma } from '@/lib/prisma'
 import { captureServerEvent, captureServerException } from '@/lib/posthog-server'
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
 
     const raw = await callLLM(
       SYSTEM,
-      `Analyse the content below and categorize each issue:\n<content>\n${signalBlock}${content.slice(0, 5000)}\n</content>`,
+      `Analyse the content below and categorize each issue:\n<content>\n${signalBlock}${content.slice(0, CONTENT_ANALYSED_CHARS)}\n</content>`,
       2000,
       'claude-haiku-4-5-20251001'
     )

@@ -150,7 +150,10 @@ export default function DashboardPage() {
             </Card>
 
             <Card>
-              <h2 className="text-sm font-bold text-slate-800 mb-4">Score Breakdown</h2>
+              <div className="mb-4 flex items-baseline justify-between gap-3">
+                <h2 className="text-sm font-bold text-slate-800">Score Breakdown</h2>
+                <Link href="/methodology#content-score" className="text-xs text-blue-600 hover:underline">How this is calculated</Link>
+              </div>
               {SCORE_DIMS.map(d => (
                 <ScoreBar key={d.key} value={analysisResult.scores?.[d.key] ?? 0} label={d.shortLabel} weight={`${d.weight}%`} />
               ))}

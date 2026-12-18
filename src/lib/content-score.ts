@@ -8,6 +8,12 @@
  *
  * Imported by client and server code, so nothing server-only belongs here.
  */
+/** How much of the submitted text the model reads. /methodology prints this figure. */
+export const CONTENT_ANALYSED_CHARS = 5_000
+
+/** The date /methodology prints. Move it when the scoring of either tool changes. */
+export const METHODOLOGY_UPDATED = '2026-12-18'
+
 export const SCORE_DIMS = [
   { key: 'technical_seo',           label: 'Technical SEO',       shortLabel: 'Technical SEO',     weight: 10 },
   { key: 'on_page_seo',             label: 'On-Page SEO',         shortLabel: 'On-Page SEO',       weight: 20 },

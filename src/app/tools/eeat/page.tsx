@@ -120,6 +120,12 @@ export default function PublicEeatPage() {
           <h2 className="text-sm font-bold text-slate-800 mb-3">Learn the fundamentals</h2>
           <ul className="space-y-2 text-sm">
             <li>
+              <Link href="/methodology#eeat-score" className="text-blue-600 hover:underline font-medium">
+                How this score is calculated
+              </Link>
+              <span className="text-slate-500"> — what the checker reads, and what it can't tell you.</span>
+            </li>
+            <li>
               <Link href="/blog/eeat-guide-for-seo" className="text-blue-600 hover:underline font-medium">
                 E-E-A-T (EEAT) Explained: The Complete Guide for SEO
               </Link>
