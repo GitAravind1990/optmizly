@@ -43,7 +43,7 @@ const FAQ: Array<{ q: string; a: string; points?: string[] }> = [
   },
   {
     q: 'Is it really free?',
-    a: 'Yes. Five audits per day, no account and no card. You see the complete result — every category score and every recommendation — not a preview with the useful part locked.',
+    a: 'Yes. Five audits per day, no account and no card. You see the complete result: every category score and every recommendation.',
   },
   {
     q: 'What do you do with my URL?',
