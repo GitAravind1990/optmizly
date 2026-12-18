@@ -115,10 +115,9 @@ export function PublicEeat() {
             {exhausted && (
               <>
                 {' '}
-                <Link href="/signup" className="font-bold underline underline-offset-2">
-                  Create a free account
-                </Link>{' '}
-                to keep going.
+                <Link href="/pricing" className="font-bold underline underline-offset-2">
+                  See plans
+                </Link>
               </>
             )}
           </div>
@@ -126,7 +125,8 @@ export function PublicEeat() {
       </div>
 
       {result && (
-        <div className="space-y-5">
+        // Kept out of session recordings: the findings describe, and can quote, what was pasted.
+        <div className="ph-no-capture space-y-5" data-clarity-mask="True">
           <div className={`rounded-2xl border p-6 text-center ${toneFor(result.overall).ring}`}>
             <div className="text-xs font-bold uppercase tracking-widest text-slate-400">
               Overall E-E-A-T

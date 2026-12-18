@@ -213,8 +213,8 @@ export default function MethodologyPage() {
             </li>
             <li>
               <strong className="text-slate-900">Small differences.</strong> The same text can score
-              a little differently on another run. Don&apos;t read much into a change of a few
-              points.
+              differently on another run. When we ran one post through the E-E-A-T checker twice, two
+              of the four scores moved by 10 points.
             </li>
             <li>
               <strong className="text-slate-900">The end of a long page.</strong> Anything past the
