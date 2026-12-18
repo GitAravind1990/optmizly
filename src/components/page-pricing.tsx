@@ -469,7 +469,7 @@ export function PagePricing({
           color: '#0E7C55', background: '#ECFDF5',
           border: '1px solid #A7F3D0', borderRadius: 999, padding: '5px 12px',
         }}>
-          Save 17% — 2 months free
+          Save 17% · 2 months free
         </span>
       </div>
 
@@ -485,7 +485,7 @@ export function PagePricing({
         maxWidth: 620, margin: '14px auto 0', lineHeight: 1.5,
       }}>
         Prices are in US dollars. Local sales tax is added at checkout where your country
-        charges it, and a card in another currency is converted by our payment provider — the
+        charges it, and a card in another currency is converted by our payment provider. The
         checkout page shows the exact amount before you pay.
       </p>
 

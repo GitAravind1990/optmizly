@@ -37,7 +37,7 @@ export const PRICING_FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: 'What is the difference between Starter and Pro?',
-    a: 'Volume, and nothing else. Starter and Pro unlock the same 12 tools; Starter gives you 15 analyses a month and Pro gives you 50. Because the data-heavy tools cost two or three credits per run, 15 credits is roughly five runs of something like Keyword Research — enough to work on one site, and the point at which most people move up to Pro.',
+    a: 'Volume, and nothing else. Starter and Pro unlock the same 12 tools; Starter gives you 15 analyses a month and Pro gives you 50. Because the data-heavy tools cost two or three credits per run, 15 credits is roughly five runs of something like Keyword Research. That is enough to work on one site.',
   },
   {
     q: 'What counts as one analysis?',
@@ -45,7 +45,7 @@ export const PRICING_FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: 'Can I cancel anytime?',
-    a: 'Yes. Cancel from your account settings at any time, no hoops, no waiting. You keep full access until the end of your current billing period.',
+    a: 'Yes. Cancel from your account settings at any time. You keep full access until the end of your current billing period.',
   },
   {
     q: 'Can I try Optmizly before paying?',
@@ -53,11 +53,11 @@ export const PRICING_FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: 'Do I need API keys or anything installed?',
-    a: 'No. Optmizly is fully hosted and all AI analysis is included in your plan — you never need an AI provider key or any third-party setup to use it. Agency plan users can optionally connect Google Search Console for deeper SEO Audit insights, but it’s never required.',
+    a: 'No. Optmizly is fully hosted and all AI analysis is included in your plan. You never need an AI provider key or any third-party setup to use it. Agency plan users can optionally connect Google Search Console for deeper SEO Audit insights, but it’s never required.',
   },
   {
     q: 'What currency am I charged in, and is tax included?',
-    a: 'Every price on this page is in US dollars. Payments are handled by DoDo Payments as merchant of record, so a card in another currency is converted by them at their own rate, and local sales tax — GST, VAT or the equivalent — is added at checkout where your country charges it. Both are shown on the checkout page before you pay, so the total you confirm is the total you are charged. In India, for example, a $9 plan is presented in rupees with 18% GST on top, which comes to more than a direct conversion of nine dollars.',
+    a: 'Every price on this page is in US dollars. Payments are handled by DoDo Payments as merchant of record, so a card in another currency is converted by them at their own rate, and local sales tax (GST, VAT or the equivalent) is added at checkout where your country charges it. Both are shown on the checkout page before you pay, so the total you confirm is the total you are charged. In India, for example, a $9 plan is presented in rupees with 18% GST on top, which comes to more than a direct conversion of nine dollars.',
   },
   {
     q: 'Can I pay annually?',
