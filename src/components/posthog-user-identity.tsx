@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useUser } from '@clerk/nextjs'
 import { usePathname } from 'next/navigation'
 import posthog from 'posthog-js'
+import { usePostHogReady } from '@/lib/posthog-client'
 
 // Recording is disabled on these routes — credentials and payment data live here
 const RECORDING_BLOCKED = ['/login', '/signup', '/portal', '/checkout']
@@ -11,17 +12,20 @@ const RECORDING_BLOCKED = ['/login', '/signup', '/portal', '/checkout']
 export function PostHogUserIdentity() {
   const { user, isLoaded, isSignedIn } = useUser()
   const pathname = usePathname()
+  // False until the visitor accepts cookies, so nobody is identified before that.
+  const ready = usePostHogReady()
 
   // Stop session recording on sensitive pages
   useEffect(() => {
+    if (!ready) return
     if (RECORDING_BLOCKED.some(p => pathname?.startsWith(p))) {
       posthog.stopSessionRecording()
     }
-  }, [pathname])
+  }, [ready, pathname])
 
   // Identify on sign-in, reset on sign-out
   useEffect(() => {
-    if (!isLoaded) return
+    if (!ready || !isLoaded) return
 
     if (isSignedIn && user) {
       posthog.identify(user.id, {
@@ -48,7 +52,7 @@ export function PostHogUserIdentity() {
     } else if (isLoaded && !isSignedIn) {
       posthog.reset()
     }
-  }, [isLoaded, isSignedIn, user])
+  }, [ready, isLoaded, isSignedIn, user])
 
   return null
 }

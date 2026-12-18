@@ -2,6 +2,7 @@
 
 import Script from 'next/script'
 import { useEffect, useState } from 'react'
+import { hasAnalyticsConsent, onConsentChange } from '@/lib/analytics-consent'
 
 /**
  * Microsoft Clarity, loaded only after the visitor accepts cookies.
@@ -27,23 +28,10 @@ export function Clarity({ projectId, nonce }: { projectId: string; nonce?: strin
   const [carriesAuditUrl, setCarriesAuditUrl] = useState(true)
 
   useEffect(() => {
-    function read() {
-      try {
-        setConsented(localStorage.getItem('cookie_consent') === 'accepted')
-      } catch {
-        // Private mode, or storage blocked. Absence of consent is not consent.
-        setConsented(false)
-      }
-    }
+    const read = () => setConsented(hasAnalyticsConsent())
     setCarriesAuditUrl(new URLSearchParams(window.location.search).has('url'))
     read()
-    window.addEventListener('cookie-consent-change', read)
-    // Another tab accepting or declining counts too; `storage` only fires cross-tab.
-    window.addEventListener('storage', read)
-    return () => {
-      window.removeEventListener('cookie-consent-change', read)
-      window.removeEventListener('storage', read)
-    }
+    return onConsentChange(read)
   }, [])
 
   // The id lands inside a script body, so it is checked rather than trusted. It is our own
