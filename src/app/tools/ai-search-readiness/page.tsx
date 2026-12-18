@@ -4,11 +4,12 @@ import { PageHeader } from '@/components/page-header'
 import { FreeAudit } from '@/components/free-audit'
 import { buildPageGraph, ORG_ID } from '@/lib/site-schema'
 import { ProductHuntBadge } from '@/components/product-hunt-badge'
+import { TOOL_COUNT } from '@/lib/tools'
 
 export const metadata: Metadata = {
   title: 'Free AI Search Readiness Audit — No Signup',
   description:
-    'Check whether AI search engines can reach, read and cite your website. Free instant audit across technical SEO, structure, schema, AEO and GEO readiness. No signup.',
+    'Check whether AI search engines can reach, read and cite your website. Free audit across technical SEO, structure, schema, AEO and GEO readiness. No signup.',
   alternates: { canonical: 'https://optmizly.com/tools/ai-search-readiness' },
   openGraph: {
     title: 'Free AI Search Readiness Audit — Can ChatGPT Read Your Site?',
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
  */
 const FAQ: Array<{ q: string; a: string; points?: string[] }> = [
   {
-    q: 'What does this audit actually check?',
+    q: 'What does this audit check?',
     a: 'Six categories, all measured on the page you give us:',
     points: [
       'Technical foundation — HTTPS, viewport, canonical',
@@ -47,11 +48,11 @@ const FAQ: Array<{ q: string; a: string; points?: string[] }> = [
   },
   {
     q: 'What do you do with my URL?',
-    a: 'We fetch the page once, plus your robots.txt and llms.txt if they exist, measure them and return the result. Nothing is stored. There is no account to store it against, and no third party receives the URL — the analysis runs entirely on our own servers with no data vendor and no AI model involved.',
+    a: 'We fetch the page once, plus your robots.txt and llms.txt if they exist, measure them and return the result. We don’t save your report, and we don’t send your URL to a data vendor or an AI model. Our analytics records the score, not the address.',
   },
   {
     q: 'Does a low score mean my site is broken?',
-    a: 'No. It means the page is missing signals that AI search systems use. Most sites score in the 60s because they were built for traditional search, where FAQ schema, author attribution and entity links did not matter much. The score is a measure of readiness for a newer set of engines, not a verdict on your site.',
+    a: 'No. It means the page is missing signals that AI search systems use. That is common for sites built for traditional search, where FAQ schema, author attribution and entity links did not matter much. The score is a measure of readiness for a newer set of engines.',
   },
   {
     q: 'How is this different from a normal SEO audit?',
@@ -59,7 +60,7 @@ const FAQ: Array<{ q: string; a: string; points?: string[] }> = [
   },
   {
     q: 'Does a good score mean ChatGPT will cite me?',
-    a: 'No, and nothing here claims to measure that. This audit reads your page and reports what an AI crawler would find. Whether an engine then cites you also depends on your authority and on what else exists for that query — neither of which is visible from a single page. Readiness is the part you control; it is necessary, not sufficient.',
+    a: 'No, and nothing here claims to measure that. This audit reads your page and reports what an AI crawler would find. Whether an engine then cites you also depends on your authority and on what else exists for that query, and neither is visible from a single page. Readiness is the part you control.',
   },
 ]
 
@@ -70,7 +71,7 @@ const FAQ: Array<{ q: string; a: string; points?: string[] }> = [
  * engine can check cheaply.
  */
 const TOOL_PUBLISHED = '2026-08-29'
-const TOOL_UPDATED = '2026-09-15'
+const TOOL_UPDATED = '2026-12-18'
 
 /**
  * Marked up as a tool, matching /tools/eeat, on top of the shared site graph.
@@ -129,8 +130,8 @@ export default function AiSearchReadinessPage() {
             AI Search Readiness Audit
           </h1>
           <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            See what an AI search engine sees when it visits your page — and exactly what to
-            fix. Free, instant, no signup.
+            See what an AI search engine sees when it visits your page, and exactly what to
+            fix. Free, no signup.
           </p>
         </div>
 
@@ -143,12 +144,12 @@ export default function AiSearchReadinessPage() {
               p: 'Whether answer-engine crawlers are allowed in your robots.txt. Whether your content is in the HTML or arrives after JavaScript runs, which most AI crawlers never do. Whether anything on the page says who wrote it. These decide AI visibility and rarely appear in a site audit.',
             },
             {
-              h: 'Measured, never estimated.',
-              p: 'Every point traces to something we read on your page. Nothing is inferred from a model and nothing is guessed. Where something could not be measured — an unreachable robots.txt, say — the report says so instead of scoring it as a pass or a fail.',
+              h: 'Every point is measured.',
+              p: 'Each one traces to something we read on your page. Nothing is inferred from a model and nothing is guessed. Where something could not be measured (an unreachable robots.txt, say), the report says so instead of scoring it as a pass or a fail.',
             },
             {
-              h: 'Nothing is stored.',
-              p: 'We fetch the page, measure it and return the result. No account, no record, no third party: there is no data vendor and no AI provider behind this tool. We keep only an IP-keyed request counter to cap abuse, which expires within 26 hours.',
+              h: 'Your report is not saved.',
+              p: 'We fetch the page, measure it and return the result, with no data vendor and no AI provider involved. Our analytics records the score, not the address. We also keep an IP-keyed request counter to cap abuse, which expires within 26 hours.',
             },
           ].map(c => (
             <div key={c.h} className="rounded-2xl border border-slate-200 p-5">
@@ -162,11 +163,11 @@ export default function AiSearchReadinessPage() {
           <h2 className="text-sm font-bold text-slate-800 mb-3">What the categories mean</h2>
           <dl className="space-y-3 text-sm">
             {[
-              ['Technical foundation', 'HTTPS, a mobile viewport and a canonical URL. The checks every crawler makes before it reads anything.'],
-              ['On-page signals', 'Title and meta description — what a search result or a citation actually displays.'],
+              ['Technical foundation', 'The basics: HTTPS, a mobile viewport and a canonical URL.'],
+              ['On-page signals', 'Title and meta description: what a search result or a citation displays.'],
               ['Content & extractability', 'How much of your content exists in the HTML itself. Most AI crawlers do not run JavaScript, so anything rendered client-side is invisible to them.'],
               ['Structured data', 'Schema markup: telling an engine what you are rather than hoping it infers correctly.'],
-              ['AEO readiness', 'Whether a question on your page has a liftable answer next to it — FAQ schema, question-led headings, scannable lists.'],
+              ['AEO readiness', 'Whether a question on your page has a liftable answer next to it: FAQ schema, question-led headings, scannable lists.'],
               ['GEO readiness', 'Whether generative engines may fetch you at all, and whether an author, a date and an entity identify who is behind the page.'],
             ].map(([term, def]) => (
               <div key={term}>
@@ -180,6 +181,12 @@ export default function AiSearchReadinessPage() {
         <div className="mt-12 rounded-2xl border border-slate-200 p-6">
           <h2 className="text-sm font-bold text-slate-800 mb-3">Our other free tools</h2>
           <ul className="space-y-2 text-sm">
+            <li>
+              <Link href="/tools/find-clients" className="text-blue-600 hover:underline font-medium">
+                Find Your Next SEO Client
+              </Link>
+              <span className="text-slate-500"> — pick an industry and a city, get local businesses whose sites have fixable SEO problems.</span>
+            </li>
             <li>
               <Link href="/tools/eeat" className="text-blue-600 hover:underline font-medium">
                 Free E-E-A-T Checker
@@ -233,8 +240,8 @@ export default function AiSearchReadinessPage() {
 
         <div className="mt-12 rounded-2xl border border-slate-200 bg-slate-50 px-6 py-6 text-center">
           <p className="text-sm text-slate-700 font-semibold">
-            This audit reads one page. Optmizly is the platform that fixes what it finds —
-            24 tools across SEO, GEO and AEO.
+            This audit reads one page. Optmizly is the platform that fixes what it finds, with{' '}
+            {TOOL_COUNT} tools across SEO, GEO and AEO.
           </p>
           <Link
             href="/signup"
