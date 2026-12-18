@@ -51,11 +51,10 @@ const FAQ = [
 
 /**
  * A real run, not an illustration: the live post /blog/eeat-guide-for-seo through this tool
- * twice on 2026-12-18. Replace it only with another real run, and change the date with it.
+ * twice on 2026-12-18. The overall is averaged from the rows, as the tool does. Replace it only with another real run, and change the date with it.
  */
 const EXAMPLE = {
   date: '2026-12-18',
-  overall: [65, 65],
   rows: [
     { label: 'Experience', runs: [60, 50], finding: 'No first-hand examples or evidence.' },
     { label: 'Expertise', runs: [55, 55], finding: 'No credentials beyond a founder title.' },
@@ -63,6 +62,9 @@ const EXAMPLE = {
     { label: 'Trustworthiness', runs: [55, 55], finding: 'No sources, contact details or privacy policy.' },
   ],
 }
+
+const exampleOverall = (run: 0 | 1) =>
+  Math.round(EXAMPLE.rows.reduce((sum, r) => sum + r.runs[run], 0) / EXAMPLE.rows.length)
 
 const SCHEMA_JSON = buildPageGraph({
   path: '/tools/eeat',
@@ -158,8 +160,7 @@ export default function PublicEeatPage() {
               your best first fix. The five suggestions at the end cover the whole text.
             </p>
             <p className={P}>
-              Treat the overall score as a rough guide. The model picks it separately, so it
-              isn&apos;t an average of the four. If you want to compare two versions of a page, run
+              The overall score is the average of the four, so it can hide one weak area. If you want to compare two versions of a page, run
               each one more than once.
             </p>
           </section>
@@ -193,8 +194,8 @@ export default function PublicEeatPage() {
                   ))}
                   <tr>
                     <th scope="row" className={`${CELL} text-left font-bold text-slate-900`}>Overall</th>
-                    <td className={`${CELL} font-bold tabular-nums text-slate-900`}>{EXAMPLE.overall[0]}</td>
-                    <td className={`${CELL} font-bold tabular-nums text-slate-900`}>{EXAMPLE.overall[1]}</td>
+                    <td className={`${CELL} font-bold tabular-nums text-slate-900`}>{exampleOverall(0)}</td>
+                    <td className={`${CELL} font-bold tabular-nums text-slate-900`}>{exampleOverall(1)}</td>
                     <td className={CELL} />
                   </tr>
                 </tbody>
@@ -212,7 +213,7 @@ export default function PublicEeatPage() {
             </p>
             <p className={P}>
               <strong className={TERM}>What moved.</strong> Two scores changed by 10 points between
-              runs. The weaknesses it named stayed much the same, which is why the reasons matter
+              runs, in opposite directions, so the overall stayed the same. The weaknesses it named stayed much the same, which is why the reasons matter
               more than the numbers.
             </p>
           </section>

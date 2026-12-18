@@ -15,8 +15,8 @@ import {
  * is the prose about what each tool reads, so check it against /api/analyse, /api/fetch-url
  * and lib/eeat.ts when those change, and move METHODOLOGY_UPDATED with it.
  *
- * The limits are stated as plainly as the method. Both scores are one model's judgment, and a
- * methodology page that implied a measured formula behind the E-E-A-T figure would be false.
+ * The limits are stated as plainly as the method. The arithmetic is ours, but every score going
+ * into it is one model's judgment, and the page must not imply a measured formula behind those.
  */
 const TITLE = 'How We Score Content and E-E-A-T'
 const DESCRIPTION =
@@ -90,7 +90,7 @@ export default function MethodologyPage() {
         <p className="mb-4 text-lg leading-relaxed text-slate-600">
           An AI model reads your content and scores each part of it from 0 to 100. For the content
           score, our code then combines eight of those scores using fixed weights. For the E-E-A-T
-          score, the model gives the overall figure itself. Google publishes neither score.
+          score, it takes the average of four. Google publishes neither score.
         </p>
         <p className="mb-14 text-sm text-slate-500">Last updated {legalDate(METHODOLOGY_UPDATED)}</p>
 
@@ -181,9 +181,12 @@ export default function MethodologyPage() {
           <h3 className={H3}>How it scores</h3>
           <p className={P}>
             The model scores Experience, Expertise, Authoritativeness and Trustworthiness from 0 to
-            100, gives a reason for each, and suggests five improvements. It also picks the overall
-            score. That figure is not an average of the four, and there is no fixed checklist
-            behind it. The reasons and suggestions are more useful than the number.
+            100, gives a reason for each, and suggests five improvements. Our code then averages the
+            four, with equal weight, to get the overall score.
+          </p>
+          <p className={P}>
+            The model uses its own judgment, and there is no fixed checklist behind its scores. The
+            reasons and suggestions are more useful than the numbers.
           </p>
         </section>
 
