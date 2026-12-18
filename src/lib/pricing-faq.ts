@@ -49,7 +49,7 @@ export const PRICING_FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: 'Can I try Optmizly before paying?',
-    a: 'Yes. The Free plan gives you 2 tools and 3 analyses a month with no card required, for as long as you like. Paid plans are charged when you subscribe – there is no free trial – and you can cancel at any time from your account settings, keeping access until the end of the period you have paid for.',
+    a: 'Yes. The Free plan gives you 2 tools and 3 analyses a month with no card required, for as long as you like. Paid plans are charged when you subscribe; there is no free trial. You can cancel at any time from your account settings, keeping access until the end of the period you have paid for.',
   },
   {
     q: 'Do I need API keys or anything installed?',
@@ -61,7 +61,7 @@ export const PRICING_FAQ: Array<{ q: string; a: string }> = [
   },
   {
     q: 'Can I pay annually?',
-    a: 'Every paid plan can be billed monthly or once a year, chosen at checkout: Starter $9 or $90, Pro $19 or $190, Agency $49 or $490, Agency Plus $99 or $990 – paying yearly costs ten months instead of twelve, so you save about 17%. If you have a discount code that applies to the first billing cycle, it covers your first year and the subscription renews at the full annual price after that.',
+    a: 'Every paid plan can be billed monthly or once a year, chosen at checkout: Starter $9 or $90, Pro $19 or $190, Agency $49 or $490, Agency Plus $99 or $990. Paying yearly costs ten months instead of twelve, so you save about 17%. If you have a discount code that applies to the first billing cycle, it covers your first year and the subscription renews at the full annual price after that.',
   },
   {
     q: 'Can I upgrade or downgrade my plan?',
