@@ -51,7 +51,7 @@ export function HomeEmailCapture() {
           Weekly SEO insights, straight to your inbox
         </h2>
         <p style={{ fontFamily: T.sans, fontSize: 16, color: T.body, margin: '0 0 32px', lineHeight: 1.5 }}>
-          Practical tips on content optimisation, E-E-A-T, and AI search. No fluff, one email a week.
+          Practical tips on content optimisation, E-E-A-T, and AI search. One email a week.
         </p>
 
         {status === 'success' ? (

@@ -101,9 +101,9 @@ export function ProblemSection() {
         maxWidth: 700, margin: '40px auto 0', textAlign: 'center',
         fontFamily: T.sans, fontSize: 16.5, lineHeight: 1.6, color: T.body,
       }}>
-        Your existing SEO work still counts — the same crawlers, the same content. What has
-        changed is that being readable, quotable and attributable now decides whether you
-        appear at all. That is the gap Optmizly is built to close.
+        Your existing SEO work still counts: the same crawlers, the same content. What has
+        changed is that being readable, quotable and attributable now affects whether you
+        appear in AI answers. That is the gap Optmizly is built to close.
       </p>
     </section>
   )
@@ -127,7 +127,7 @@ export function FreeAuditSection() {
         <SectionHead
           kicker="Free AI search readiness audit"
           title="How ready is your website for AI search?"
-          body="Enter a URL. We read the page, check what an AI crawler would actually see, and show you every issue we find — in about five seconds."
+          body="Enter a URL. We read the page, check what an AI crawler would see, and show you every issue we find in about five seconds."
         />
         <div style={{ marginTop: 44 }}>
           <FreeAudit location="homepage" />
@@ -152,14 +152,14 @@ export function PillarsSection() {
       abbr: 'SEO',
       name: 'Search Engine Optimization',
       question: '“Can Google rank it?”',
-      body: 'The foundation: crawlable pages, clean structure, titles and descriptions that earn the click, and content that matches what people actually search.',
+      body: 'The foundation: crawlable pages, clean structure, titles and descriptions that earn the click, and content that matches what people search.',
       points: ['Technical + on-page audits', 'Keyword research & clustering', 'Rank tracking'],
     },
     {
       abbr: 'GEO',
       name: 'Generative Engine Optimization',
       question: '“Will an AI use it as a source?”',
-      body: 'Generative engines read a shortlist of sources and write from them. GEO is the work of getting onto that shortlist — reachable by AI crawlers, attributable to a real author, resolvable to a real entity.',
+      body: 'Generative engines read a shortlist of sources and write from them. GEO is the work of getting onto that shortlist: reachable by AI crawlers, attributable to an author, resolvable to an entity.',
       points: ['AI crawler access', 'Entity & author signals', 'Citation tracking'],
     },
     {
@@ -253,7 +253,7 @@ export function WorkflowSection() {
     },
     {
       icon: 'search', step: 'Audit',
-      body: 'Measure what is actually on the page today.',
+      body: 'Measure what is on the page today.',
       tools: ['SEO Audit', 'Content Analyzer', 'On-Page SEO', 'E-E-A-T'],
     },
     {
@@ -355,7 +355,7 @@ export function FeaturesSection() {
       body: 'Check whether answer-engine crawlers are allowed, whether your content survives without JavaScript, and whether anything identifies who wrote it.',
     },
     {
-      icon: 'target', title: 'Fix pages, not just find problems',
+      icon: 'target', title: 'Get the fix with every problem',
       body: 'Every finding comes with the specific change to make. The Content Optimizer works through a page section by section and shows its scoring.',
     },
     {
@@ -381,7 +381,7 @@ export function FeaturesSection() {
       <SectionHead
         kicker="What you get"
         title="Built to answer one question: why aren’t we showing up?"
-        body="Twenty-three tools across the three plans. These are the ones that change how the work feels."
+        body={`${TOOL_COUNT} tools across five plans. Here are six things they do.`}
       />
       <div style={{
         display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
@@ -441,7 +441,7 @@ export function ExistingContentSection() {
         <SectionHead
           kicker="Your existing content is an asset"
           title="Don’t start over. Optimize what you’ve already built."
-          body="You have already invested time and money in your website and your content. Most of it does not need rewriting — it needs to be readable by the engines that now decide who gets seen."
+          body="You have already invested time and money in your website and your content. Most of it only needs to be readable by the engines that now decide who gets seen."
         />
 
         <div style={{
@@ -539,7 +539,7 @@ export function SocialProofSection() {
       // Counted from TOOL_GROUPS, so "counted from the product" is literally true and the
       // breakdown cannot stop summing to the total above it. Both were typed by hand until
       // 2026-09-26 and both were wrong for two weeks.
-      note: `${sentenceWord(TOOLS_ADDED_AT.FREE)} free, ${word(TOOLS_ADDED_AT.PRO)} more on Pro, ${word(TOOLS_ADDED_AT.AGENCY)} more on Agency. Counted from the product, not from a marketing page.`,
+      note: `${sentenceWord(TOOLS_ADDED_AT.FREE)} free, ${word(TOOLS_ADDED_AT.PRO)} more from Starter, ${word(TOOLS_ADDED_AT.AGENCY)} more on Agency.`,
     },
     {
       icon: 'shield', stat: String(FREE_TOOLS.length),
@@ -550,12 +550,12 @@ export function SocialProofSection() {
       // The limits stay prose: they genuinely differ per tool — five runs a day for three of
       // them (DAILY_LIMIT in each public route), three searches a month for the prospect
       // finder (FREE_MONTHLY_SEARCHES) — so there is no single figure to derive.
-      note: 'This readiness audit, the E-E-A-T checker, AI Regex and the prospect finder. No card, nothing stored — five runs a day each, or three searches a month for the prospect finder.',
+      note: 'This readiness audit, the E-E-A-T checker, AI Regex and the prospect finder. No card, and your results aren’t stored. Five runs a day each, or three searches a month for the prospect finder.',
     },
     {
       icon: 'eye', stat: '100%',
       label: 'of live data labelled as live',
-      note: 'Where a number is estimated rather than measured, the interface says so — and so does the CSV or PDF you export.',
+      note: 'Where a number is estimated rather than measured, the interface says so, and so does the CSV or PDF you export.',
     },
   ]
 
@@ -563,8 +563,8 @@ export function SocialProofSection() {
     <section className="opt-s opt-sy" style={{ ...WRAP, padding: '120px 32px' }}>
       <SectionHead
         kicker="Built for the new era of search"
-        title="Early, and honest about it."
-        body="Optmizly is a young product. Rather than borrow credibility we have not earned, here is what can be checked."
+        title="Still early."
+        body="Optmizly is a young product. Here is what you can check today."
       />
 
       {/* Real proof renders first, when there is any. */}
@@ -700,7 +700,7 @@ export function FounderSection() {
         }}>
           <p style={{ margin: 0 }}>
             Optimizing a site meant a keyword tool, a crawler, a rank tracker, a schema
-            validator and two spreadsheets to reconcile them — and none of them could tell me
+            validator and two spreadsheets to reconcile them, and none of them could tell me
             whether an AI assistant could read the page at all. That question was not in any
             of their answers, and it is the one that increasingly decides who gets found.
           </p>
@@ -710,10 +710,8 @@ export function FounderSection() {
             work rather than a buzzword bolted onto a keyword tool.
           </p>
           <p style={{ margin: 0 }}>
-            <strong style={{ color: T.ink, fontWeight: 600 }}>The honest part:</strong> Optmizly
-            is new, and I am one person. There is no case-study wall on this page because there
-            are no case studies yet, and I would rather say that than fill the space with
-            stock photos and invented numbers. What I can offer instead is the product itself —
+            Optmizly is new, and I am one person. There is no case-study wall on this page
+            because there are no case studies yet. What I can offer instead is the product itself:
             a free tier that does not expire, four tools that need no account at all, and an
             audit that shows you everything it finds rather than holding half of it back.
           </p>
@@ -795,7 +793,7 @@ const homeBillingFaqs = HOME_BILLING_FAQ_QUESTIONS.map(q => {
 export const HOME_FAQS = [
   {
     q: 'What is GEO?',
-    a: 'Generative Engine Optimization: the work of getting your pages used as a source by AI systems that write answers — ChatGPT, Gemini, Perplexity, Google’s AI Overviews. It overlaps with SEO but is not the same job. A page can rank on Google and still be unusable to a generative engine, usually because the crawler is blocked, the content only appears after JavaScript runs, or nothing identifies who wrote it.',
+    a: 'Generative Engine Optimization: the work of getting your pages used as a source by AI systems that write answers (ChatGPT, Gemini, Perplexity, Google’s AI Overviews). It overlaps with SEO but is not the same job. A page can rank on Google and still be unusable to a generative engine, usually because the crawler is blocked, the content only appears after JavaScript runs, or nothing identifies who wrote it.',
   },
   {
     q: 'What is AEO?',
@@ -803,7 +801,7 @@ export const HOME_FAQS = [
   },
   {
     q: 'How is this different from traditional SEO tools?',
-    a: 'Traditional tools answer “can Google rank this page”. Optmizly also answers “can an AI system read, quote and attribute it” — whether answer-engine crawlers are allowed in your robots.txt, whether your content survives without JavaScript, whether an author and an entity are declared. Those checks are not in a standard site audit, and they are increasingly what decides visibility.',
+    a: 'Traditional tools answer “can Google rank this page”. Optmizly also answers “can an AI system read, quote and attribute it”: whether answer-engine crawlers are allowed in your robots.txt, whether your content survives without JavaScript, whether an author and an entity are declared. Those checks are not in a standard site audit, and they are increasingly what decides visibility.',
   },
   {
     q: 'Who is Optmizly for?',
@@ -811,19 +809,19 @@ export const HOME_FAQS = [
   },
   {
     q: 'Can I optimize content I already have?',
-    a: 'That is the main use. Most sites do not need new content — they need existing pages made readable, structured and attributable. Start with the free audit above, then use the Content Optimizer to work through a page section by section.',
+    a: 'That is the main use. Most sites need their existing pages made readable, structured and attributable. Start with the free audit above, then use the Content Optimizer to work through a page section by section.',
   },
   {
     q: 'Does Optmizly replace my other SEO tools?',
-    a: 'For most people running one site, yes — keyword research, audits, rank tracking and content optimization are all here. If you depend on a large backlink index or enterprise-scale crawling, treat Optmizly as the AI-search layer alongside what you have rather than a swap.',
+    a: 'For most people running one site, yes: keyword research, audits, rank tracking and content optimization are all here. If you depend on a large backlink index or enterprise-scale crawling, treat Optmizly as the AI-search layer alongside what you have rather than a swap.',
   },
   {
     q: 'Is there really a free audit?',
-    a: 'Yes, at the top of this page. No account, no card, five audits per IP per day, and nothing is stored afterwards. You get the whole result — every category and every recommendation — not a score with the useful half locked.',
+    a: 'Yes, at the top of this page. No account, no card, five audits per IP per day, and your results are not stored. You get the whole result: every category and every recommendation.',
   },
   {
     q: 'How does the AI optimization actually work?',
-    a: 'Two different mechanisms, deliberately kept apart. The structural checks — crawler access, schema, headings, extractability — are deterministic: we fetch the page and measure it, so the same page always scores the same. The written recommendations and rewrites come from a language model working on those measurements. Where a number comes from a data provider it is shown as live; where it is inferred, it is labelled as an estimate.',
+    a: 'Two different mechanisms, deliberately kept apart. The structural checks (crawler access, schema, headings, extractability) are deterministic: we fetch the page and measure it, so the same page always scores the same. The written recommendations and rewrites come from a language model working on those measurements. Where a number comes from a data provider it is shown as live; where it is inferred, it is labelled as an estimate.',
   },
   // Money questions last: someone still learning what GEO is has not reached them yet.
   ...homeBillingFaqs,

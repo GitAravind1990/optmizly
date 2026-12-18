@@ -44,8 +44,8 @@ export function FreeToolsSection() {
         fontFamily: T.sans, fontSize: 17, color: T.body, textAlign: 'center',
         maxWidth: 620, margin: '0 auto 40px', lineHeight: 1.55,
       }}>
-        No account, no card, no trial to cancel. Each one gives you the finished result,
-        not a preview of it.
+        No account, no card. Three give you the full result; the prospect finder leaves out
+        contact details.
       </p>
 
       <div className="free-tools-grid">
@@ -121,7 +121,7 @@ export function FreeToolsSection() {
             </span>
             <span style={{ display: 'block', fontFamily: T.sans, fontSize: 14, lineHeight: 1.55, color: T.body, marginTop: 6 }}>
               The readiness audit above, on whatever page you are already looking at. Runs in
-              your browser — no account, and nothing leaves it.
+              your browser with no account, and nothing leaves it.
             </span>
           </span>
           <span style={{
@@ -152,7 +152,7 @@ export const FREE_TOOLS = [
     href: '/tools/ai-search-readiness',
     name: 'AI Search Readiness Audit',
     limit: '5 a day',
-    blurb: 'Enter a URL and see what an AI crawler sees — technical, on-page, structured data, and whether answer engines can reach you at all.',
+    blurb: 'Enter a URL and see what an AI crawler sees: technical, on-page, structured data, and whether answer engines can reach you at all.',
   },
   {
     href: '/tools/eeat',
