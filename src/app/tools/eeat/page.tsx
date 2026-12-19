@@ -5,7 +5,7 @@ import { PublicEeat } from './client'
 import { ProductHuntBadge } from '@/components/product-hunt-badge'
 import { buildPageGraph, ORG_ID } from '@/lib/site-schema'
 import { legalDate } from '@/lib/legal'
-import { EEAT_ANALYSED_CHARS } from '@/lib/eeat'
+import { EEAT_ANALYSED_CHARS, EEAT_CHECKS, EEAT_SIGNALS } from '@/lib/eeat-rubric'
 import { TOOL_COUNT } from '@/lib/tools'
 
 const TITLE = 'Free E-E-A-T Checker: Score Your Content'
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 /** Move PAGE_UPDATED when the content of this page changes. */
 const PAGE_PUBLISHED = '2026-08-17'
-const PAGE_UPDATED = '2026-12-18'
+const PAGE_UPDATED = '2026-12-19'
 
 /** Rendered on the page and in the FAQPage markup from this one list, so they always match. */
 const FAQ = [
@@ -37,7 +37,7 @@ const FAQ = [
   },
   {
     q: 'What is a good E-E-A-T score?',
-    a: 'There is no official standard. In this tool, 70 or above is shown in green and below 40 in red. The weakest of the four scores, and the reason given for it, will tell you more than the overall number.',
+    a: 'There is no official standard. In this tool, 70 or above is shown in green and below 40 in red. The checks marked "Not found" will tell you more than the overall number.',
   },
   {
     q: 'Is the E-E-A-T checker really free?',
@@ -50,6 +50,8 @@ const FAQ = [
 ]
 
 /**
+ * TODO(EEAT): these numbers are from the old scoring. Rerun on the rubric before this ships.
+ *
  * A real run, not an illustration: the live post /blog/eeat-guide-for-seo through this tool
  * twice on 2026-12-18. The overall is averaged from the rows, as the tool does. Replace it only with another real run, and change the date with it.
  */
@@ -125,42 +127,38 @@ export default function PublicEeatPage() {
           <section>
             <h2 className={H2}>What this E-E-A-T checker looks at</h2>
             <p className={P}>
-              An AI model reads the first {CHARS} characters of your text and scores it from 0 to 100
-              on each of the four signals:
+              An AI model reads the first {CHARS} characters of your text and answers {EEAT_CHECKS.length}{' '}
+              checks, four for each signal:
             </p>
             <dl className="mb-4 space-y-3 leading-relaxed text-slate-600">
-              <div>
-                <dt className={TERM}>Experience</dt>
-                <dd>Have you done the thing you&apos;re writing about? Your own results, photos, tests and mistakes all count.</dd>
-              </div>
-              <div>
-                <dt className={TERM}>Expertise</dt>
-                <dd>Do you know the subject? This shows in correct detail, and in who the author is.</dd>
-              </div>
-              <div>
-                <dt className={TERM}>Authoritativeness</dt>
-                <dd>Would others treat you as a source? References, quotes and recognition help here.</dd>
-              </div>
-              <div>
-                <dt className={TERM}>Trustworthiness</dt>
-                <dd>Can a reader check what you say? Look for sources, dates, and a clear line between fact and opinion.</dd>
-              </div>
+              {EEAT_SIGNALS.map(s => (
+                <div key={s.key}>
+                  <dt className={TERM}>{s.label}: {s.weight}% of the score</dt>
+                  <dd>
+                    {s.blurb}{s.blurb.endsWith('?') ? '' : '.'} We check for{' '}
+                    {EEAT_CHECKS.filter(c => c.signal === s.key).map(c => c.label.toLowerCase()).join(', ')}.
+                  </dd>
+                </div>
+              ))}
             </dl>
             <p className={P}>
-              The model uses its own judgment, not a fixed checklist.{' '}
-              <Link href="/methodology#eeat-score" className={A}>How we score E-E-A-T</Link> explains
-              the method in full.
+              Each check earns 0, 1 or 2 points. The model has to quote the words that earned them,
+              and our code confirms those words are in your text before they count. Trust weighs the
+              most because Google calls it the most important of the four.{' '}
+              <Link href="/methodology#eeat-score" className={A}>The full rubric</Link> shows what
+              each check needs.
             </p>
           </section>
 
           <section>
             <h2 className={H2}>How to read your results</h2>
             <p className={P}>
-              Start with the lowest of the four scores and read the reason beside it. That is usually
-              your best first fix. The five suggestions at the end cover the whole text.
+              Start with the lowest of the four scores and look for the checks marked &quot;Not found&quot;.
+              Those are usually your best first fixes. The five suggestions at the end cover the whole text.
             </p>
             <p className={P}>
-              The overall score is the average of the four, so it can hide one weak area. If you want to compare two versions of a page, run
+              The overall score combines the four, so it can hide one weak area. A low score isn&apos;t always a
+              problem: a simple definition page can score 0 for Experience and still do its job. If you want to compare two versions of a page, run
               each one more than once.
             </p>
           </section>

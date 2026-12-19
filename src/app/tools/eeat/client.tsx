@@ -2,33 +2,15 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { EeatChecks } from '@/components/eeat-checks'
+import { EEAT_ANALYSED_CHARS, EEAT_SIGNALS, type EeatResult } from '@/lib/eeat-rubric'
 
-type Dimension = { score: number; finding: string }
-
-type Result = {
-  overall: number
-  summary: string
-  dimensions: {
-    experience: Dimension
-    expertise: Dimension
-    authoritativeness: Dimension
-    trustworthiness: Dimension
-  }
-  recommendations: string[]
+type Result = EeatResult & {
   remaining?: number
   dailyLimit?: number
   analysedChars?: number
   submittedChars?: number
 }
-
-/** Order is Google's own — Experience, Expertise, Authoritativeness, Trustworthiness —
- *  rather than best-score-first, so the acronym stays readable down the page. */
-const DIMENSIONS: { key: keyof Result['dimensions']; label: string; blurb: string }[] = [
-  { key: 'experience',       label: 'Experience',       blurb: 'First-hand involvement with the subject' },
-  { key: 'expertise',        label: 'Expertise',        blurb: 'Demonstrated knowledge and depth' },
-  { key: 'authoritativeness', label: 'Authoritativeness', blurb: 'Recognition as a source worth citing' },
-  { key: 'trustworthiness',  label: 'Trustworthiness',  blurb: 'Accuracy, transparency and safety' },
-]
 
 function toneFor(score: number) {
   if (score >= 70) return { text: 'text-emerald-700', bg: 'bg-emerald-500', ring: 'border-emerald-200' }
@@ -89,7 +71,7 @@ export function PublicEeat() {
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className={tooLong ? 'text-red-600 font-semibold' : 'text-slate-400'}>
             {chars.toLocaleString()} characters
-            {chars > 3_000 && !tooLong && ' — the first 3,000 are analysed'}
+            {chars > EEAT_ANALYSED_CHARS && !tooLong && ` — the first ${EEAT_ANALYSED_CHARS.toLocaleString('en-US')} are analysed`}
             {tooLong && ' — over the 20,000 limit'}
           </span>
           <button
@@ -141,7 +123,7 @@ export function PublicEeat() {
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            {DIMENSIONS.map(d => {
+            {EEAT_SIGNALS.map(d => {
               const dim = result.dimensions?.[d.key]
               if (!dim) return null
               const tone = toneFor(dim.score)
@@ -158,7 +140,7 @@ export function PublicEeat() {
                     />
                   </div>
                   <p className="mt-1 text-[11px] text-slate-400">{d.blurb}</p>
-                  <p className="mt-2 text-xs text-slate-600 leading-relaxed">{dim.finding}</p>
+                  <EeatChecks checks={dim.checks} />
                 </div>
               )
             })}

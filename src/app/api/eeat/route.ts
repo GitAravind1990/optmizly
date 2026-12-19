@@ -5,7 +5,9 @@ import { captureServerException } from '@/lib/posthog-server'
 import { analyseEeat } from '@/lib/eeat'
 
 export const runtime = 'nodejs'
-export const maxDuration = 30
+// A run reserves about 6,000 of the 8,000 tokens a minute we are allowed, so a second one can
+// queue for most of 30 seconds before it starts.
+export const maxDuration = 60
 
 export async function POST(req: NextRequest) {
   // Set once requireAuth has taken the unit, so the catch can hand it back.

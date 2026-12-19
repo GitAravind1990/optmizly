@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { PageHeader } from '@/components/page-header'
 import { buildPageGraph } from '@/lib/site-schema'
 import { legalDate } from '@/lib/legal'
-import { EEAT_ANALYSED_CHARS } from '@/lib/eeat'
+import { EEAT_ANALYSED_CHARS, EEAT_CHECKS, EEAT_SIGNALS } from '@/lib/eeat-rubric'
 import {
   CONTENT_ANALYSED_CHARS, GRADE_BANDS, METHODOLOGY_UPDATED, SCORE_DIMS, scoreContent,
 } from '@/lib/content-score'
@@ -20,7 +20,7 @@ import {
  */
 const TITLE = 'How We Score Content and E-E-A-T'
 const DESCRIPTION =
-  'How Optmizly calculates its content score and E-E-A-T score: what each tool reads, the eight weights, the grade bands, and what the scores cannot tell you.'
+  'How Optmizly calculates its content score and E-E-A-T score: what each tool reads, the checks and weights, the grade bands, and what the scores cannot tell you.'
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -90,7 +90,7 @@ export default function MethodologyPage() {
         <p className="mb-4 text-lg leading-relaxed text-slate-600">
           An AI model reads your content and scores each part of it from 0 to 100. For the content
           score, our code then combines eight of those scores using fixed weights. For the E-E-A-T
-          score, it takes the average of four. Google publishes neither score.
+          score, it adds up points from a fixed rubric. Google publishes neither score.
         </p>
         <p className="mb-14 text-sm text-slate-500">Last updated {legalDate(METHODOLOGY_UPDATED)}</p>
 
@@ -180,13 +180,55 @@ export default function MethodologyPage() {
 
           <h3 className={H3}>How it scores</h3>
           <p className={P}>
-            The model scores Experience, Expertise, Authoritativeness and Trustworthiness from 0 to
-            100, gives a reason for each, and suggests five improvements. Our code then averages the
-            four, with equal weight, to get the overall score.
+            The model answers {EEAT_CHECKS.length} fixed checks. Each earns 0, 1 or 2 points, where 0
+            means it isn&apos;t in the text. For every point, the model has to quote the words that
+            earned it, and our code confirms those words are really there. If they aren&apos;t, the
+            check gets 0.
+          </p>
+          {EEAT_SIGNALS.map(s => (
+            <div key={s.key} className="mb-6 overflow-x-auto">
+              <table className="w-full text-sm text-slate-600">
+                <caption className="mb-1 text-left font-bold text-slate-900">
+                  {s.label} ({s.weight}% of the score)
+                </caption>
+                <thead>
+                  <tr className="border-b border-slate-200 text-left text-slate-800">
+                    <th scope="col" className="w-1/4 py-2 pr-4 align-top">Check</th>
+                    <th scope="col" className="py-2 pr-4 align-top">1 point</th>
+                    <th scope="col" className="py-2 align-top">2 points</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {EEAT_CHECKS.filter(c => c.signal === s.key).map(c => (
+                    <tr key={c.id}>
+                      <th scope="row" className="py-2 pr-4 text-left align-top font-medium text-slate-800">{c.label}</th>
+                      <td className="py-2 pr-4 align-top">{c.one}</td>
+                      <td className="py-2 align-top">{c.two}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+
+          <h3 className={H3}>How the E-E-A-T score is calculated</h3>
+          <p className={P}>
+            Each signal has 8 points available, and its score is the share earned, out of 100. The
+            overall score is the weighted total of the four. Trustworthiness counts double because
+            Google&apos;s{' '}
+            <a
+              href="https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={A}
+            >
+              rater guidelines
+            </a>{' '}
+            call trust the most important of the four. The checks and weights are our own.
           </p>
           <p className={P}>
-            The model uses its own judgment, and there is no fixed checklist behind its scores. The
-            reasons and suggestions are more useful than the numbers.
+            Authoritativeness is mostly about what others say about you, which this tool can&apos;t
+            see. That score covers only what is on the page.
           </p>
         </section>
 
@@ -215,9 +257,8 @@ export default function MethodologyPage() {
               judges how well claims are supported on the page. It doesn&apos;t check them.
             </li>
             <li>
-              <strong className="text-slate-900">Small differences.</strong> The same text can score
-              differently on another run. When we ran one post through the E-E-A-T checker twice, two
-              of the four scores moved by 10 points.
+              <strong className="text-slate-900">Small differences.</strong> A small edit to the text,
+              or a change we make to a tool, can move a score without the page getting better or worse.
             </li>
             <li>
               <strong className="text-slate-900">The end of a long page.</strong> Anything past the

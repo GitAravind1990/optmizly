@@ -1,6 +1,6 @@
 # E-E-A-T checker rubric (draft for review)
 
-Status: proposal, 19 December 2026. The live checker has not changed.
+Status: built on this branch, 19 December 2026, with Trust counting double and 8,000 characters read. Not live. Waiting on the stability test below (`scripts/eeat-stability.ts`).
 
 ## Why
 
@@ -11,7 +11,7 @@ Today the AI picks a number for each signal with no criteria. One guide scored 5
 1. The AI answers 16 fixed checks, four per signal. Each gets 0, 1 or 2 points.
 2. For every 1 or 2, it must copy the words from the page that prove it.
 3. Our code looks for those words in the submitted text. If they aren't there, the check gets 0.
-4. Our code adds up the points. Each signal is points ÷ 8 × 100, and the overall is the average of the four.
+4. Our code adds up the points. Each signal is points ÷ 8 × 100, and the overall counts Trust double.
 
 The AI never picks a score out of 100.
 
@@ -81,7 +81,7 @@ Scored on the full text. These are one person's readings, to be compared with th
 
 The two guides tie on the live checker. Here they separate, and each lost point names something to fix.
 
-## Decisions needed
+## Decisions (all three agreed, 19 December 2026)
 
 1. **Should Trust count double?** Google's [rater guidelines](https://guidelines.raterhub.com/searchqualityevaluatorguidelines.pdf) (section 3.4) call it the most important of the four. Recommended: yes, with Trust at 40% and the others at 20% each. It would replace the plain average we moved to on 18 December.
 2. **Should the checker read more of the page?** It reads 3,000 characters, about 500 words, so it misses most sources, results and caveats. Recommended: 8,000. That adds roughly 1,250 input tokens a run, which needs checking against our AI provider's per-minute limit.

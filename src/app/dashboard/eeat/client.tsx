@@ -3,6 +3,8 @@
 import { ProToolPage } from '@/components/tools/ProToolPage'
 import { exportEEATCSV, exportEEATPDF } from '@/lib/export'
 import { Card, ScoreBar } from '@/components/ui'
+import { EeatChecks } from '@/components/eeat-checks'
+import { EEAT_SIGNALS, type EeatResult } from '@/lib/eeat-rubric'
 
 export function EEATClient({ unlocked }: { unlocked: boolean }) {
   return (
@@ -15,16 +17,8 @@ export function EEATClient({ unlocked }: { unlocked: boolean }) {
       needsContent
       getBody={(content, summary) => ({ content, summary })}
       renderResult={(data) => {
-        const d = data as {
-          overall: number; summary: string
-          dimensions: Record<string, { score: number; finding: string }>
-          recommendations: string[]
-        }
+        const d = data as unknown as EeatResult
         const sc = (v: number) => v >= 70 ? 'text-emerald-600' : v >= 40 ? 'text-amber-600' : 'text-red-600'
-        const dimLabels: Record<string, string> = {
-          experience: 'Experience', expertise: 'Expertise',
-          authoritativeness: 'Authoritativeness', trustworthiness: 'Trustworthiness',
-        }
         return (
           <div className="space-y-4">
             <Card className="flex items-center gap-5">
@@ -36,10 +30,10 @@ export function EEATClient({ unlocked }: { unlocked: boolean }) {
             </Card>
             <Card>
               <h2 className="text-sm font-bold mb-4">Dimension Breakdown</h2>
-              {Object.entries(d.dimensions ?? {}).map(([key, dim]) => (
-                <div key={key} className="mb-4">
-                  <ScoreBar value={dim.score} label={dimLabels[key] ?? key} />
-                  <p className="text-xs text-slate-500 -mt-1">{dim.finding}</p>
+              {EEAT_SIGNALS.map(({ key, label, weight }) => (
+                <div key={key} className="mb-6 last:mb-0">
+                  <ScoreBar value={d.dimensions[key].score} label={label} weight={`(${weight}%)`} />
+                  <EeatChecks checks={d.dimensions[key].checks} />
                 </div>
               ))}
             </Card>

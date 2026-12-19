@@ -2,11 +2,14 @@ import { NextRequest } from 'next/server'
 import { apiError, apiSuccess } from '@/lib/api'
 import { AuthError } from '@/lib/auth'
 import { captureServerException } from '@/lib/posthog-server'
-import { analyseEeat, EEAT_ANALYSED_CHARS } from '@/lib/eeat'
+import { analyseEeat } from '@/lib/eeat'
+import { EEAT_ANALYSED_CHARS } from '@/lib/eeat-rubric'
 import { consumeDailyIpQuota } from '@/lib/public-rate-limit'
 
 export const runtime = 'nodejs'
-export const maxDuration = 30
+// A run reserves about 6,000 of the 8,000 tokens a minute we are allowed, so a second one can
+// queue for most of 30 seconds before it starts.
+export const maxDuration = 60
 
 /** Analyses per IP per day. Same figure as the public AI Regex tool on purpose — one
  *  number to explain across every free tool, rather than a table nobody reads. */
