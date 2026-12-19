@@ -1,6 +1,6 @@
 # E-E-A-T checker rubric (draft for review)
 
-Status: built on this branch, 19 December 2026, with Trust counting double and 8,000 characters read. Not live. Waiting on the stability test below (`scripts/eeat-stability.ts`).
+Status: **failed the stability test on 19 December 2026. Do not merge.** The rubric works for scoring by hand. The AI does not apply it steadily enough.
 
 ## Why
 
@@ -103,3 +103,18 @@ The two guides tie on the live checker. Here they separate, and each lost point 
 Pass if no signal moves by more than one point out of 8, and the overall moves by 5 or less. If a check keeps flipping, reword it or drop it.
 
 Once it passes: update `/methodology`, the example on `/tools/eeat`, the paid tool and its exports, then write B1 from this table.
+
+## Test results, 19 December 2026
+
+Two posts, each run three times unchanged and once with one neutral sentence added. The pass mark was an overall that moves by 5 or less.
+
+| Version | Model and reasoning | AI tools audit (hand score 78) | E-E-A-T guide (hand score 53) |
+|---|---|---|---|
+| 1. 0, 1 or 2 points per check | gpt-oss-20b, medium | 90, 90, then a run cut off with no answer | 45 (one run) |
+| 2. Same, with clearer checks | gpt-oss-120b, low | 80, 80, 83, 60 | 25, 35, 38, 43 |
+| 3. One point per quoted piece of evidence | gpt-oss-120b, low | 78, 55, 70, 63 | 58, 58, 43, 40 |
+| 4. Same as 3 | gpt-oss-20b, low | 53, 53, 53, 68 | 18, 18, 18, 15 |
+
+The last number in each group of four is the run with the added sentence. Version 4 passed on the guide only by missing most of the evidence.
+
+Versions 2 to 4 are on the local branch `wip/eeat-evidence-counting`. The steps "reword the instructions" and "eight posts" were not run, because the first two steps failed.
