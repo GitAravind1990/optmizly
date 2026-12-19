@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { CONSENT_EVENT, CONSENT_KEY } from '@/lib/analytics-consent'
 
 const sans = "'Switzer', -apple-system, BlinkMacSystemFont, system-ui, sans-serif"
 const grad = 'linear-gradient(118deg, #0000FF 0%, #3B5BFF 45%, #4DEEFF 100%)'
@@ -11,7 +12,7 @@ export function CookieBanner() {
 
   useEffect(() => {
     try {
-      if (!localStorage.getItem('cookie_consent')) setVisible(true)
+      if (!localStorage.getItem(CONSENT_KEY)) setVisible(true)
     } catch {
       // Storage unavailable: show the banner rather than silently assuming consent.
       setVisible(true)
@@ -31,11 +32,11 @@ export function CookieBanner() {
    */
   function choose(value: 'accepted' | 'declined') {
     try {
-      localStorage.setItem('cookie_consent', value)
+      localStorage.setItem(CONSENT_KEY, value)
     } catch {
       // Nothing to persist to; the choice still applies to this page view.
     }
-    window.dispatchEvent(new Event('cookie-consent-change'))
+    window.dispatchEvent(new Event(CONSENT_EVENT))
     setVisible(false)
   }
 
