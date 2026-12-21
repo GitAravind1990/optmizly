@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 /** Move PAGE_UPDATED when the content of this page changes. */
 const PAGE_PUBLISHED = '2026-08-17'
-const PAGE_UPDATED = '2026-12-18'
+const PAGE_UPDATED = '2026-12-21'
 
 /** Rendered on the page and in the FAQPage markup from this one list, so they always match. */
 const FAQ = [
@@ -149,7 +149,8 @@ export default function PublicEeatPage() {
             <p className={P}>
               The model uses its own judgment, not a fixed checklist.{' '}
               <Link href="/methodology#eeat-score" className={A}>How we score E-E-A-T</Link> explains
-              the method in full.
+              the method in full. To score a page by hand with fixed rules, use our{' '}
+              <Link href="/blog/eeat-score" className={A}>E-E-A-T score rubric</Link>.
             </p>
           </section>
 
