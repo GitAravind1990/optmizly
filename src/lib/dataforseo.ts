@@ -203,9 +203,15 @@ export type AiAnswer = {
   citedDomains: string[]
   /** Every cited URL, so a page-level report is possible later without re-fetching. */
   citedUrls: Array<{ domain: string; url: string; title: string }>
+  /**
+   * Publisher names of sources whose page could not be identified, such as "Ahrefs" when
+   * Google's redirect would not resolve. Used only to decide whether the brand was cited;
+   * never stored, because a name is not a page.
+   */
+  unresolvedSources?: string[]
 }
 
-type AiOverviewRef = { domain?: string; url?: string; title?: string }
+type AiOverviewRef = { domain?: string; url?: string; title?: string; source?: string }
 type AiOverviewItem = { type?: string; text?: string; markdown?: string; references?: AiOverviewRef[] }
 type AiOverviewElement = {
   type?: string
@@ -250,9 +256,11 @@ function extractAiAnswer(data: AiSerpResponse | null, surface: AiAnswer['surface
   // Top-level references first, then any only present on a nested item, de-duplicated by URL.
   const seen = new Set<string>()
   const citedUrls: AiAnswer['citedUrls'] = []
+  const sources = new Map<string, string>()
   for (const r of [...(el.references ?? []), ...(el.items ?? []).flatMap(i => i.references ?? [])]) {
     if (typeof r.url !== 'string' || !r.url || seen.has(r.url)) continue
     seen.add(r.url)
+    if (typeof r.source === 'string' && r.source.trim()) sources.set(r.url, r.source.trim().slice(0, 100))
     citedUrls.push({
       domain: normalizeHost(typeof r.domain === 'string' ? r.domain : ''),
       url: r.url,
@@ -266,6 +274,86 @@ function extractAiAnswer(data: AiSerpResponse | null, surface: AiAnswer['surface
     text,
     citedDomains: [...new Set(citedUrls.map(u => u.domain).filter(Boolean))],
     citedUrls,
+    ...(sources.size ? { sourceByUrl: sources } : {}),
+  } as AiAnswer
+}
+
+const GOOGLE_HOSTS = new Set(['google.com', 'www.google.com'])
+const isGoogleGoto = (u: string) => {
+  try {
+    const x = new URL(u)
+    return x.protocol === 'https:' && GOOGLE_HOSTS.has(x.hostname) && x.pathname === '/goto'
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Where one `google.com/goto?url=...` link really points, or null if we could not tell.
+ *
+ * Follows Location headers only, and only while they stay on google.com: the first hop that
+ * leaves Google is the answer, and it is never fetched. So the only server this ever contacts
+ * is Google, whatever the response contains.
+ */
+async function resolveGoogleGoto(url: string): Promise<string | null> {
+  let cur = url
+  for (let hop = 0; hop < 4; hop++) {
+    const res = await fetch(cur, {
+      redirect: 'manual',
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; OptmizlyBot/1.0)' },
+      signal: AbortSignal.timeout(5000),
+    }).catch(() => null)
+    const loc = res?.headers.get('location')
+    if (!loc) return null
+    const next = new URL(loc, cur)
+    if (!GOOGLE_HOSTS.has(next.hostname)) return next.href
+    cur = next.href
+  }
+  return null
+}
+
+/**
+ * Replaces Google's redirect wrappers with the pages they point to.
+ *
+ * Since some time between 2026-09-24 and 2026-10-22 Google wraps every AI Overview source in a
+ * `google.com/goto` redirect, and DataForSEO reports the reference's domain as `google.com`.
+ * Measured 2026-12-21: 37 of 37 and 19 of 19 references wrapped, two prompts. Taken at face
+ * value, every source was google.com, so a customer's own site could never read as cited.
+ * The stored runs show it: September's list real domains, October's already include google.com.
+ *
+ * Each link resolves in two hops (301 to www.google.com, 302 to the page), ~1-2s, all in
+ * parallel, when Google answers with a redirect. It does not always: past a handful of quick
+ * requests it serves a "Verifying your request" page instead (seen 2026-12-21, 5 of 7 links),
+ * and we do not try to get past that. Datacenter IPs will likely see it more often.
+ *
+ * So an unresolved link falls back to DataForSEO's `source`, the publisher name. Often that is
+ * a domain itself ("Frase.io", "seocrawl.ai") and is used as one. Otherwise ("Ahrefs") the
+ * link gets no domain, since reporting google.com would be a false citation, and the name is
+ * handed to summarise() as an unresolved source to compare with the brand.
+ */
+async function unwrapGoogleRedirects(answer: AiAnswer | null): Promise<AiAnswer | null> {
+  if (!answer) return null
+  const { sourceByUrl, ...rest } = answer as AiAnswer & { sourceByUrl?: Map<string, string> }
+  answer = rest
+  if (!answer.present || !answer.citedUrls.some(u => isGoogleGoto(u.url))) return answer
+  const unresolved: string[] = []
+  const citedUrls = await Promise.all(answer.citedUrls.map(async u => {
+    if (!isGoogleGoto(u.url)) return u
+    const real = await resolveGoogleGoto(u.url).catch(() => null)
+    if (real) return { ...u, url: real, domain: normalizeHost(real) }
+    const source = sourceByUrl?.get(u.url) ?? ''
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(source)) return { ...u, domain: normalizeHost(source) }
+    if (source) unresolved.push(source)
+    return { ...u, domain: '' }
+  }))
+  // Two wrappers can point at the same page; keep the first, as the extractor does.
+  const seen = new Set<string>()
+  const unique = citedUrls.filter(u => !seen.has(u.url) && !!seen.add(u.url))
+  return {
+    ...answer,
+    citedUrls: unique,
+    citedDomains: [...new Set(unique.map(u => u.domain).filter(Boolean))],
+    ...(unresolved.length ? { unresolvedSources: [...new Set(unresolved)] } : {}),
   }
 }
 
@@ -294,7 +382,7 @@ export async function getAiOverviewAnswer(
       load_async_ai_overview: true,
     },
   ])
-  return extractAiAnswer(data, 'ai_overview')
+  return unwrapGoogleRedirects(extractAiAnswer(data, 'ai_overview'))
 }
 
 /**
@@ -312,7 +400,7 @@ export async function getAiModeAnswer(
       language_code: ORGANIC_LANGUAGE_CODES[targetLocation] ?? 'en',
     },
   ])
-  return extractAiAnswer(data, 'ai_mode')
+  return unwrapGoogleRedirects(extractAiAnswer(data, 'ai_mode'))
 }
 
 /* Removed: getAllInTitleCount, and with it the KGR-style "Opportunity Ratio".

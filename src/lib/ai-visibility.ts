@@ -136,6 +136,21 @@ export function countBrandMentions(text: string, brand: string, aliases: string[
   return total
 }
 
+/**
+ * Whether a source we could only identify by publisher name is the brand's own.
+ *
+ * Exact match after dropping case, spaces and punctuation, against the brand, its aliases
+ * and the domain's name without its TLD. "Semrush" matches semrush.com; "Apple Podcasts"
+ * does not match "Apple". A miss here leaves the citation uncounted, which is the safer
+ * direction: the alternative is crediting a brand with a source it does not own.
+ */
+export function citedByName(sources: string[] | undefined, host: string, brand: string, aliases: string[] = []): boolean {
+  if (!sources?.length) return false
+  const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+  const names = new Set([brand, ...aliases, host.split('.')[0]].map(key).filter(n => n.length >= 3))
+  return sources.some(s => names.has(key(s)))
+}
+
 function summarise(answer: AiAnswer | null, brand: string, domain: string | null, aliases: string[]): SurfaceOutcome | null {
   if (answer === null) return null
   if (!answer.present) {
@@ -149,7 +164,7 @@ function summarise(answer: AiAnswer | null, brand: string, domain: string | null
   return {
     answerPresent: true,
     mentions: countBrandMentions(answer.text, brand, aliases),
-    cited: host ? answer.citedDomains.includes(host) : false,
+    cited: host ? answer.citedDomains.includes(host) || citedByName(answer.unresolvedSources, host, brand, aliases) : false,
     citedDomains: answer.citedDomains,
     citedUrls: answer.citedUrls,
   }

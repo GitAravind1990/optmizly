@@ -20,9 +20,18 @@ import {
 
 export const runtime = 'nodejs'
 
-/** One prompt is two DataForSEO live calls run together. Measured at ~16s on 2026-12-21;
- *  60 leaves room for a slow AI Mode answer without letting a hung socket hold a lambda. */
+/** One prompt is two DataForSEO live calls run together, ~16s measured on 2026-12-21. */
 export const maxDuration = 60
+
+/**
+ * How long we wait for Google before giving the visitor their prompt back.
+ *
+ * Has to finish well inside maxDuration. The DataForSEO calls carry no timeout of their own,
+ * and on 2026-12-21, the day this shipped, one live prompt ran the full 60s: Vercel killed the
+ * function, the visitor got Vercel's raw 504 page, and the catch below never ran, so the prompt
+ * was never refunded. Stopping ourselves at 45s is what keeps the refund reachable.
+ */
+const PROMPT_TIMEOUT_MS = 45_000
 
 /**
  * The free AI visibility checker — one prompt per request, nothing stored.
@@ -88,7 +97,16 @@ export async function POST(req: NextRequest) {
       throw e
     }
 
-    const outcome = await runPrompt(prompt, brand, domain)
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const outcome = await Promise.race([
+      runPrompt(prompt, brand, domain),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new AuthError(504, 'Google took too long to answer that prompt. It has not been counted, so try it again.')),
+          PROMPT_TIMEOUT_MS
+        )
+      }),
+    ]).finally(() => clearTimeout(timer))
 
     // Both lookups failing is our failure (or the vendor's), not a finding about their site.
     if (outcome.aiOverview === null && outcome.aiMode === null) {
