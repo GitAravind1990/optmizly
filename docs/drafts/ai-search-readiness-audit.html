@@ -1,0 +1,104 @@
+<p>AI search readiness is whether AI answer engines can reach your page, read it and quote it. Before you optimise for AI answers, run 12 checks: crawler access, snippet controls, rendering, structure, direct answers, structured data and authorship. Most take a minute each, and a free tool runs ten of them for you.</p>
+<p>This audit is the first step before you <a href="/blog/how-to-optimise-content-for-ai-search">optimise content for AI search</a>. There's no point improving a page that answer engines aren't allowed to read. Checked and updated 21 December 2026, because AI search changes quickly.</p>
+
+<h2>What AI search readiness means</h2>
+<p>AI answers in ChatGPT, Perplexity, Copilot and Google's AI Overviews are built from pages the engine can fetch and read. A page is ready when three things are true:</p>
+<ul>
+  <li><strong>It can be reached.</strong> The engine's crawler is allowed in, and the page may be quoted.</li>
+  <li><strong>It can be read.</strong> The content is in the HTML, with clear headings and direct answers.</li>
+  <li><strong>It can be attributed.</strong> The engine can tell who wrote it, when, and who's behind the site.</li>
+</ul>
+<p>Readiness isn't the same as being cited. A ready page still has to be the best answer. But a page that fails these checks can't be cited at all, however good it is.</p>
+<p>For Google, the bar is ordinary SEO. Its <a href="https://developers.google.com/search/docs/appearance/ai-features">guidance on AI features</a> says: "To be eligible to be shown in generative AI features on Google Search, a page must be indexed and eligible to be shown in Google Search with a snippet".</p>
+
+<h2>Technical checks</h2>
+
+<h3>1. AI answer crawlers can reach your site</h3>
+<p>Open <code>yoursite.com/robots.txt</code> and look for rules that block the crawlers that fetch pages to answer questions: ChatGPT-User and OAI-SearchBot (OpenAI), PerplexityBot, Claude-Web (Anthropic) and Bingbot, which feeds Copilot. A <code>Disallow: /</code> under any of them keeps you out of that engine's answers.</p>
+<p>Training crawlers are different. GPTBot, ClaudeBot, CCBot and Google-Extended collect content to train models. Blocking them is a legitimate choice and doesn't remove you from live answers.</p>
+
+<h3>2. Google may quote the page</h3>
+<p>Check the page's HTML for <code>nosnippet</code> or <code>max-snippet:0</code> in a robots meta tag. Either one stops Google showing text from the page, which also keeps it out of AI Overviews.</p>
+<p>Note that blocking Google-Extended doesn't opt you out of AI Overviews. Google controls those through the same rules as normal search results.</p>
+
+<h3>3. Your content is in the HTML</h3>
+<p>Many AI crawlers read the HTML your server sends and don't run JavaScript. If your text only appears after scripts run, they see an almost empty page.</p>
+<p>To check, open the page, view the source (not the inspector) and search for a sentence from your main content. If it isn't there, the content is rendered in the browser. Server-side rendering or pre-rendering fixes it.</p>
+
+<h3>4. The basics are in place</h3>
+<p>HTTPS, a mobile viewport tag and a canonical tag. Almost every established site passes, but check, because a missing canonical can split your page across several addresses.</p>
+
+<h3>5. llms.txt: optional</h3>
+<p>llms.txt is a proposed file that lists your key pages for AI tools. Google says plainly that you "don't need to create new machine readable files, AI text files, markup, or Markdown to appear in Google Search (including its generative AI capabilities), as Google Search itself doesn't use them." Add one if it's cheap for you, but treat it as an experiment, not a fix. Of the three sites we audit below, none has one.</p>
+
+<h2>Content checks</h2>
+
+<h3>6. The title and description say what the page is</h3>
+<p>A specific title of roughly 20 to 65 characters and a meta description of about 70 to 165. These are often what an engine shows next to a citation, so they decide whether anyone clicks.</p>
+
+<h3>7. One H1 and a clear heading outline</h3>
+<p>One H1, then H2s and H3s in order. Read only the headings: they should work as a table of contents. Engines use them to find the part of the page that answers a question.</p>
+
+<h3>8. Direct answers to real questions</h3>
+<p>Put the answer first, in a sentence or two that make sense on their own, then explain. Phrase some headings as the questions people ask. Use lists for steps and tables for comparisons, because both are easy to lift out cleanly.</p>
+
+<h3>9. Things are named, and claims are sourced</h3>
+<p>Name the people, products, places and ideas involved, and explain them in passing. Link claims to a specific source. An engine weighing several pages leans toward the one that's clear about what it means and where its facts come from. No automated tool can judge this well, so read the page yourself.</p>
+
+<h2>Authority checks</h2>
+
+<h3>10. Structured data says what the page is</h3>
+<p>Schema markup in JSON-LD: Organization for the site, Article for posts, BreadcrumbList for navigation, and FAQPage where the page really is a set of questions and answers. It tells an engine what it's looking at rather than leaving it to guess. Our <a href="/blog/schema-markup-guide">schema markup guide</a> shows how to add it.</p>
+
+<h3>11. You can tell who's behind it, and when</h3>
+<p>A named author, a visible date, and Organization schema with <code>sameAs</code> links to your official profiles elsewhere. These let an engine attribute the page to someone, and judge whether it's current. Our <a href="/blog/eeat-checklist">E-E-A-T checklist</a> covers these signals in detail.</p>
+
+<h3>12. Others mention you</h3>
+<p>Mentions, reviews and links on other sites are what make an engine treat you as a source worth citing. This is off-page, so no on-page audit can measure it. Search your brand and your main topics in ChatGPT and Perplexity, and note which sources they cite instead of you. Our guide on <a href="/blog/how-to-get-cited-by-chatgpt-and-perplexity">how to get cited by ChatGPT and Perplexity</a> covers what to do about it.</p>
+
+<h2>We ran the audit on three well-known sites</h2>
+<p>On 21 December 2026 we ran our free <a href="/tools/ai-search-readiness">AI Search Readiness Audit</a> on three pages: a Wikipedia article and the homepages of the BBC and Healthline. We then checked each finding against the site's own robots.txt.</p>
+<div class="overflow-x-auto">
+<table>
+  <thead><tr><th>Page</th><th>Score</th><th>What stood out</th></tr></thead>
+  <tbody>
+    <tr><td>Wikipedia: "Search engine optimization"</td><td>81, strong</td><td>All answer crawlers allowed, 6,319 words in the HTML, Article schema. No meta description and no question-style headings.</td></tr>
+    <tr><td>Healthline homepage</td><td>69, moderate</td><td>Answer crawlers allowed, while GPTBot (outside a few pages), ClaudeBot and CCBot are blocked. No author on the page, and schema limited to WebPage.</td></tr>
+    <tr><td>BBC homepage</td><td>66, moderate</td><td>robots.txt blocks ChatGPT-User, OAI-SearchBot, PerplexityBot and Claude-Web, all but one section in OpenAI's case. Strong content, little schema.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>What the three show:</p>
+<ul>
+  <li><strong>A great page can still miss easy checks.</strong> Wikipedia's article is long, well structured and open to every crawler. It lost points for having no meta description and no headings phrased as questions, two of the easiest fixes on this list.</li>
+  <li><strong>Blocking training crawlers isn't blocking answers.</strong> Healthline keeps most of its site away from GPTBot, ClaudeBot and CCBot, yet allows the crawlers that fetch pages for live answers. The audit doesn't score that as a fault, because it's a deliberate choice that leaves the site eligible for answers.</li>
+  <li><strong>The biggest finding is often one line of robots.txt.</strong> The BBC's homepage scores well on content, but its robots.txt keeps the live-answer crawlers of ChatGPT, Perplexity and Claude out of almost all of the site. That's very likely a deliberate decision by a publisher. For most businesses that want to appear in AI answers, the same rules would be a costly mistake.</li>
+</ul>
+<p>A homepage isn't an article, so these scores don't describe every page on each site. Run the audit on the pages you most want cited. For ten more examples, see <a href="/blog/we-audited-the-ai-search-tools">our audit of ten AI search tools' own sites</a>.</p>
+
+<h2>Run the audit automatically</h2>
+<p>Our free <a href="/tools/ai-search-readiness">AI Search Readiness Audit</a> runs checks 1 to 8, 10 and 11 on any public page in a few seconds, with no signup. It gives a score out of 100 and a list of fixes, worst first. Checks 9 and 12 need a person, so do those by hand.</p>
+<p>How it works:</p>
+<ul>
+  <li>It reads the page's HTML, its robots.txt and its llms.txt, as a crawler without JavaScript would.</li>
+  <li>No AI model is involved. Every check is a fixed rule, so the same page always gets the same score.</li>
+  <li>The score combines six areas: on-page signals and content structure at 20% each, AEO readiness at 18%, technical foundation and structured data at 15% each, and GEO readiness at 12%.</li>
+  <li>If live-answer crawlers are blocked, or Google is told not to show snippets, GEO readiness is capped at 35, because nothing else in that area matters until an engine can quote you.</li>
+  <li>75 or more is strong, 45 to 74 is moderate, and below 45 is weak.</li>
+</ul>
+<p>Readiness is the floor. To see whether AI answers actually mention you, read <a href="/blog/ai-visibility-checker">what an AI visibility checker should measure</a>.</p>
+
+<h2>Does blocking GPTBot remove me from ChatGPT answers?</h2>
+<p>Not on its own. GPTBot collects training data. ChatGPT-User and OAI-SearchBot are the crawlers that fetch pages for answers and ChatGPT search. To stay out of answers, you'd need to block those as well, and to appear in them, you need to allow them.</p>
+
+<h2>Do I need an llms.txt file?</h2>
+<p>No. Google says its search doesn't use such files, including for its AI features. Some AI tools may read one, so adding it does no harm, but fix the checks above first.</p>
+
+<h2>How do I opt out of Google's AI Overviews?</h2>
+<p>Blocking Google-Extended won't do it. Google's AI features follow normal search rules, so the controls are the snippet rules: <code>nosnippet</code>, <code>max-snippet</code> or <code>data-nosnippet</code> on specific parts of the page. Bear in mind that these also limit how your page appears in ordinary results.</p>
+
+<h2>Is AI search readiness different from SEO?</h2>
+<p>Mostly not. Crawlable, well-structured, clearly attributed pages do well in both. The differences are the extra crawlers to allow, a stronger case for answer-first writing, and the fact that many AI crawlers don't run JavaScript.</p>
+
+<h2>How often should I run an AI readiness audit?</h2>
+<p>After any change to robots.txt, your templates or how your site renders, and every few months otherwise. New crawlers appear and site settings change without anyone noticing, so a quick check is worth repeating.</p>

@@ -1,0 +1,11 @@
+{
+  "slug": "ai-search-readiness-audit",
+  "new": true,
+  "fields": {
+    "title": "AI Search Readiness Audit: 12 Checks Before You Optimise for AI Answers",
+    "description": "Check your AI search readiness in 12 steps: crawler access, snippets, rendering, answers, schema and authorship. Tested on Wikipedia, the BBC and Healthline.",
+    "category": "AI Search",
+    "tags": "ai search readiness,ai readiness audit tool,ai seo audit,optimise for ai overviews,llm visibility,llms.txt",
+    "readingTime": "10 min read"
+  }
+}
