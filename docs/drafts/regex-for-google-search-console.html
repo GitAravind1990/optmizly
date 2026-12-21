@@ -1,0 +1,129 @@
+<p>Regex for Google Search Console lets you filter the Performance report by pattern instead of exact text: every question query, every non-branded search, every URL in one folder. Below are 15 filters you can copy and paste, each checked against Search Console's RE2 syntax and tested on our own site's search data.</p>
+<p>Filters like these are also a quick way to find the questions people ask about your topic, which are the questions to answer if you want to <a href="/blog/how-to-optimise-content-for-ai-search">optimise content for AI search</a>.</p>
+
+<h2>Where regex works in Search Console</h2>
+<p>Regex works in the Performance report, on two dimensions: queries and pages. To use it:</p>
+<ol>
+  <li>Open <strong>Performance</strong> and click <strong>Add filter</strong>, or the <strong>+ New</strong> button above the chart.</li>
+  <li>Choose <strong>Query</strong> or <strong>Page</strong>.</li>
+  <li>In the dropdown, choose <strong>Custom (regex)</strong>.</li>
+  <li>Leave it on <strong>Matches regex</strong>, or switch to <strong>Doesn't match regex</strong> to exclude everything the pattern matches.</li>
+  <li>Paste the pattern and apply.</li>
+</ol>
+<p>Four rules from <a href="https://support.google.com/webmasters/answer/17011165">Google's help page on advanced filtering</a> decide how a pattern behaves:</p>
+<ul>
+  <li><strong>The syntax is RE2.</strong> It's close to the regex you may know, but it has no lookaheads or lookbehinds.</li>
+  <li><strong>Matching is partial.</strong> A pattern can match anywhere in the query or URL unless you use <code>^</code> for the start or <code>$</code> for the end.</li>
+  <li><strong>Matching ignores case.</strong> Put <code>(?-i)</code> at the start if you need it to be case-sensitive.</li>
+  <li><strong>Totals can shift.</strong> Google says filtering by query or URL "can affect the report totals due to data truncation and the omission of anonymized queries".</li>
+</ul>
+
+<h2>How we tested these filters</h2>
+<p>Every pattern below was compiled with RE2, the same engine Search Console uses, with matching set to partial and case-insensitive, as Search Console does. Each one had to match a set of examples it should catch and reject a set it shouldn't.</p>
+<p>We then ran the query filters over optmizly.com's own Search Console data, from 7 July to 18 December 2026: 120 distinct queries and 830 impressions. Ours is a small site, so the counts are modest, but they're real.</p>
+<!-- TODO(EEAT): screenshot of each filter applied in the Search Console Performance report for sc-domain:optmizly.com, with the date range visible -->
+
+<h2>15 regex filters for Search Console</h2>
+
+<h3>1. Question queries</h3>
+<pre><code>^(who|what|when|where|why|how|which|is|are|can|does|do|should)\b</code></pre>
+<p>Queries that start with a question word. These are the searches that most often get a direct answer, in a featured snippet or an AI answer, so they show you what to answer near the top of a page. The <code>\b</code> stops "whois" or "showcase" from matching.</p>
+<p><strong>On our site:</strong> 26 of 120 queries, such as "how to write meta description" and "what comes under on page seo".</p>
+
+<h3>2. Branded queries</h3>
+<pre><code>(optmizly|optimizly|optmizely)</code></pre>
+<p>Swap in your brand name and its common misspellings. People mistype brand names constantly, so list every version you find in your own queries.</p>
+<p><strong>On our site:</strong> 2 queries, "optmizly" and the misspelling "optmizely".</p>
+
+<h3>3. Non-branded queries</h3>
+<pre><code>(optmizly|optimizly|optmizely)</code></pre>
+<p>The same pattern with <strong>Doesn't match regex</strong> selected. This shows the searches where people found you without already knowing your name, which is the real measure of your SEO.</p>
+<p>Be careful with lookalike brands. Our name is close to Optimizely, a different company, so our pattern deliberately leaves "optimizely" out. Three of our five "price" queries turned out to be people looking for Optimizely's pricing, not ours.</p>
+<p><strong>On our site:</strong> 118 of 120 queries.</p>
+
+<h3>4. Long-tail queries (five words or more)</h3>
+<pre><code>^(\S+\s+){4,}\S+$</code></pre>
+<p>Longer searches are more specific and usually easier to win. Change the <code>4</code> to <code>5</code> for six words or more.</p>
+<p><strong>On our site:</strong> 26 queries, such as "what comes under on page seo".</p>
+
+<h3>5. Short queries (one or two words)</h3>
+<pre><code>^\S+(\s+\S+)?$</code></pre>
+<p>Head terms: broad, competitive searches. Useful for seeing which big topics Google already connects you with.</p>
+<p><strong>On our site:</strong> 36 queries. The two biggest, "content scoring" and "content score", brought 198 impressions between them.</p>
+
+<h3>6. Comparison queries</h3>
+<pre><code>\b(vs|versus|alternatives?|compared?|comparison)\b</code></pre>
+<p>People comparing products, often close to a decision. These are worth a dedicated comparison page.</p>
+<p><strong>On our site:</strong> none yet. That's useful to know too: nobody is comparing us with anything in search.</p>
+
+<h3>7. Commercial queries</h3>
+<pre><code>\b(best|top|reviews?)\b</code></pre>
+<p>Searches from people weighing options. Check that the pages appearing for them actually help someone choose.</p>
+<p><strong>On our site:</strong> 3 queries, including "best eeat checker".</p>
+
+<h3>8. Price and "free" queries</h3>
+<pre><code>\b(price|prices|pricing|cost|cheap|free|discount|coupon)\b</code></pre>
+<p>Searches about money. If they land on a blog post instead of your pricing page, that's a sign to link the two.</p>
+<p><strong>On our site:</strong> 5 queries, and none of them was about us. Three were about Optimizely and two about another company, Opinly. A reminder to read the matches, not just count them.</p>
+
+<h3>9. Queries with a year</h3>
+<pre><code>\b20[2-3][0-9]\b</code></pre>
+<p>Searches that include a year from 2020 to 2039. They show which pages people expect to be current, and where an old year in your title might cost you clicks.</p>
+<p><strong>On our site:</strong> 2 queries, both "on page seo checklist 2023", three years out of date.</p>
+
+<h3>10. Tool queries</h3>
+<pre><code>\b(tool|tools|checker|generator|analy[sz]er|software)\b</code></pre>
+<p>People looking for something to use, not something to read. If you have a tool, these searches should reach it. The <code>[sz]</code> catches both spellings of "analyser".</p>
+<p><strong>On our site:</strong> 12 queries, such as "ai regex generator" and "ai readiness audit tool".</p>
+
+<h3>11. Every spelling of a term</h3>
+<pre><code>\be[-. ]?e[-. ]?a[-. ]?t\b</code></pre>
+<p>Matches "eeat", "e-e-a-t", "e.e.a.t" and "e e a t" in one filter. Use the same shape for any term people write in several ways. Add up the variants to see the topic's true size.</p>
+<p><strong>On our site:</strong> 15 queries and 102 impressions that would otherwise be split across separate spellings.</p>
+
+<h3>12. One exact query</h3>
+<pre><code>^content score$</code></pre>
+<p>Because matching is partial, a plain "content score" also matches "content score checker". The <code>^</code> and <code>$</code> limit it to that exact query and nothing longer.</p>
+<p><strong>On our site:</strong> 1 query with 95 impressions. Without the anchors, the same filter also catches 5 longer queries, such as "seo content score".</p>
+
+<h3>13. A group of related topics</h3>
+<pre><code>\b(keywords?|serp|backlinks?|rank(ing|s)?)\b</code></pre>
+<p>Group the queries for one area of your site, here keyword research and rankings, so you can track it as a whole. Build one of these for each topic you cover.</p>
+<p><strong>On our site:</strong> 29 queries, including "keyword research for dummies" and "keyword research 101".</p>
+
+<h3>14. Pages in one folder</h3>
+<pre><code>^https://optmizly\.com/blog/</code></pre>
+<p>Use this with the <strong>Page</strong> filter, swapping in your domain and folder. It shows how a whole section performs. Escape the dot with a backslash, or it matches any character.</p>
+
+<h3>15. URLs with parameters</h3>
+<pre><code>\?</code></pre>
+<p>Also for the Page filter. It finds URLs with a <code>?</code> in them, such as tracking or filter parameters. If they're getting impressions, check your canonical tags, because those are usually duplicates of a clean URL.</p>
+
+<h2>Writing your own with the AI regex tool</h2>
+<p>If you'd rather describe a filter than write one, our free <a href="/tools/ai-regex">AI regex generator</a> turns a plain description, such as "questions about pricing that don't mention our brand", into a pattern. It's free, with no signup, for five patterns a day.</p>
+<p>The AI only writes the pattern. Your data is matched by RE2, the same engine Search Console uses, so you can paste in a list of queries and see exactly which ones match before you use the pattern in Search Console. Where a filter needs an exclusion, the tool inverts the match in the same way <strong>Doesn't match regex</strong> does.</p>
+
+<h2>Common errors</h2>
+<ul>
+  <li><strong>Using a lookahead.</strong> Patterns like <code>^(?!.*brand)</code> are common on regex websites, but RE2 doesn't support them. Write the positive pattern and choose <strong>Doesn't match regex</strong> instead.</li>
+  <li><strong>Forgetting matching is partial.</strong> "seo" also matches "seo tools" and "what is seo". Use <code>^</code> and <code>$</code> when you mean the whole query.</li>
+  <li><strong>Leaving dots unescaped in URLs.</strong> <code>optmizly.com</code> also matches "optmizlyXcom". Write <code>optmizly\.com</code>.</li>
+  <li><strong>Missing plurals and spellings.</strong> <code>tool</code> with <code>\b</code> on both sides misses "tools". Add <code>s?</code>, or list both.</li>
+  <li><strong>Catching other brands.</strong> A loose brand pattern can sweep in a company with a similar name, as Optimizely would for us. Check what your pattern matches before trusting the totals.</li>
+  <li><strong>Copying a stray asterisk.</strong> On its own, <code>*</code> isn't a wildcard. It means "repeat the previous character". For "anything", use <code>.*</code>.</li>
+</ul>
+
+<h2>Does Search Console support lookaheads in regex?</h2>
+<p>No. Search Console uses RE2, which doesn't support lookaheads or lookbehinds. To exclude something, write a pattern that matches it and choose Doesn't match regex.</p>
+
+<h2>Is Search Console regex case-sensitive?</h2>
+<p>No, not by default. Google's help page says to add <code>(?-i)</code> at the start of the pattern for a case-sensitive match. Most queries are lowercase anyway.</p>
+
+<h2>Can I use regex for pages as well as queries?</h2>
+<p>Yes. Both the Query and Page filters offer Custom (regex). For pages, the pattern runs against the full URL, including https:// and the domain.</p>
+
+<h2>Why don't my filtered totals match the unfiltered report?</h2>
+<p>Google leaves out anonymized queries and truncates some data, so filtered totals often add up to less than the overall figure. Compare filtered views with each other, not with the unfiltered total.</p>
+
+<h2>Can I combine two regex filters?</h2>
+<p>Yes. Add a Query filter and a Page filter together, for example question queries on blog pages only. To match several alternatives in one filter, separate them with a vertical bar inside parentheses, as most of the patterns above do.</p>
