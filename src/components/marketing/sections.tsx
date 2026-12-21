@@ -549,8 +549,10 @@ export function SocialProofSection() {
       //
       // The limits stay prose: they genuinely differ per tool — five runs a day for three of
       // them (DAILY_LIMIT in each public route), three searches a month for the prospect
-      // finder (FREE_MONTHLY_SEARCHES) — so there is no single figure to derive.
-      note: 'This readiness audit, the E-E-A-T checker, AI Regex and the prospect finder. No card, and your results aren’t stored. Five runs a day each, or three searches a month for the prospect finder.',
+      // finder (FREE_MONTHLY_SEARCHES), two checks a day for the AI visibility checker
+      // (FREE_AIV_CHECKS_PER_DAY) — so there is no single figure to derive. Name every tool
+      // here when FREE_TOOLS gains one: the stat above counts it automatically and this does not.
+      note: 'The AI visibility checker, this readiness audit, the E-E-A-T checker, AI Regex and the prospect finder. No card, and your results aren’t stored. Five runs a day each, except two AI visibility checks a day and three prospect searches a month.',
     },
     {
       icon: 'eye', stat: '100%',

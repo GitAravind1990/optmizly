@@ -268,6 +268,7 @@ export default function PublicEeatPage() {
           <h2 className="text-sm font-bold text-slate-800 mb-3">Our other free tools</h2>
           <ul className="space-y-2 text-sm">
             {[
+              ['/tools/ai-visibility-checker', 'AI Search Visibility Checker', 'do Google’s AI answers name or cite you?'],
               ['/tools/ai-search-readiness', 'AI Search Readiness Audit', 'can AI search engines reach and read your page?'],
               ['/tools/ai-regex', 'AI Regex Generator', 'filter SEO data without writing the pattern yourself.'],
               ['/tools/find-clients', 'Find Your Next SEO Client', 'local businesses whose sites have fixable SEO problems.'],

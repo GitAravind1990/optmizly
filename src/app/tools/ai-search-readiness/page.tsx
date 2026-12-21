@@ -182,6 +182,12 @@ export default function AiSearchReadinessPage() {
           <h2 className="text-sm font-bold text-slate-800 mb-3">Our other free tools</h2>
           <ul className="space-y-2 text-sm">
             <li>
+              <Link href="/tools/ai-visibility-checker" className="text-blue-600 hover:underline font-medium">
+                Free AI Search Visibility Checker
+              </Link>
+              <span className="text-slate-500"> — see whether Google’s AI answers name or cite your brand, and who they cite instead.</span>
+            </li>
+            <li>
               <Link href="/tools/find-clients" className="text-blue-600 hover:underline font-medium">
                 Find Your Next SEO Client
               </Link>

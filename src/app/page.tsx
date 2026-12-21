@@ -167,6 +167,7 @@ export default function HomePage() {
             {[
               ['Free tools', [
                 ['Find Your Next SEO Client', '/tools/find-clients'],
+                ['AI Search Visibility Checker', '/tools/ai-visibility-checker'],
                 ['AI Search Readiness Audit', '/tools/ai-search-readiness'],
                 ['E-E-A-T Checker', '/tools/eeat'],
                 ['AI Regex Generator', '/tools/ai-regex'],

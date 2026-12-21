@@ -49,8 +49,22 @@ import { getDayKey } from '@/lib/daily-usage'
  */
 export const PLACES_DAILY_REQUEST_BUDGET = 150
 
+/**
+ * Daily prompt ceiling for the free, no-signup AI visibility checker.
+ *
+ * One prompt is two DataForSEO calls run together: the AI Overview (organic live advanced,
+ * ~$0.0035) and AI Mode ($0.004), about $0.0075 a prompt. 300 a day is ~$2.25 at the ceiling,
+ * ~$68 over a 30-day month. Set 2026-12-21, approved with the tool.
+ *
+ * A separate vendor id from anything the signed-in AI Visibility tool might ever meter, so the
+ * free tool running out cannot stop a paying customer's run, and the admin view can show what
+ * the free tool alone is spending.
+ */
+export const AI_VISIBILITY_PUBLIC_DAILY_PROMPTS = 300
+
 /** Stable vendor ids. Strings in the database, so keep them stable across renames. */
 export const VENDOR_GOOGLE_PLACES = 'google-places'
+export const VENDOR_DATAFORSEO_AI_PUBLIC = 'dataforseo-ai-public'
 
 /**
  * Thrown when a reservation would take a vendor past its daily ceiling.

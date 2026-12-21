@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { FREE_AIV_LIMIT_LABEL } from '@/lib/free-ai-visibility'
 import { T } from '@/components/marketing/tokens'
 import { CHROME_EXTENSION_URL, hasChromeExtension } from '@/lib/extension'
 
@@ -142,6 +143,12 @@ export function FreeToolsSection() {
 /** Exported so the homepage's "tools free with no account" stat counts this list rather than
  *  carrying its own number. It said 3 while this held 4, on the same page. */
 export const FREE_TOOLS = [
+  {
+    href: '/tools/ai-visibility-checker',
+    name: 'AI Search Visibility Checker',
+    limit: FREE_AIV_LIMIT_LABEL,
+    blurb: 'Enter your brand and the questions customers ask. See whether Google’s AI Overviews and AI Mode name you, cite you, or cite someone else.',
+  },
   {
     href: '/tools/find-clients',
     name: 'Find Your Next SEO Client',

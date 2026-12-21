@@ -123,6 +123,8 @@ export default function PublicProspectFinderPage() {
 
         <p className="mt-12 text-center text-sm text-slate-500">
           Also free, no signup:{' '}
+          <Link href="/tools/ai-visibility-checker" className="font-semibold text-brand-600">AI Visibility Checker</Link>
+          {' · '}
           <Link href="/tools/ai-search-readiness" className="font-semibold text-brand-600">AI Search Readiness</Link>
           {' · '}
           <Link href="/tools/eeat" className="font-semibold text-brand-600">E-E-A-T Checker</Link>
