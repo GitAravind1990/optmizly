@@ -1,0 +1,666 @@
+{
+  "ranAt": "2026-12-21T13:34:25.387Z",
+  "brand": "Optmizly",
+  "domain": "optmizly.com",
+  "location": "US",
+  "source": "top optmizly.com Search Console queries by impressions, 7 Jul - 18 Dec 2026",
+  "outcomes": [
+    {
+      "prompt": "content scoring",
+      "aiOverview": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "youtube.com",
+          "docs.surferseo.com"
+        ],
+        "citedUrls": [
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESigEBxCJF1_JHwI5iycCzGwOysj4Qheb6VUp7c4pPeDHSydFgNz-6Ule86qSvUYtCWA0C9cS1h1XRYDWbK9T6eVsQxlr8cTigdgQ10uH7Tv5YTypY7tGoqOWt9U_evSKDdNSrX6WVXupnLYzJUh-CMAKjpJA3Mwzy5-n6wX5-dqDybN6-bgYZbnfPhQw",
+            "title": "How to Use Content Scoring to Get Better Marketing Results"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAEShAEBxCJF1_yOLvwcV1RB_tlrcg0HkBvlo1ruCeMiCOo3fKZ9_H0uyXptLhXyhwKtLAjWjoNqnCu4-7CNmWCvMYN595m-CvMx7uYa2urEoQ_d0lMno6wD-2kEnvjAbHiCCsQgtY8ose3gdU9nz7gFzm1erNnuRtGAPgQy3Hkfw0tNRvwyUOU",
+            "title": "What Is Content Scoring? - Upland Software"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESqAEBxCJF15NcE9P_FMbG4qNt6UFtl24U7TjWtT2OzMYeZKznpQetjCFUXxI-n7QJEcLQa_PPkCR9s6S0tCaRIlwoQgRlw5Wdl9CcDYN-_ksXHCvNJ1Fpwvtgy4mjrW01itIM7fkBdONA_x72MNV41RqCB0mzJoRYDoMQ8rQOkKJRUJb2Do8Hfqdw-QwQlH-KMgby54Eshb-qElivMusbZ__GBOw_CyXeVIY",
+            "title": "Creating a Content Scoring System | SEJ"
+          },
+          {
+            "domain": "youtube.com",
+            "url": "https://www.youtube.com/watch?v=HUHJIXb8F7o",
+            "title": "CONTENT SCORECARD to AUDIT YOUR CONTENT AND MEASURE ..."
+          },
+          {
+            "domain": "docs.surferseo.com",
+            "url": "https://docs.surferseo.com/en/articles/5700317-what-is-content-score",
+            "title": "What is Content Score? - Surfer"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAEScgHEIkXXT5jN9_am3CqkazfljIFUG63sxEZXnMe1c_tNnMWKrvHDvEO_dBJQev1XDxppFhDhwefPFFi2uXuJspmViXkq7zcsGKMkeQAQ_Ugq3TdoB8PGNZA0czsZtOQZGKnxeLaMQYbuQ6GiM9Fyi9JkXA",
+            "title": "Content Scoring: What It Is and How to Score Your Content in 2027 - Sorank"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESZwHEIkXX50jnJTj9ZWeu-YnLPVLQBzFMHf-HYfBqLLS7O5UIIYj0Gqyjsgeh7dxV6K1cZTRRhRjKHPTt2jHnLU7Bkmm9l_hGlth5naLyksXrDDm3ffuHBY8nQbcWJcBo8JtfvzEpaac",
+            "title": "Content Scoring: Beat the Pages Ranking | SEOmatic"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESnAEBxCJF1--7101hLV5nlTG6H9trtKCeCPR9_pvqqKTBtW5I0Ac9DumFqEtq3P6ufp7BXViDZpRSMme2nWxhiZeHIWLSFbZpGQ1DILJ96kSE9sd_j1xFT_SV7Z89NmLeHmIsNWAg3ZwA7kt--jyruMp49FAqJDJtdnHEPWXoJt0cOWBW_YHD1NweaifI8xpv5bxjhzyy5lfs88tKC78",
+            "title": "Content Scoring: What It Is and How to Use It"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESkAEBxCJF18xcShXLxlJHqCxaUdmTcc9hPNn5xA3yfqZTpBaOOdQ81B733c05FBG4lm2w8o8ej2wfDcoj-23dkNc_pnQCttJrfEOpbuytiT8W1MSMOLrvO_SPpUPRVKqallhl4F_kEbwnzmtIyxUlV8T-ql1qXBIDwRhDfLAavle6WfIBraXmKl8spkbUY5cqrZU",
+            "title": "AI Content Quality Rubric: 12-Point Scoring System - Digital Applied"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESbQHEIkXXcywoMrb3ukuHpgY3QWUfeODe9sTFGESYuTuaPTuK7jx65AGYzfLDSEWcfJX1DvyW0Ktd0EgLNiAtZztFUQpC7OVfsIl1w5BgsAqJ2MkhTQdShCs49InYORu1-hSGttROzupq2tAoFO4",
+            "title": "Try This Clever Content Scoring System to Find the Winning Topics"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESZgHEIkXXI5mUlNJLF_A8Inmg3IHSxnxOhzz2UrkdlLjKPw231gGfa0HVRgC02UMToIxsAt450lvNSHVTOqt9dETalTS4PFOgnbdquE_UTODErrH16yeNWi6c-VbEl8zLUxjFadGsZw",
+            "title": "Using AI to Analyze and Improve Your Content's \"Helpfulness\" Score"
+          }
+        ]
+      },
+      "aiMode": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "progress.com"
+        ],
+        "citedUrls": [
+          {
+            "domain": "progress.com",
+            "url": "https://www.progress.com/blogs/how-use-content-scoring-better-results-marketing",
+            "title": "How to Use Content Scoring to Get Better Marketing Results"
+          }
+        ]
+      }
+    },
+    {
+      "prompt": "content score",
+      "aiOverview": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "growth-onomics.com",
+          "wellows.com",
+          "tryanalyze.ai",
+          "seoscoreapi.com"
+        ],
+        "citedUrls": [
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESdAHEIkXX0f2MqfrYpVByijZ9qpy8rPnLjPcn_aFVBfnRNlmubdOt9-GO-oub1cdr-KS_Fclq6K0bQg6Nds0WPCaZzWYbksOp0AK34RK79Z2Xi0BIKKzQhVeykYCtK8r2yJeVCk2ltTJIarjC53QzkSWRjFnW",
+            "title": "SEO Content Score Checker 2.3 - SEO Review Tools"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESewHEIkXXcqPHQ3mbhZTAujnFg7aEOVEGXZza-VW1EsJhROMTBVY4__5hNVM5B4guRj9gFQ4dvIQgT7R75pFktIssDPvYXIRbR54KZSEhm0bMSV_MpFmyVvXh_GWdvnIy2md6T-FgdjBZaKVQZDNiaZwEhYZZ_cEGjecYfg",
+            "title": "10 Best Content Scoring Tools for Founders [2026 Updated]"
+          },
+          {
+            "domain": "growth-onomics.com",
+            "url": "https://growth-onomics.com/content-quality-scoring-metrics/",
+            "title": "10 Metrics for Scoring Content Quality - Growth-onomics"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESYwHEIkXXENLVE6vmJAeBftdwYZ1ZrH8Ah852G-Fex8t08fSnh2HF9wWonQ7NPmcZVtBR6bOF4rbOAQr57P1KoS-zJ_NX2M1mT4WljFOZcFNm2aCeLmUIGz6gHQ9kPa5Y-dBNEA",
+            "title": "What is SEO Content Score and How to Use It? (2025 Guide)"
+          },
+          {
+            "domain": "wellows.com",
+            "url": "https://wellows.com/blog/how-to-use-ai-content-scoring/",
+            "title": "How to Use AI Content Scoring to Improve SEO & Quality 2026"
+          },
+          {
+            "domain": "tryanalyze.ai",
+            "url": "https://google.com/goto?url=CAESYwHEIkXXt1FWfUC2pcXiCZdzUYPb-RCCD9ubpvmctVShpbJvjMg4LBIrvMRvxtink4cFsjvmO3DpmebAd--3aSZIZ4GPeYyu_oVlU9DZ7-P4fvwtzaGxSfEA_gGUrcbowl7PAA",
+            "title": "What Is an SEO Score & How Do You Check Yours (For Free)"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESagHEIkXXePMpYT1S7J6uufhoTlReUjMpzAnf_aOId2anMLRndRsA9J9JaH3aBQkRJYogniP2iGpy2SK0PZW6PtiWvfFe6UV3bpvvB8ZdoZitooXAqC1KOrFloZiv9-_qAXOGF-QviZKZFZ0",
+            "title": "What is Content Scoring? - Stratigia"
+          },
+          {
+            "domain": "seoscoreapi.com",
+            "url": "https://google.com/goto?url=CAEScAHEIkXXum6-jzbM9LG0hO51xWQ4tEuedyGMJqJyMtoi_egHXlPOJuNDxs_a_Wmpq4i4THOCjNKM0aYC0gLAs9RHahe5FwV0H_jaqWOlGUe47HAAzQfMFjPF9Z9Lu4yBUNUUoxDFhRTTZqGmSN3I2Mo",
+            "title": "SEO Grade Explained: What Is a Good SEO Score? Is 75 Good?"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESbwHEIkXX36FKcSc6gx5ae__KbD5WESzPtmpgIUDYvYUj_P7gKS1lNqixDCxIZN_36dmjzIaMdv2vDAtrMJqw9Ut6dqkw9ej2RNmI2YRDUrpMBiQ-wFIrWh4s1kCuTiBaE-0rPkxUh7dvbItgjhYG0g",
+            "title": "Do Content Scores Really Matter In SEO?"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESawHEIkXXOHcHNqP_z9z0mxSPxz0C1LraE15ec0mLrzq9fI9J__XAPmYSwye4IcSd-2qteAFZt4VKPkZ8MCJDZlGR6Vx4iPzbnhJcrWbd-Gjhyl2vScF3QVJBM0gqfpaafaGv4qGEjKiDJQ3f",
+            "title": "SEO Score: How It's Calculated and What Counts as Good"
+          }
+        ]
+      },
+      "aiMode": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "docs.surferseo.com",
+          "pagecontent.io"
+        ],
+        "citedUrls": [
+          {
+            "domain": "docs.surferseo.com",
+            "url": "https://docs.surferseo.com/en/articles/5700317-what-is-content-score",
+            "title": "What is Content Score? - Surfer"
+          },
+          {
+            "domain": "pagecontent.io",
+            "url": "https://pagecontent.io/blog/surfer-seo-vs-clearscope",
+            "title": "Surfer SEO vs Clearscope 2026: Which One Is Worth It"
+          }
+        ]
+      }
+    },
+    {
+      "prompt": "seo content score",
+      "aiOverview": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "seoreviewtools.com",
+          "keywordseverywhere.com"
+        ],
+        "citedUrls": [
+          {
+            "domain": "seoreviewtools.com",
+            "url": "https://www.seoreviewtools.com/content-analysis/",
+            "title": "Content Analysis - SEO Review Tools"
+          },
+          {
+            "domain": "keywordseverywhere.com",
+            "url": "https://keywordseverywhere.com/tools/seo-content-checker/",
+            "title": "SEO Content Checker - Free Content SEO Tools"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESaQHEIkXXpD8z3PCOUHk8-771kN_qTZ9Vux43G1Fr-M2T5fLzBwBV8EbxaJ2fVlcJfgFZrlcMGZiLAp6qov2IGrmlynJAIV2P9jEmdSpsbVAQvQ6Xxrfi-21oabEBpIdE6i2Dye2DoWPqSQ",
+            "title": "Free SEO Content Score Checker"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESVwHEIkXXCkgyGmcAfqm-ObPhNyU2DkMifL8LpOEUMMsTs-q9CcAtyZPgXqZ7D0x7ffKWCLXy_AWZ4qVZvA4I1BUM9DNacEpVAyuSUM7SP8dz1tVQAwndww",
+            "title": "SEO Writing Assistant - Semrush"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESaAHEIkXXm_Wpq9qrhJ66Enq28xqfUTBVpMDay74qYNxQxmhLY1TpA97Mh68Wp1sfaQ0vxUkk4o0avpShhJ_OqfnpeQ2H3jNQyIKVheWdc0xML26qVwZlVyvoM1ssZQkzkK_8WFyuqFKr",
+            "title": "Website SEO Checker: Analyze SEO Performance - DebugBear"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESlQEBxCJF10OsJeO7GShH7x0fb2zu0t1CDwaNd2g7CUigUowE9KrOKW0ZTrN5-KYqp1GVFU9gfFn0yrgbS_k203lhRhUZuydUFwgHXc_L4svt8SkibQDdh6n6BgjORL91AY7lWoUBku566plLBF79PwBg8udm22bGVHhs21dLz2evnYjty2CkfkRYDbHfEO3XdnFlOPLqzw",
+            "title": "Siteimprove Help Center"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESYQHEIkXXF_8h-Li6OHAZXXCy_5ndNvmDb2aNtQTGpcULRy5QhgdII6z4IQP-M2BfGNgFeJ2vWTZo3bZy6efcwocMkU5cDy5-tSpqKtSsenERkSaT4MOuUVamTEvo4Us7Qjs",
+            "title": "SEO Checker | Test your website for free with Seobility"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAEScQHEIkXXzwkkh6R3uMLOlmys7rTs9xPCJIs9KMe_hApOibSGkIQV6XqviYAM5E34Si5hSSDPj-COmXp_tnLY-KisyQwWKsUCTHJ41iVGypRk-8MAxnOikfeO947wgS7nKEDpfhcwrzRMqlWUAALIjJis",
+            "title": "Real-time Content Analysis with Yoast SEO"
+          }
+        ]
+      },
+      "aiMode": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "agentscamp.com",
+          "searchengineland.com",
+          "scalegrowth.digital"
+        ],
+        "citedUrls": [
+          {
+            "domain": "agentscamp.com",
+            "url": "https://agentscamp.com/guides/comparisons/surfer-vs-clearscope",
+            "title": "Surfer vs Clearscope: Which SEO Content Tool in 2026?"
+          },
+          {
+            "domain": "searchengineland.com",
+            "url": "https://searchengineland.com/google-top-ranking-factors-survey-131-seo-professionals-487723",
+            "title": "Google's top ranking factors, according to 131 SEO professionals"
+          },
+          {
+            "domain": "scalegrowth.digital",
+            "url": "https://scalegrowth.digital/resources/comparisons/surferseo-vs-clearscope/",
+            "title": "SurferSEO vs Clearscope: Content Optimization Compared"
+          }
+        ]
+      }
+    },
+    {
+      "prompt": "content quality score",
+      "aiOverview": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "seoboost.com",
+          "nyx.today",
+          "nice.com",
+          "support.google.com",
+          "youtube.com"
+        ],
+        "citedUrls": [
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESZQHEIkXX_BM2cL7vktZDGUhIn7h9wSaZTmdrESD21BAHjqXndzkKbxZcwKA35eNjixcul21sFslKlSvfKtRITEZ8F68bjne9NhKhfj6SINejZDel5zHKb936evxAFjRZjwi--FNS",
+            "title": "7 Steps to Perform a Content Quality Check (Plus Tools)"
+          },
+          {
+            "domain": "seoboost.com",
+            "url": "https://seoboost.com/blog/content-score/",
+            "title": "What is SEO Content Score and How to Use It? (2025 Guide)"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAEScAHEIkXXqxezcpnBQ500LjNQaslZUhZ-R17rx6VBNipXUPTbELV6ZlPSwK3w61QHEMooOQHKflW10ouKQV3P2olIH4UWkTltAYjw11eEr-uRYm-Vkq20SUSfRxcCgKKIQ1tQg__N5-sQjOg7eLhEhxM",
+            "title": "What is a Good Quality Score? How to Improve It Quickly"
+          },
+          {
+            "domain": "nyx.today",
+            "url": "https://google.com/goto?url=CAESYwHEIkXXcFO3GH8LYsDjlHRqpzWKLaDzcfZFMS-7bza-URt5HC9WMjY_SMcrQrkIOD5gFsVmj213DQTw2R0o5lnU6uw10_Xr1cpZKOXolpQMwo2SPstjv45QtMa5-UItAAdkZg",
+            "title": "What Is Quality Score? Factors & How to Improve - NYX"
+          },
+          {
+            "domain": "nice.com",
+            "url": "https://google.com/goto?url=CAESZgHEIkXXLtKXqJBVu2Frb8flWFxfFH-nW-w1nZlDN-grrO0hwQLTDnGeolFx8dsX0JHTv2P-sRMhSWnp1k6uAuzrmaqHOSApA5_DH5qEvF4fIyCUwPUHr_szbQVEC71oVb5apcGR7g",
+            "title": "What Is a Quality Score in Contact Centers? - NiCE"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESbAHEIkXXWG4YXgB12h72cb2GfBdhUnmQiTjPjSZ23HxlQavCuELwalWt5JECDmi6L8rELm5u8oSoaA72oqnbBwke6TU_Vvf6A0d-V24FL3Vcn1EFWyVI0JuOvYJed3YK3JrY2zLlME5T9pMl2Q",
+            "title": "Quality Score"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESbQHEIkXXka3NwIGsjoTHomqAbrXnwM_oaJ0jM9XScXyz1OfkHd4DGq4JOOcyd69mr0VNoKuXiK0JfSqEQpC0v1M1R7ugm4Bj_UyUE11iGyeGB9jiNowNrNwh8tyBxY6XVJ6gLQhaC86G19p33ww",
+            "title": "What Is Quality Score in Digital Advertising? - Cometly"
+          },
+          {
+            "domain": "support.google.com",
+            "url": "https://support.google.com/google-ads/answer/6167118?hl=en",
+            "title": "About Quality Score for Search campaigns - Google Ads Help"
+          },
+          {
+            "domain": "youtube.com",
+            "url": "https://www.youtube.com/watch?v=Blh2kZOVT2c",
+            "title": "The Top 10 Things to Know About Quality Score"
+          }
+        ]
+      },
+      "aiMode": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "services.google.com",
+          "seoreviewtools.com"
+        ],
+        "citedUrls": [
+          {
+            "domain": "services.google.com",
+            "url": "https://services.google.com/fh/files/misc/hsw-sqrg.pdf",
+            "title": "Search Quality Rater Guidelines: An Overview - Google Services"
+          },
+          {
+            "domain": "seoreviewtools.com",
+            "url": "https://www.seoreviewtools.com/seo-content-score-checker/",
+            "title": "SEO Content Score Checker 2.3 - SEO Review Tools"
+          }
+        ]
+      }
+    },
+    {
+      "prompt": "eeat score checker",
+      "aiOverview": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "checkwww.com",
+          "seoreviewtools.com",
+          "geotoolbox.ai",
+          "aeranking.com"
+        ],
+        "citedUrls": [
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESXQHEIkXXR6fnhoFhl49sckszWEW9fTJMjAbuYkaS9mYe990jD5N4SnAUtLxx5yXKzJGBTn1U7aFfoQP3CdJPyICCjnDem6hAD0w1TNaNybiGfnrNWUhAHaAKz_cpFQ",
+            "title": "Google E-E-A-T: What it is & how it affects SEO"
+          },
+          {
+            "domain": "checkwww.com",
+            "url": "https://google.com/goto?url=CAESWQHEIkXXAyJo9mvLzxFV_RsPJWtNOFOOHoGWdH0rDUWO5sXaH5XPBfB3AWOxP6zOhs8bTwLgk1b7ZpKX8KxRqHMHFwIa9KPQUUHH7NV7fZqGjF_eRWw48lkl",
+            "title": "Run Website Audit | AEO & AI Readiness Check"
+          },
+          {
+            "domain": "seoreviewtools.com",
+            "url": "https://www.seoreviewtools.com/seo-content-score-checker/",
+            "title": "SEO Content Score Checker 2.3 - SEO Review Tools"
+          },
+          {
+            "domain": "geotoolbox.ai",
+            "url": "https://geotoolbox.ai/blog/best-free-seo-tools",
+            "title": "Best Free SEO Tools (2026): The Honest, Job-Based List"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESaQHEIkXXlDbOKZK2AiH6AkKcmR0duWPTDZPz44TF3vtiJcLjfhO6s2N5sWZYv9B4D0vWO0qLum6i3VqFB0f3l6m9I3z4eHB4P0hEsYuQ33noYAsUsXWEM0MBaGPIBrup5OT6HQYRb8rlQQ",
+            "title": "Six Ways to Improve Your Site's Ranking (SEO)"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESZgHEIkXXTT_qIyWQT7apRqzXpVQ3Ltltgy4A9llWcvTVQy8wLuYh0Qw6CrjgCRyPQq7bM0EEXrgEHCdM3y1TdWYAPanPfhq-o0a9T1OuuDs4rvOVWq1XPG-1hQ7d1zLzF2Qa9eZ_JA",
+            "title": "Audit Any Website for 40+ SEO Issues"
+          },
+          {
+            "domain": "aeranking.com",
+            "url": "https://google.com/goto?url=CAESVQHEIkXXxD3TSok2S5FStbOXnY86ZORQsb0u_ehbkr0HdOs4DzdfxzrWjU9pG7l6T8MMPj2gzsBdLqNQHv0xLWXg_SythULz9ktegy9H36yIqp0rdyQ",
+            "title": "AE Ranking"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESZgHEIkXXD9RUbSFBhjeDbKSdND3L-BIk-DJlUvTEwwu1Nj1w_AAfjzadxaTAjCzUENqt9gXQtmB6P8aa2fKzJVU4o8m7CxKMHjUM_Ee-nJ30_KYwDyPZ-jroIp9hMZl5OF6utg-daA",
+            "title": "E-E-A-T Explained: How to Earn AI's Trust as a Local ..."
+          }
+        ]
+      },
+      "aiMode": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "services.google.com",
+          "contentraptor.com"
+        ],
+        "citedUrls": [
+          {
+            "domain": "services.google.com",
+            "url": "https://services.google.com/fh/files/misc/hsw-sqrg.pdf",
+            "title": "Search Quality Rater Guidelines: An Overview - Google Services"
+          },
+          {
+            "domain": "contentraptor.com",
+            "url": "https://contentraptor.com/eeat-checker/",
+            "title": "Free E-E-A-T Checker - Experience, Expertise, Authority & Trust ..."
+          }
+        ]
+      }
+    },
+    {
+      "prompt": "how to write meta description",
+      "aiOverview": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "developers.google.com",
+          "semrush.com",
+          "moz.com"
+        ],
+        "citedUrls": [
+          {
+            "domain": "developers.google.com",
+            "url": "https://developers.google.com/search/docs/appearance/snippet",
+            "title": "How to Write Meta Descriptions | Google Search Central"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESXwHEIkXXAUqbfVU6kaO6TIg3quSvQ4ZdsI1vRKIprEY_J11edb3P7Am-DMOTaTahik0Qwy9XG99sp8m_nFfh_H9e44zlePd18zDyumcb8-E76hVS8ETPO6O_YHQmgyuG",
+            "title": "How to create a good meta description • Yoast"
+          },
+          {
+            "domain": "semrush.com",
+            "url": "https://www.semrush.com/blog/meta-description/",
+            "title": "What Is a Meta Description? (+ Examples & Tips)"
+          },
+          {
+            "domain": "moz.com",
+            "url": "https://moz.com/learn/seo/meta-description",
+            "title": "What Are Meta Descriptions And How to Write Them [Free Tools Inside] - Moz"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESawHEIkXX_TCQeBZYg5-swzqJ5HvGfBOPegakTzcL9L2cnBSTg97LMNXc-HCLJwVXE_24rFwX25jgt4TbfMN2AMNxFk6Fa3WHswhDCYlmx8JMhI6HE4NZ7wb-KoHFZQ3G2_TzLkaBwHXTqAxx",
+            "title": "Page Meta Descriptions: A Beginner's Guide"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESZAHEIkXXeBNVEY_C2z1sLUl5VB8A7b_obJ2muUavexfQmu_8RbDvXdSXiVGxQJi8X8iLMlTcLmizRhL2UoZEz7a65AtlLBtzrp0WTF_UipR4JmSkUF1gIKetFyNwFg9m038tG8Y",
+            "title": "How to Write the Perfect Meta Description"
+          }
+        ]
+      },
+      "aiMode": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "developers.google.com"
+        ],
+        "citedUrls": [
+          {
+            "domain": "developers.google.com",
+            "url": "https://developers.google.com/search/docs/appearance/snippet",
+            "title": "How to Write Meta Descriptions | Google Search Central | Documentation | Google for Developers"
+          }
+        ]
+      }
+    },
+    {
+      "prompt": "backlink audit",
+      "aiOverview": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "seodiscovery.com",
+          "respona.com"
+        ],
+        "citedUrls": [
+          {
+            "domain": "seodiscovery.com",
+            "url": "https://www.seodiscovery.com/glossary/backlink-audit.php",
+            "title": "Backlink Audit | What It Is and Why It Matters for SEO"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESaAHEIkXXFVcg9e_P-HGolJyR_tlQkmisPyO4GRIF9xRseNKdpS9F83KcpLP4PSl_C6sayLzIUkGb0HTnOxvcnH61mgodin8nPJ4TLhrb5MOr4TU_9ylGNGZAk7Jz_6g8NnR31NFqDFCt",
+            "title": "Backlink Audit Bootcamp: Whip Your Link Profile Into Shape"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESrQEBxCJF1yhadhYe5fYcHdpUb4yEswn9yuq41SecY5Yi-PXAjeNnl8qmnz4o-LuDmF-5tBJEJtulD3Uv04tkaFjzPPKE6spSO713QYkgLtUamiQo21zkuBdTwqHqmQAjy-a6ulzE82J6EQ4T8TayOmE3MJmZmFKj_vtAJ3k9If5CYQxKUU7KMCBnTQ3hw_LJmNnjG44brjqs0FvIKNh3IrNIKzSgYdk_nXwaJfqodQ",
+            "title": "Backlink Analysis: How to Audit Links Step by Step"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESfQHEIkXX9l_tds758IKM3E1lWLGiyUQhNVMVPwY-w191sW37iCv2835H_Cg13M9gMgHsJWkjEMkRH8q7mYQKeEFgQEcIZ6GcYz0yc9U__K-A40o2HIv6Cx-ZSGQyg--qPeguU1ZdqwR9d0rHimA4oNxhvplx713_AKoGwsqx",
+            "title": "7 Backlink Audit Tools to Find Toxic Links Before Hurting ..."
+          },
+          {
+            "domain": "respona.com",
+            "url": "https://respona.com/blog/backlink-audit/",
+            "title": "Backlink Audit: 6 Simple Steps for Beginners (& Checklist)"
+          }
+        ]
+      },
+      "aiMode": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "support.google.com",
+          "ahrefs.com"
+        ],
+        "citedUrls": [
+          {
+            "domain": "support.google.com",
+            "url": "https://support.google.com/webmasters/answer/2648487?hl=en",
+            "title": "Disavow links to your site - Search Console Help"
+          },
+          {
+            "domain": "ahrefs.com",
+            "url": "https://ahrefs.com/blog/backlink-audit/",
+            "title": "How to Do a Basic Backlink Audit (in Under 30 Minutes) - Ahrefs"
+          }
+        ]
+      }
+    },
+    {
+      "prompt": "what tools help optimize content for gemini and perplexity search?",
+      "aiOverview": null,
+      "aiMode": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "ripplix.io",
+          "wooninjas.com"
+        ],
+        "citedUrls": [
+          {
+            "domain": "ripplix.io",
+            "url": "https://ripplix.io/resources/best-aeo-geo-tools-2026",
+            "title": "Best AEO and GEO Tools in 2026: An Honest Comparison"
+          },
+          {
+            "domain": "wooninjas.com",
+            "url": "https://wooninjas.com/best-generative-engine-optimization-tools/",
+            "title": "We Tested the Best Generative Engine Optimization Tools"
+          }
+        ]
+      }
+    },
+    {
+      "prompt": "how to check ai visibility",
+      "aiOverview": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "adency.org",
+          "aipeekaboo.com",
+          "elfsight.com",
+          "aikenhouse.com",
+          "accessibilitychecker.org"
+        ],
+        "citedUrls": [
+          {
+            "domain": "adency.org",
+            "url": "https://google.com/goto?url=CAEScQHEIkXX322AP-t7__BGPxItmlJYxNskCk2Q-61c3qqU4rMsSKlYO7SymJfwAsyRnRqVzGk7GaibvcWF7avrDqFkdQEcelNBAjZDfCoF2Fgj0_OTf9UPHXMnwHtIDEovSBQvQ-4Zq3un_Dgm0BHTo1j1",
+            "title": "How to Track AI Search Traffic & GEO Visibility"
+          },
+          {
+            "domain": "aipeekaboo.com",
+            "url": "https://www.aipeekaboo.com/blog/how-to-measure-ai-visibility",
+            "title": "How to Measure AI Visibility: Free Reports and Tools"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESbgHEIkXXjA77PvnhWMdSsKegDYP0z8xpdbYQyUw5---3XuOBzcoXKZBJPOIMB4vOXJQG1ZGlMXMvV2YnzMwQsI_KsomaXrSq4AjO2A0WyQvnM9CxpBhvA0d1bk1SPHyaBI6mEItOhSMXakXUgoyw",
+            "title": "AI Search Visibility: How to Track Where Your Brand Appears ..."
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESYgHEIkXXdV_30g6BsBxzmMU0z6c8z2Mz-QBbJbDiFxxr_iE1Fu4F-iHiM32BjlRYM4UUjnsFRCvInhbR3cEdCGSotFy4bnTJKPERpQbZZ4kq_eWmFiOXC0bt3mQQIx4s5TIi",
+            "title": "AI Visibility Audit: Is Your Brand Showing Up in AI Search?"
+          },
+          {
+            "domain": "elfsight.com",
+            "url": "https://elfsight.com/blog/what-is-ai-visibility-and-how-to-measure-it/",
+            "title": "What Is AI Visibility + How to Measure It - Elfsight"
+          },
+          {
+            "domain": "aikenhouse.com",
+            "url": "https://google.com/goto?url=CAESbgHEIkXXbYLmZ2bh7Gc1MLh2LK1vy8gOkqLaGiY1TbfRreGf9MMQFEcGLf_3Ae13mRZZCqWHySt3nwGThC8fdA8qqL_i7vQdIKHbgtnpuB1v1L45iNj_K2ADQMNejC32qEuB32Wp8uWqoqQyV-LG",
+            "title": "AI Visibility Audit: How to Check What ChatGPT, Perplexity ..."
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESZgHEIkXX1vBuWWsotGId6TERYsNnYi37cwLDApIbOjPPRFWaVQXCrtfDWdRRc6HrYrpYzaosvBnMc_Ds_Aq4JVUWIVwAWWlXbjjncK_2-oHW8AQzB2qFGBt0jgIpv7GPpI1AokjVQQ",
+            "title": "How to Track AI Visibility With 20 Questions (Free)"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAESggEBxCJF1zDhKKOMh-Ha9znb_Uuu1XDneuy5MjX9R2McCE9vMsDLauBB0Sxu--bB9BBxAHzvhvUHZu01NlG3cnVYOF6952Nx6CMSDEKlRuPwp1WmLUs37yc6zmjtRUJMtlZWzddXyYEz_unZinLU-Si7JeLQRe3qFWLkTIabDbqdacuW",
+            "title": "What Is AI Search Visibility and How Should Agencies Track It?"
+          },
+          {
+            "domain": "accessibilitychecker.org",
+            "url": "https://google.com/goto?url=CAESgAEBxCJF1_mFof8zii5vGbltheiAxoKQUKGlcI4uxK-RAlle1t0Un5iT29GDU9cLVqDacNVKW2ASt7xBb_d7TcgpleXnLqTPAKUmwR8-WNzNkqMM4u6_ychvSj7M2UCxuo1YuPeEJGpjLCXepfmSkXTI_eEMkM0dvMv2lCKYaj_K6g",
+            "title": "The Best AI Visibility Tools in 2026: 10 Picks, From Free to Enterprise"
+          },
+          {
+            "domain": "",
+            "url": "https://google.com/goto?url=CAEScgHEIkXXMr5d0lSMrygpLvaUe75JhfL87Rh8FFyYINhARUw25UkLgFXWNbeRstMgAQ7v_djUn-IV0jllyd05LlheiUih8xqZ_ttf9u5zC57fIi7mMGO2eVCZG23nFZNETmdUc-RYX-1JaGyGuUwAgdTIgw",
+            "title": "What Is an AI Visibility Score? Formula and 2026 Benchmarks - Yozigo"
+          }
+        ]
+      },
+      "aiMode": {
+        "answerPresent": true,
+        "mentions": 0,
+        "cited": false,
+        "citedDomains": [
+          "developers.google.com",
+          "blog.google",
+          "reddit.com",
+          "geo-tool.com"
+        ],
+        "citedUrls": [
+          {
+            "domain": "developers.google.com",
+            "url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+            "title": "Optimizing your website for generative AI features on Google Search"
+          },
+          {
+            "domain": "blog.google",
+            "url": "https://blog.google/products-and-platforms/products/search/discovery-updates-insights/",
+            "title": "New Google Search updates for audience and AI insights"
+          },
+          {
+            "domain": "reddit.com",
+            "url": "https://www.reddit.com/r/aeo/comments/1v964dy/geo_tools_for_tracking_ai_citation/",
+            "title": "GEO tools for tracking AI citation : r/aeo - Reddit"
+          },
+          {
+            "domain": "geo-tool.com",
+            "url": "https://www.geo-tool.com/en/blog/ai-visibility-api-measure-your-brands-ai-search-presence",
+            "title": "AI Search Visibility API: Metrics and Reporting Access - GEO Tool"
+          }
+        ]
+      }
+    }
+  ]
+}

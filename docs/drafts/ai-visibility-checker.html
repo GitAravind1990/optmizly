@@ -1,0 +1,128 @@
+<p>To check AI visibility, list the questions your customers ask, run each one in Google's AI Overviews, AI Mode, ChatGPT and Perplexity, and record three things: was there an AI answer, did it name your brand, and did it cite your site. Then note who was cited instead. A free checker automates the Google part.</p>
+<p>Checking comes before you <a href="/blog/how-to-optimise-content-for-ai-search">optimise content for AI search</a>, because it tells you which questions to work on. This guide shows how to check AI visibility by hand, which tools do it for you, and what we found when we ran the check on our own site. Updated 21 December 2026.</p>
+
+<h2>What AI visibility means</h2>
+<p>AI visibility is whether AI-generated answers include you when someone asks a question in your area. "Include" means two different things, and a useful check keeps them apart.</p>
+<ul>
+  <li><strong>Named:</strong> the answer mentions your brand in its text, for example "tools like Semrush and Ahrefs can do this".</li>
+  <li><strong>Cited:</strong> the answer lists one of your pages among its sources, with a link.</li>
+</ul>
+<p>Being named means the engine knows your brand belongs in the topic. Being cited means it retrieved a page of yours and judged it worth linking. A citation is the stronger result, because it's the one that can send someone to your site. You can have either without the other.</p>
+<p>For each question you test, there are four possible results, not two:</p>
+<ol>
+  <li>An AI answer appeared and named or cited you.</li>
+  <li>An AI answer appeared without you.</li>
+  <li>No AI answer appeared. Plenty of searches still show only normal results. That's not a finding about your site.</li>
+  <li>The check failed: a timeout, an error or a blocked request. Record it as "not checked", never as a zero.</li>
+</ol>
+<p>Keep the third and fourth apart from the second. If you count them as "not visible", your score will move with how often Google chose to show an AI answer that day, not with anything you did.</p>
+
+<h2>How to check AI visibility by hand: a prompt list to test</h2>
+<p>A manual check costs nothing and takes about an hour for twenty prompts. It also teaches you what the tools are measuring, so do it once even if you plan to use one.</p>
+
+<h3>1. Build your prompt list from Search Console</h3>
+<p>The most useful prompts are searches your site already shows up for. In Google Search Console, open <strong>Performance</strong>, sort queries by <strong>impressions</strong> and take the top twenty.</p>
+<p>Sort by impressions, not clicks. A query where Google shows you often and nobody clicks is exactly where an AI answer may be taking the click. Queries with plenty of clicks are already working, so they're the least likely to have a problem.</p>
+<p>To pull out the question-style searches, use a regex filter on the Queries report. Our guide to <a href="/blog/regex-for-google-search-console">regex for Google Search Console</a> has a tested one for question queries.</p>
+
+<h3>2. Add the questions buyers ask</h3>
+<p>Search Console only shows searches you already appear for. Add five or so questions people ask before they've heard of you, such as "best invoicing software for freelancers" rather than your company's name. Avoid writing prompts you hope to win. If you phrase every prompt like your own homepage, the check will just reflect your positioning back at you.</p>
+
+<h3>3. Run each prompt on each AI surface</h3>
+<p>Use a private browser window so your own search history has less influence on the answers. For each prompt, check:</p>
+<ul>
+  <li><strong>Google AI Overviews:</strong> search normally and look for the AI summary above the results.</li>
+  <li><strong>Google AI Mode:</strong> the AI Mode tab in Google Search.</li>
+  <li><strong>ChatGPT:</strong> ask the question as you'd type it. Sources appear when ChatGPT searches the web for the answer.</li>
+  <li><strong>Perplexity:</strong> ask the same question and read the numbered sources.</li>
+</ul>
+<!-- TODO(EEAT): run the 9 prompts from our test below in ChatGPT and Perplexity, with the date, and add screenshots of one answer from each, showing where the sources appear. -->
+
+<h3>4. Record the same four things every time</h3>
+<p>Use a simple sheet with one row per prompt and surface:</p>
+<div class="overflow-x-auto">
+<table>
+  <thead>
+    <tr><th>Prompt</th><th>Surface</th><th>AI answer?</th><th>Named?</th><th>Cited?</th><th>Cited instead (page URL)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>best invoicing software for freelancers</td><td>AI Overview</td><td>Yes</td><td>No</td><td>No</td><td>competitor.com/blog/best-invoicing-tools</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Write down the exact page cited, not just the domain. "competitor.com" tells you the name of a company you already knew about. The page URL tells you what to read: how long it is, how it's structured, and what it answers in its first paragraph.</p>
+
+<h3>5. Repeat it monthly</h3>
+<p>AI answers change from one day to the next for the same question. One check is a snapshot, so compare the same prompts over time and watch the trend, not a single result.</p>
+
+<h3>Am I visible in ChatGPT?</h3>
+<p>Ask ChatGPT the questions from your list, not "do you know my brand?". Asking about yourself by name tests whether the model has heard of you, which is useful, but it's not how customers find you. Look at whether the answer names you, and whether your site is among the sources it lists after searching the web. Run the same prompts again a week later before you draw conclusions.</p>
+
+<h2>What we found when we checked our own site</h2>
+<p>We ran this check on optmizly.com on 21 December 2026 at 13:34 UTC. We took nine of our top Search Console queries by impressions (7 July to 18 December 2026) and ran each through Google's AI Overviews and AI Mode, for the United States in English. None of these queries had earned us a single click.</p>
+<div class="overflow-x-auto">
+<table>
+  <thead>
+    <tr><th>Query</th><th>Our avg position</th><th>AI Overview</th><th>AI Mode</th><th>Some of the sites cited</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>content scoring</td><td>37.1</td><td>Without us</td><td>Without us</td><td>docs.surferseo.com, progress.com</td></tr>
+    <tr><td>content score</td><td>45.0</td><td>Without us</td><td>Without us</td><td>docs.surferseo.com, wellows.com</td></tr>
+    <tr><td>seo content score</td><td>18.9</td><td>Without us</td><td>Without us</td><td>seoreviewtools.com, searchengineland.com</td></tr>
+    <tr><td>content quality score</td><td>38.3</td><td>Without us</td><td>Without us</td><td>seoreviewtools.com, support.google.com</td></tr>
+    <tr><td>eeat score checker</td><td>65.1</td><td>Without us</td><td>Without us</td><td>seoreviewtools.com, services.google.com</td></tr>
+    <tr><td>how to write meta description</td><td>57.4</td><td>Without us</td><td>Without us</td><td>developers.google.com, moz.com</td></tr>
+    <tr><td>backlink audit</td><td>88.5</td><td>Without us</td><td>Without us</td><td>ahrefs.com, respona.com</td></tr>
+    <tr><td>what tools help optimize content for gemini and perplexity search?</td><td>85.9</td><td>Check failed</td><td>Without us</td><td>ripplix.io, wooninjas.com</td></tr>
+    <tr><td>how to check ai visibility</td><td>77.8</td><td>Without us</td><td>Without us</td><td>elfsight.com, developers.google.com</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The result: every query had an AI answer on both surfaces, apart from one AI Overview check that failed, and <strong>none of the 17 answers named or cited Optmizly</strong>. Three things stood out.</p>
+<ul>
+  <li><strong>Ranking on page two wasn't enough.</strong> Our best position was 18.9, for "seo content score". Both AI answers for it cited other sites.</li>
+  <li><strong>Google cites its own documentation.</strong> Google pages (developers.google.com, support.google.com, services.google.com, blog.google) appeared in 7 of the 17 answers, mostly where the question is about Google's own rules, such as meta descriptions and E-E-A-T.</li>
+  <li><strong>One small site kept coming up.</strong> seoreviewtools.com was cited three times, for three different scoring questions. That's the kind of page worth reading closely when you're not cited.</li>
+</ul>
+<p>One limit of the data: Google now hides AI Overview sources behind its own redirect links. We identified the real site for 27 of the 67 AI Overview sources. None of the other 40 mentioned Optmizly in their page titles, but we can't name every site that was cited. AI Mode sources aren't wrapped, and all 19 were identified.</p>
+<p>The failed check is recorded as a failure, not as "without us". We don't know what that answer contained.</p>
+<!-- TODO(EEAT): screenshot of this run in the free checker, and of one AI Overview from the table with its sources open. -->
+
+<h2>Tools that track AI visibility</h2>
+<p>A tool runs the same check for you and keeps the results. The free <a href="/tools/ai-visibility-checker">AI search visibility checker</a> runs up to three prompts through Google's AI Overviews and AI Mode with no signup. For each prompt it shows whether you were named, whether your site was cited, and which sites were cited instead. It doesn't cover ChatGPT or Perplexity yet.</p>
+<p>Ahrefs and Semrush also offer free AI visibility checkers. Both were cited in Google's AI answers when we searched "ai visibility checker" on 21 December 2026.</p>
+<!-- TODO(verify): which AI engines the Ahrefs and Semrush free checkers cover, and their limits, checked on the date of publishing. -->
+<p>Whichever tool you use, ask it these questions:</p>
+<ul>
+  <li><strong>Does it count a brand name that only appears in a source URL as a mention?</strong> AI Overview text arrives with its sources embedded as links. A tool that searches that raw text for your name will count every link to your site as a mention, so it can't tell named from cited.</li>
+  <li><strong>Does it separate "no AI answer" and "check failed" from "answer without you"?</strong> If not, its score measures how often Google showed an AI answer.</li>
+  <li><strong>Where do its prompts come from?</strong> Searches you already appear for tell you more than prompts you typed in hoping to win.</li>
+  <li><strong>Does it show the cited pages, not just domains?</strong> The page is what you can learn from.</li>
+  <li><strong>Which surfaces does it cover?</strong> Google AI Overviews, AI Mode, ChatGPT and Perplexity answer the same question differently. A tool that checks one should say which.</li>
+</ul>
+<p>To run checks over time, the AI Visibility tool on Optmizly's <a href="/pricing">Agency plan</a> takes its prompts from your connected Search Console account, checks both Google surfaces, and keeps every run so you can see the trend. A run costs three analysis credits.</p>
+
+<h2>What to do if you're not cited</h2>
+<p>Start with the cheapest fixes and work up.</p>
+<ol>
+  <li><strong>Make sure AI engines can read your pages.</strong> Check that your robots.txt doesn't block AI crawlers and that your content is in the HTML. The free <a href="/tools/ai-search-readiness">AI Search Readiness Audit</a> runs most of these checks, and our <a href="/blog/ai-search-readiness-audit">AI search readiness audit</a> guide explains all twelve.</li>
+  <li><strong>Read the pages that were cited.</strong> For each prompt you lost, open the cited pages and note what they do that yours doesn't: a direct answer in the first paragraph, a table, a definition, a date.</li>
+  <li><strong>Answer the question early.</strong> Put a plain answer of two or three sentences right under the heading that asks the question.</li>
+  <li><strong>Improve your ranking.</strong> In Google, AI answers draw on pages that are indexed and eligible to show with a snippet, so normal SEO still decides whether you're in the running.</li>
+</ol>
+<p>For the full method, see our guide on <a href="/blog/how-to-get-cited-by-chatgpt-and-perplexity">how to get cited in ChatGPT and Perplexity</a>.</p>
+
+<h2>How do I check if ChatGPT mentions my brand?</h2>
+<p>Ask ChatGPT the questions your customers ask, not your brand name, and see whether the answer names you or lists your site among its sources. Use the same prompts each time and repeat them a week apart, because answers vary from one run to the next.</p>
+
+<h2>Is there a free AI visibility checker?</h2>
+<p>Yes. Our <a href="/tools/ai-visibility-checker">free AI search visibility checker</a> checks Google's AI Overviews and AI Mode for up to three prompts, with no signup. You can also check by hand for free with the five steps above, which also covers ChatGPT and Perplexity.</p>
+
+<h2>What's the difference between being mentioned and being cited in AI answers?</h2>
+<p>Being mentioned means the answer names your brand in its text. Being cited means it links to one of your pages as a source. A citation is the stronger result, because it can send visitors to your site.</p>
+
+<h2>Why do AI answers change each time I check?</h2>
+<p>AI answers are generated when you ask, so the wording and the sources can change between checks of the same question. Check the same prompts regularly and compare the pattern over several runs, rather than reacting to one.</p>
+
+<h2>How often should I check AI visibility?</h2>
+<p>Monthly is enough for most sites, using the same prompt list each time. Check again a few weeks after you change a page, to see whether its citations moved.</p>
