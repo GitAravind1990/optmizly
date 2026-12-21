@@ -1,0 +1,94 @@
+<p>Here's how to check your content score: choose the keyword the page should rank for, run the live URL through a content scoring tool, then read the breakdown before the total. The lowest parts with the most weight show you what to fix first. This walkthrough uses Optmizly's free Content Analyzer, step by step.</p>
+<p>If you're not sure what a <a href="/blog/what-is-a-content-score">content score</a> measures, or how far to trust one, start with our guide to that first. This article is about using one.</p>
+
+<h2>Before you start: pick the right keyword</h2>
+<p>A content score only means something if you know which search the page is meant to answer. Our Content Analyzer doesn't ask you for a keyword. It works out the topic from the text, so the score tells you how well the page covers what it seems to be about.</p>
+<p>That's why you should choose the keyword yourself, before you run the check. Then, when you read the results, you can ask the useful question: does the page actually match that search? If the title, the opening paragraph and the headings point somewhere else, fix that before anything the score suggests.</p>
+<p>Pick one keyword per page. If you haven't done that yet, start with <a href="/blog/keyword-research-for-beginners">keyword research</a>.</p>
+
+<h2>How to check your content score in 5 steps</h2>
+
+<h3>Step 1: Open the Content Analyzer</h3>
+<p><a href="/signup">Create a free account</a> and sign in. The Content Analyzer is the first screen of your dashboard. The free plan includes 3 analyses a month, and you don't need a card.</p>
+<!-- TODO(EEAT): screenshot of the empty Content Analyzer screen (URL box, text box, Analyse button). Needs a signed-in account. -->
+
+<h3>Step 2: Paste the live URL</h3>
+<p>Paste the page's address into the top box and click <strong>Fetch &amp; Analyse</strong>. Use the URL whenever the page is published.</p>
+<p>When the analyzer fetches a URL, it also reads what the page's HTML declares: the title tag, meta description, canonical, structured data, author markup, dates and heading outline. Four of the eight parts of the score (technical SEO, on-page SEO, structured data and E-E-A-T) rely on that. If you paste only the text, those four are judged on the words alone.</p>
+<p>If the page can't be fetched, for example because the site blocks automated requests, you'll see a message saying so. Paste the text instead.</p>
+<!-- TODO(EEAT): screenshot of a URL in the box with Fetch & Analyse running. -->
+
+<h3>Step 3: Or paste the text of a draft</h3>
+<p>For a page you haven't published, paste the text into the box below and click <strong>Analyse</strong>. It needs at least 50 characters.</p>
+<p>Know what gets read. The analyzer scores the first 5,000 characters of the text, which is roughly the first 800 words. On a longer article, the score reflects the opening, so make sure the opening carries the answer, the key terms and any sources.</p>
+
+<h3>Step 4: Read the grade, then the breakdown</h3>
+<p>The result opens on the <strong>Scores</strong> tab. At the top is a grade from S to D, the overall score out of 100 and a short summary. Below that is the score breakdown: eight bars, each with its weight.</p>
+<p>Don't stop at the total. Two pages can both score 65 for completely different reasons, and the bars tell you which reason is yours.</p>
+<!-- TODO(EEAT): screenshot of a real result's Scores tab: grade, overall score, the eight bars. -->
+
+<h3>Step 5: Open the issues and write the score down</h3>
+<p>The <strong>Issues</strong> tab lists the top problems, each marked high, medium or low impact, with a specific fix. The <strong>Entities</strong> tab lists topics and terms the page leaves out. Quick wins appear on the Scores tab.</p>
+<p>Write down the score, the date and the page's URL. Your recent analyses also appear on the dashboard, so you can open an old result again. You'll want that number when you check whether your edits worked.</p>
+<!-- TODO(EEAT): a short screen recording or GIF of one complete scoring session on a real page, from pasting the URL to opening the Issues tab. The content plan asks for this. -->
+
+<h2>Reading the results</h2>
+<p>The overall score is a weighted average of eight parts. An AI model scores each part from 0 to 100, and the overall is then calculated from fixed weights, so the same eight numbers always give the same total.</p>
+<div class="overflow-x-auto">
+<table>
+  <thead><tr><th>Part</th><th>Weight</th><th>What it looks at</th></tr></thead>
+  <tbody>
+    <tr><td>On-page SEO</td><td>20%</td><td>Title, headings and how clearly the page targets its topic</td></tr>
+    <tr><td>LLM citation</td><td>20%</td><td>Whether AI answers could quote it: clear statements, direct answers</td></tr>
+    <tr><td>Entity optimization</td><td>15%</td><td>Whether the people, things and ideas the topic involves are named and explained</td></tr>
+    <tr><td>E-E-A-T signals</td><td>15%</td><td>Who wrote it, their experience, sources and dates</td></tr>
+    <tr><td>Technical SEO</td><td>10%</td><td>Meta tags, canonical and page structure</td></tr>
+    <tr><td>Semantic richness</td><td>10%</td><td>Depth and detail, rather than vague or shallow copy</td></tr>
+    <tr><td>Structured data</td><td>5%</td><td>Schema markup</td></tr>
+    <tr><td>Authority</td><td>5%</td><td>Signals that the page and site are a reliable source</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The grade follows the total: S is 90 or more, A is 80 to 89, B is 70 to 79, C is 55 to 69, and D is anything below 55.</p>
+<p>Treat the score as an estimate. An AI model reads the page and judges each part, so it can miss things a person would catch, and a small change to the text can move a part by more than you'd expect. Use it to find weak spots and to compare versions of the same page, not as a verdict. Our <a href="/methodology#content-score">methodology page</a> explains how the score is calculated and what it can't tell you.</p>
+
+<h2>What to fix first</h2>
+<p>Start with the issues marked high impact. Then look at the weights, because they decide how much each fix moves the total.</p>
+<p>Raising on-page SEO from 40 to 80 adds 8 points to the overall score. Raising structured data by the same amount adds 2. So a weak part with a big weight is usually the better place to spend your time.</p>
+<p>A sensible order for most pages:</p>
+<ol>
+  <li><strong>Match the keyword you chose.</strong> If on-page SEO is low, check the title, the first paragraph and the headings against your keyword. Compare the page with the current top results too, since a page that answers the wrong kind of question won't be fixed by edits.</li>
+  <li><strong>Answer the question early.</strong> If LLM citation is low, put a direct, quotable answer in the opening paragraph.</li>
+  <li><strong>Fill the gaps in the Entities tab.</strong> Add only the ones a reader would expect, and explain them, rather than dropping in a list of terms.</li>
+  <li><strong>Show who wrote it and why they know.</strong> If E-E-A-T is low, add a byline, the author's relevant experience, sources and dates. Don't add experience you don't have.</li>
+  <li><strong>Leave the small weights until last.</strong> Schema and authority matter, but at 5% each they move the total least.</li>
+</ol>
+<p>After your edits, run the check again on the same URL and compare. Each check uses one analysis from your monthly allowance.</p>
+<p>For a fuller method, see <a href="/blog/how-to-refresh-old-content">how to refresh old content</a>.</p>
+
+<h2>How to check content quality without a tool</h2>
+<p>You can do a reasonable check by hand. It's slower, but you see exactly why a page falls short, and it costs nothing.</p>
+<ol>
+  <li><strong>Search your keyword</strong> and read the top three results. Note what they all cover and what kind of page they are.</li>
+  <li><strong>Read your opening paragraph.</strong> Does it answer the search directly, in a sentence someone could quote?</li>
+  <li><strong>Check the headings.</strong> Read only the H2s. Do they cover what the top results cover, plus something they don't?</li>
+  <li><strong>Find the proof.</strong> Mark every claim that names a source or shows your own evidence. Count the ones that don't.</li>
+  <li><strong>Look for the author.</strong> Is there a name, a relevant background and a date a reader can see?</li>
+  <li><strong>Check the markup.</strong> View the page source, or use your browser's developer tools, and look for a title tag, meta description and schema.</li>
+</ol>
+<p>For a scored version of this, our guide to the <a href="/blog/content-quality-score">content quality score</a> gives nine signals you can mark by hand, worked through on three of our own posts. To score trust and expertise in detail, use the <a href="/blog/eeat-score">E-E-A-T score</a> rubric.</p>
+
+<h2>Is the content score checker free?</h2>
+<p>Yes. The Content Analyzer is included in the free plan, with 3 analyses a month and no card needed. Paid plans include more analyses and more tools.</p>
+
+<h2>Can I check a competitor's content score?</h2>
+<p>Yes. Paste any public URL and the analyzer scores it the same way. Scoring the top results for your keyword shows you what you're up against, and because it's the same tool, the numbers are comparable.</p>
+
+<h2>Why did my score change when I didn't edit the page?</h2>
+<p>An AI model judges each part, and its judgment isn't perfectly fixed. The page may also have changed in ways you didn't notice, such as a new sidebar, an edited template or updated markup. Compare scores across several checks rather than reading too much into a single change of a few points.</p>
+
+<h2>Does a higher content score mean better rankings?</h2>
+<p>No. A content score measures the page, not the competition or the links pointing to it, and Google doesn't use anyone's content score. A better score means a clearer, better-supported page, which is worth having, but it doesn't guarantee a higher ranking.</p>
+
+<h2>What is a good content score?</h2>
+<p>On our scale, 70 or more earns a B, and 80 or more an A. A more useful target is to match or beat the pages already ranking for your keyword, scored the same way.</p>
