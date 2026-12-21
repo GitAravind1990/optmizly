@@ -230,7 +230,7 @@ export default function PublicEeatPage() {
             {/* TODO(link: B2) /blog/eeat-checklist, once published */}
             <p className={P}>
               Don&apos;t add credentials or experience you don&apos;t have. For more detail, see{' '}
-              <Link href="/blog/what-is-eeat-and-how-to-improve-your-score" className={A}>
+              <Link href="/blog/eeat-guide-for-seo" className={A}>
                 how to improve your E-E-A-T
               </Link>.
             </p>

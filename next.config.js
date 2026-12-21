@@ -76,6 +76,17 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  /**
+   * Retired posts, sent to the page that replaced them. A blog post is a database row, so
+   * unpublishing it alone would leave its URL a 404 and throw away whatever links it had.
+   * Unpublish the row too, or it stays in the sitemap, the blog index and llms.txt.
+   */
+  async redirects() {
+    return [
+      // Merged into the E-E-A-T guide on 2026-12-21: two posts were competing for one topic.
+      { source: '/blog/what-is-eeat-and-how-to-improve-your-score', destination: '/blog/eeat-guide-for-seo', statusCode: 301 },
+    ]
+  },
   async headers() {
     return [
       {
