@@ -1,0 +1,126 @@
+<p>A content performance score is a single number that tells you whether a published post is earning results: how often it appears in search, where it ranks, and whether people click and act. You build it from your own data, mostly Search Console. Unlike a quality score, it measures what happened after you hit publish.</p>
+<p>A performance score is the other half of a <a href="/blog/what-is-a-content-score">content score</a>. One judges the page, the other judges its results. This guide explains which content performance metrics matter, builds a simple score in Google Sheets, and works it through on optmizly.com's real numbers, which are modest. It ends with how to decide whether to refresh, merge or delete a post.</p>
+
+<h2>Quality score vs performance score</h2>
+<p>The two answer different questions, and you need both.</p>
+<div class="overflow-x-auto">
+<table>
+  <thead><tr><th></th><th>Quality score</th><th>Performance score</th></tr></thead>
+  <tbody>
+    <tr><td>Question</td><td>Is this a good page?</td><td>Is this page working?</td></tr>
+    <tr><td>Measured from</td><td>The page itself: depth, structure, readability, sources</td><td>What happened after publishing: impressions, rankings, clicks, conversions</td></tr>
+    <tr><td>When you can use it</td><td>Before you publish</td><td>Weeks or months after</td></tr>
+    <tr><td>What it misses</td><td>Whether anyone finds the page</td><td>Why the page is or isn't working</td></tr>
+  </tbody>
+</table>
+</div>
+<p>A <a href="/blog/content-quality-score">content quality score</a> can be high on a page nobody sees, because the search has too much competition or the page targets the wrong query. A performance score can be decent on a weak page that ranks only because few pages compete. Read them together: low performance on a high-quality page points to targeting or authority, and low performance on a low-quality page points to the page.</p>
+<p>Quality includes trust signals too. If a page scores poorly on those, our guide to the <a href="/blog/eeat-score">E-E-A-T score</a> has a rubric you can apply by hand.</p>
+
+<h2>Content performance metrics that matter</h2>
+<p>For most blogs, four metrics cover it. The first three come free from Google Search Console's <strong>Performance</strong> report.</p>
+
+<h3>Impressions</h3>
+<p>How often your page appeared in Google's results. It's the earliest signal, because a new page gets impressions long before it gets clicks. Rising impressions mean Google is testing the page for more searches.</p>
+
+<h3>Average position</h3>
+<p>Where the page ranked on average, where 1 is the top. Treat it with care: it's an average across every search the page appeared for, so one query at position 4 and another at 80 average out to a number that describes neither. Check the queries behind it.</p>
+
+<h3>Click-through rate (CTR)</h3>
+<p>Clicks divided by impressions. Pages below the first page of results get very few clicks whatever their title says, so judge CTR alongside position. A low CTR at position 5 means the title and description need work. A low CTR at position 40 just means the page isn't on page one.</p>
+
+<h3>Conversions</h3>
+<p>What visitors did next: signed up, subscribed, bought, or clicked through to a product page. This is the metric that matters most and the one Search Console doesn't have. Track it in your analytics tool as a goal or key event, then add it to your sheet per page.</p>
+<p>Two metrics to leave out at first: time on page and bounce rate. They vary with page type. A page that answers a question in one paragraph should have a short visit.</p>
+
+<h2>Building a simple performance score in Google Sheets</h2>
+<p>This score compares your posts with each other, so it works at any size of site. It's our own method, not an industry standard, and every part of it is visible, so you can change the weights.</p>
+
+<h3>1. Export your page data</h3>
+<p>In Search Console, open <strong>Performance</strong>, set the date range to the last 3 months, switch to the <strong>Pages</strong> tab and choose <strong>Export</strong> then <strong>Google Sheets</strong>. Keep the columns for page, clicks, impressions and position. Delete rows that aren't content, such as your privacy policy.</p>
+<!-- TODO(EEAT): screenshot of Search Console's Pages tab with the Export menu open. -->
+
+<h3>2. Add four formula columns</h3>
+<p>With your pages in rows 2 to 13, page URLs in column A, impressions in B, clicks in C and average position in D, add:</p>
+<pre><code>E  Reach:   =ROUND(PERCENTRANK.INC($B$2:$B$13, B2) * 100)
+F  Rank:    =IFS(D2&lt;=3, 100, D2&lt;=10, 75, D2&lt;=20, 40, D2&lt;=50, 15, TRUE, 0)
+G  Clicks:  =ROUND(PERCENTRANK.INC($C$2:$C$13, C2) * 100)
+H  Score:   =IF(B2&lt;30, "too little data", ROUND(0.4*E2 + 0.3*F2 + 0.3*G2))</code></pre>
+<p>What each one does:</p>
+<ul>
+  <li><strong>Reach</strong> ranks each page's impressions against your other pages, from 0 to 100. Your most-seen page gets 100.</li>
+  <li><strong>Rank</strong> turns average position into points: 100 for the top 3, 75 for the rest of page one, 40 for page two, 15 for pages three to five, and nothing beyond.</li>
+  <li><strong>Clicks</strong> ranks clicks the same way as reach. If you track conversions, use those here instead. They're a better signal.</li>
+  <li><strong>Score</strong> weights them 40/30/30 and refuses to score a page with fewer than 30 impressions in the period.</li>
+</ul>
+<p>Change the row range to fit your number of pages, and drag the formulas down.</p>
+
+<h3>3. Why the minimum matters</h3>
+<p>Small numbers swing wildly. A page with 2 impressions can show an average position of 3.5 because it appeared twice, near the top, for an obscure search. Without a minimum, that page would look like one of your best. The 30-impression threshold is ours too. Raise it if your site gets more traffic.</p>
+
+<h2>Worked example: optmizly.com's real numbers</h2>
+<p>We ran this on our own Search Console data for 21 September to 19 December 2026. In those three months the whole site earned 609 impressions and 1 click, at an average position of 38.4. Here are our 12 content pages:</p>
+<div class="overflow-x-auto">
+<table>
+  <thead><tr><th>Page</th><th>Impr.</th><th>Clicks</th><th>Avg pos.</th><th>Reach</th><th>Rank</th><th>Clicks pts</th><th>Score</th></tr></thead>
+  <tbody>
+    <tr><td>/blog/what-is-a-content-score</td><td>353</td><td>0</td><td>33.7</td><td>100</td><td>15</td><td>0</td><td>45</td></tr>
+    <tr><td>/tools/eeat</td><td>119</td><td>1</td><td>54.8</td><td>91</td><td>0</td><td>100</td><td>66</td></tr>
+    <tr><td>/blog/keyword-research-for-beginners</td><td>34</td><td>0</td><td>31.4</td><td>82</td><td>15</td><td>0</td><td>37</td></tr>
+    <tr><td>/tools/find-clients</td><td>18</td><td>0</td><td>31.3</td><td>73</td><td>15</td><td>0</td><td>too little data</td></tr>
+    <tr><td>/tools/ai-regex</td><td>17</td><td>0</td><td>22.6</td><td>64</td><td>15</td><td>0</td><td>too little data</td></tr>
+    <tr><td>/tools/ai-search-readiness</td><td>16</td><td>0</td><td>42.5</td><td>55</td><td>15</td><td>0</td><td>too little data</td></tr>
+    <tr><td>/blog/ai-visibility-checker</td><td>12</td><td>0</td><td>63.1</td><td>45</td><td>0</td><td>0</td><td>too little data</td></tr>
+    <tr><td>/blog/eeat-guide-for-seo</td><td>2</td><td>0</td><td>3.5</td><td>36</td><td>75</td><td>0</td><td>too little data</td></tr>
+    <tr><td>/blog/content-quality-score</td><td>1</td><td>0</td><td>26.0</td><td>0</td><td>15</td><td>0</td><td>too little data</td></tr>
+    <tr><td>/blog/how-to-get-cited-by-chatgpt-and-perplexity</td><td>1</td><td>0</td><td>86.0</td><td>0</td><td>0</td><td>0</td><td>too little data</td></tr>
+    <tr><td>/blog/how-to-optimise-content-for-ai-search</td><td>1</td><td>0</td><td>11.0</td><td>0</td><td>40</td><td>0</td><td>too little data</td></tr>
+    <tr><td>/blog/serp-analysis-why-you-are-not-ranking</td><td>1</td><td>0</td><td>3.0</td><td>0</td><td>100</td><td>0</td><td>too little data</td></tr>
+  </tbody>
+</table>
+</div>
+<!-- TODO(EEAT): screenshot of this table in Google Sheets with the formulas visible. -->
+<p>What it shows:</p>
+<ul>
+  <li><strong>Only three pages had enough data to score.</strong> That's normal for a small site, and it's the most useful thing the table tells us. Most of our pages haven't been tested by Google yet.</li>
+  <li><strong>One click moved a score by 30 points.</strong> Our E-E-A-T checker scores 66, above the page with three times its impressions, because it earned the site's only click. When clicks are this rare, the clicks column is noise. A bigger site wouldn't have this problem, and a smaller one should drop the clicks column until it has at least a handful.</li>
+  <li><strong>Our strongest page is on page four.</strong> What is a content score drew more than half the site's impressions, at an average position of 33.7. Its top queries were "content scoring" (104 impressions, position 36.2), "content score" (88, position 43.8) and "seo content score" (41, position 19.3).</li>
+  <li><strong>One page was answering several different searches.</strong> The same page also showed up for "content quality score" and "content performance score". Each of those now has its own post, including this one, so the original can focus on its main topic.</li>
+</ul>
+<p>One more thing the data taught us: the query report only accounted for 471 of the 609 impressions. Google leaves out anonymised queries, so query totals rarely add up to page totals. Score pages from the Pages tab, not by adding up queries.</p>
+<p>This window ends just as we rewrote our three scored pages in December 2026, so it's our baseline. We'll compare the same three months again in March 2027.</p>
+
+<h2>When to refresh, merge or delete a post</h2>
+<p>The score tells you which pages to look at. These rules tell you what to do with each one.</p>
+
+<h3>Leave it alone</h3>
+<p>The page scores well, ranks on page one and converts. Check it every few months for outdated facts, but don't rewrite what's working.</p>
+
+<h3>Refresh it</h3>
+<p>The page gets impressions but ranks on pages two to five, or ranks on page one with a low CTR. Google already associates it with the topic. It needs to become the best answer. That's where our three scored pages were, so we refreshed all three: what is a content score, the E-E-A-T checker page, and keyword research for beginners. Our guide on <a href="/blog/how-to-refresh-old-content">how to refresh old content</a> covers what to change.</p>
+
+<h3>Merge it</h3>
+<p>Two of your pages answer the same question. In Search Console, open a query and check the Pages tab. If two of your URLs both get impressions for it, they're competing. Combine them into the stronger page and redirect the other with a 301. We did this in December 2026, when we merged an older "what is E-E-A-T" post into our E-E-A-T guide, because the two covered the same ground.</p>
+
+<h3>Split it</h3>
+<p>The opposite case: one page ranks for several searches that want different answers. Our content score page was showing up for "content quality score" and "content performance score". Giving each search its own page lets every page match one intent.</p>
+
+<h3>Delete it</h3>
+<p>The page has had almost no impressions for six months or more, no other site links to it, and it doesn't help visitors in another way, such as a support page. Delete it and redirect it to the closest relevant page. If nothing is relevant, return a 404 or 410. Don't delete a page just because it's new. Give a post at least three months before judging it.</p>
+
+<p>To check the quality side of a page you're about to refresh, run it through the Content Analyzer. <a href="/signup">Create a free account</a> to get 3 analyses a month, no card needed. Our guide on <a href="/blog/how-to-check-content-score">how to check your content score</a> walks through reading the result.</p>
+
+<h2>What is a good content performance score?</h2>
+<p>There's no universal number, because the score compares your pages with each other. In the method above, a page scoring above 60 is among your best performers. Below 30, with enough data, it needs attention. Compare each page with its own score from the previous quarter.</p>
+
+<h2>How often should I measure content performance?</h2>
+<p>Every three months suits most blogs. Use the same three-month window each time, so seasonal changes don't mislead you. Look sooner at a page you've just refreshed, but give Google a few weeks to recrawl it.</p>
+
+<h2>How long before a new post can be scored?</h2>
+<p>Give it at least three months. A new post needs time to be crawled, tested for different searches and settle into a position. Before that, impressions and position move too much to judge.</p>
+
+<h2>Can I measure content performance without Search Console?</h2>
+<p>Partly. Analytics tools show visits and conversions, but not impressions or rankings for the searches you didn't win. Search Console is free, so set it up first. Bing Webmaster Tools gives you similar data for Bing.</p>
+
+<h2>Should conversions be part of the score?</h2>
+<p>Yes, once you track enough of them. Replace the clicks column with conversions per page. Until you have at least a handful each month, leave them out of the score and review them separately, because a single conversion will swing the number, as a single click did in our example.</p>

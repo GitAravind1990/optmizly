@@ -1,0 +1,11 @@
+{
+  "slug": "content-performance-score",
+  "new": true,
+  "fields": {
+    "title": "Content Performance Score: How to Tell if a Blog Post Is Actually Working",
+    "description": "Build a content performance score in Google Sheets from Search Console data, tested on our real numbers, and learn when to refresh, merge or delete.",
+    "category": "SEO Fundamentals",
+    "tags": "content performance score,content performance metrics,measure content performance,search console,content audit,content refresh",
+    "readingTime": "10 min read"
+  }
+}
