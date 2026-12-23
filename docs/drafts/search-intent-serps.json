@@ -1,0 +1,776 @@
+{
+  "ranAt": "2026-12-23T09:02:49.028Z",
+  "location": "United States",
+  "language": "en",
+  "device": "desktop",
+  "source": "DataForSEO Google organic live/advanced; site read from the displayed breadcrumb",
+  "queries": [
+    {
+      "query": "what is search intent",
+      "features": [
+        "ai_overview",
+        "people_also_ask"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "moz.com",
+          "title": "What Is Search Intent and Why Does It Matter?",
+          "breadcrumb": "https://moz.com › SEO Learning Center"
+        },
+        {
+          "pos": 2,
+          "site": "yoast.com",
+          "title": "What is search intent and why is it important for SEO?",
+          "breadcrumb": "https://yoast.com › SEO blog › Content SEO"
+        },
+        {
+          "pos": 3,
+          "site": "semrush.com",
+          "title": "What Is Search Intent? How to Identify It & Optimize for It",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        },
+        {
+          "pos": 4,
+          "site": "seerinteractive.com",
+          "title": "What is Search Intent?",
+          "breadcrumb": "https://www.seerinteractive.com › insights › what-is-searc..."
+        },
+        {
+          "pos": 5,
+          "site": "ahrefs.com",
+          "title": "Search Intent in SEO: What It Is & How to Optimize for It",
+          "breadcrumb": "https://ahrefs.com › blog › search-intent"
+        },
+        {
+          "pos": 6,
+          "site": "backlinko.com",
+          "title": "Search Intent and SEO: How to Optimize for User Goals",
+          "breadcrumb": "https://backlinko.com › hub › seo › search-intent"
+        },
+        {
+          "pos": 7,
+          "site": null,
+          "title": "How Search Intent Works And How To Use It When Doing ...",
+          "breadcrumb": "460+ views  ·  6 months ago"
+        },
+        {
+          "pos": 8,
+          "site": "mangools.com",
+          "title": "Search Intent: What Is It & Why Is It Crucial for SEO?",
+          "breadcrumb": "https://mangools.com › blog › Keyword Research"
+        }
+      ]
+    },
+    {
+      "query": "how to write meta description",
+      "features": [
+        "ai_overview",
+        "people_also_ask"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "developers.google.com",
+          "title": "How to Write Meta Descriptions | Google Search Central",
+          "breadcrumb": "https://developers.google.com › ... › Documentation"
+        },
+        {
+          "pos": 2,
+          "site": "semrush.com",
+          "title": "What Is a Meta Description? (+ Examples & Tips)",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        },
+        {
+          "pos": 3,
+          "site": "yoast.com",
+          "title": "How to create a good meta description",
+          "breadcrumb": "https://yoast.com › SEO blog › Content SEO"
+        },
+        {
+          "pos": 4,
+          "site": "core.fiu.edu",
+          "title": "Writing effective meta descriptions",
+          "breadcrumb": "https://core.fiu.edu › blog › writing-meta-descriptions"
+        },
+        {
+          "pos": 5,
+          "site": "moz.com",
+          "title": "What Are Meta Descriptions And How to Write Them [Free ...",
+          "breadcrumb": "https://moz.com › SEO Learning Center"
+        },
+        {
+          "pos": 6,
+          "site": null,
+          "title": "Meta Description Strategy for Websites (Full Tutorial)",
+          "breadcrumb": "550+ views  ·  1 year ago"
+        },
+        {
+          "pos": 7,
+          "site": "betweenthelinescopy.com",
+          "title": "How To Write A Great Meta Description And Meta Title Tag",
+          "breadcrumb": "https://betweenthelinescopy.com › Blog"
+        },
+        {
+          "pos": 8,
+          "site": null,
+          "title": "How to Write Meta Titles and Descriptions to Boost CTR",
+          "breadcrumb": "82K+ views  ·  2 years ago"
+        }
+      ]
+    },
+    {
+      "query": "semrush login",
+      "features": [
+        "ai_overview"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "semrush.com",
+          "title": "Login",
+          "breadcrumb": "https://www.semrush.com › login"
+        },
+        {
+          "pos": 2,
+          "site": "semrush.com",
+          "title": "Semrush: Your Unfair Advantage for Growing Brand Visibility",
+          "breadcrumb": "https://www.semrush.com"
+        },
+        {
+          "pos": 3,
+          "site": "semrush.com",
+          "title": "login.guide November 2026 Traffic Stats",
+          "breadcrumb": "https://www.semrush.com › login.guide › overview"
+        },
+        {
+          "pos": 4,
+          "site": "semrush.com",
+          "title": "Can't log in to Semrush | Semrush Knowledge Base",
+          "breadcrumb": "https://www.semrush.com › ... › Account and Profile"
+        },
+        {
+          "pos": 5,
+          "site": "academy.semrush.com",
+          "title": "Semrush for Education",
+          "breadcrumb": "https://academy.semrush.com › page › semrush-for-edu..."
+        },
+        {
+          "pos": 6,
+          "site": "semrush.com",
+          "title": "User management",
+          "breadcrumb": "https://www.semrush.com › corporate › account › start"
+        },
+        {
+          "pos": 7,
+          "site": "semrush.my.site.com",
+          "title": "Login | SEMrush Partners Portal",
+          "breadcrumb": "https://semrush.my.site.com"
+        },
+        {
+          "pos": 8,
+          "site": null,
+          "title": "How to Log In to Semrush Full Guide 2027",
+          "breadcrumb": "3 views  ·  2 weeks ago"
+        }
+      ]
+    },
+    {
+      "query": "google search console",
+      "features": [
+        "ai_overview",
+        "perspectives",
+        "related_searches"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "search.google.com",
+          "title": "Google Search Console",
+          "breadcrumb": "https://search.google.com › search-console › about"
+        },
+        {
+          "pos": 2,
+          "site": "search.google.com",
+          "title": "Google Search Console",
+          "breadcrumb": "https://search.google.com › search-console › amp"
+        },
+        {
+          "pos": 3,
+          "site": "support.google.com",
+          "title": "About Search Console",
+          "breadcrumb": "https://support.google.com › webmasters › answer"
+        },
+        {
+          "pos": 4,
+          "site": "developers.google.com",
+          "title": "How To Use Search Console - Documentation",
+          "breadcrumb": "https://developers.google.com › ... › Documentation"
+        },
+        {
+          "pos": 5,
+          "site": "en.wikipedia.org",
+          "title": "Google Search Console",
+          "breadcrumb": "https://en.wikipedia.org › wiki › Google_Search_Console"
+        },
+        {
+          "pos": 6,
+          "site": "semrush.com",
+          "title": "Google Search Console: the ultimate guide for 2026",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        },
+        {
+          "pos": 7,
+          "site": "support.google.com",
+          "title": "Getting started with Search Console",
+          "breadcrumb": "https://support.google.com › webmasters › answer"
+        },
+        {
+          "pos": 8,
+          "site": "developers.google.com",
+          "title": "Google Search Central (formerly Webmasters) | Web SEO ...",
+          "breadcrumb": "https://developers.google.com › search"
+        }
+      ]
+    },
+    {
+      "query": "best keyword research tool",
+      "features": [
+        "ai_overview",
+        "people_also_ask"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "zapier.com",
+          "title": "The 5 Best Free Keyword Research Tools in 2026",
+          "breadcrumb": "https://zapier.com › App picks › Best apps"
+        },
+        {
+          "pos": 2,
+          "site": "wordstream.com",
+          "title": "Free Keyword Tool: Research 100s of AI, SEO & PPC ...",
+          "breadcrumb": "https://www.wordstream.com › Free Tools"
+        },
+        {
+          "pos": 3,
+          "site": "semrush.com",
+          "title": "Keyword Tool: Free Keyword Research, Ideas & Search ...",
+          "breadcrumb": "https://www.semrush.com › analytics › keywordmagic"
+        },
+        {
+          "pos": 4,
+          "site": null,
+          "title": "20 Best Keyword Research Tools for SEO and PPC in 2026",
+          "breadcrumb": "2.1K+ views  ·  6 months ago"
+        },
+        {
+          "pos": 5,
+          "site": "onelittleweb.com",
+          "title": "12 Best Keyword Research Tools We Use at Our Agency ...",
+          "breadcrumb": "https://onelittleweb.com › Top Tools"
+        },
+        {
+          "pos": 6,
+          "site": null,
+          "title": "A list of top 7 best Keyword research tools & Its totally Free",
+          "breadcrumb": "20+ comments  ·  5 years ago"
+        },
+        {
+          "pos": 7,
+          "site": null,
+          "title": "Best Free Keyword Research Tools",
+          "breadcrumb": "17.7K+ views  ·  7 years ago"
+        },
+        {
+          "pos": 8,
+          "site": null,
+          "title": "Keywords That Actually Make You Money",
+          "breadcrumb": "1K+ views  ·  3 months ago"
+        }
+      ]
+    },
+    {
+      "query": "surfer vs clearscope",
+      "features": [
+        "ai_overview",
+        "people_also_ask"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "surfer.ai",
+          "title": "Surfer vs Clearscope: Features and Pricing Compared (2026)",
+          "breadcrumb": "https://surfer.ai › compare › surfer-vs-clearscope"
+        },
+        {
+          "pos": 2,
+          "site": "strivelabs.ai",
+          "title": "Surfer SEO vs Clearscope in 2026: A Practical Comparison",
+          "breadcrumb": "https://strivelabs.ai › Blog"
+        },
+        {
+          "pos": 3,
+          "site": "growthmarketingpro.com",
+          "title": "Clearscope vs Frase.io vs MarketMuse vs Surfer SEO [2027]",
+          "breadcrumb": "https://www.growthmarketingpro.com › clearscope-vs-f..."
+        },
+        {
+          "pos": 4,
+          "site": "slatehq.com",
+          "title": "Surfer SEO vs Clearscope: Which Tool Fits Your Team? | Slate",
+          "breadcrumb": "https://slatehq.com › Blog"
+        },
+        {
+          "pos": 5,
+          "site": "coursiv.io",
+          "title": "Surfer SEO Alternatives: Content Optimization Tools",
+          "breadcrumb": "https://coursiv.io › Blog"
+        },
+        {
+          "pos": 6,
+          "site": "agentscamp.com",
+          "title": "Surfer vs Clearscope: Which SEO Content Tool in 2026?",
+          "breadcrumb": "https://agentscamp.com › Guides › Comparisons"
+        },
+        {
+          "pos": 7,
+          "site": "clearscope.io",
+          "title": "Meet Clearscope, Your Surfer Alternative",
+          "breadcrumb": "https://www.clearscope.io › offers › surfer"
+        },
+        {
+          "pos": 8,
+          "site": "pagecontent.io",
+          "title": "Surfer SEO vs Clearscope 2026: Which One Is Worth It",
+          "breadcrumb": "https://pagecontent.io › Blog"
+        }
+      ]
+    },
+    {
+      "query": "semrush pricing",
+      "features": [
+        "ai_overview",
+        "people_also_ask"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "semrush.com",
+          "title": "SEO & AI Search Plans and Pricing",
+          "breadcrumb": "https://www.semrush.com › pricing › seo-ai-search"
+        },
+        {
+          "pos": 2,
+          "site": "semrush.com",
+          "title": "Subscriptions and Toolkits | Semrush Knowledge Base",
+          "breadcrumb": "https://www.semrush.com › ... › Billing and Plans"
+        },
+        {
+          "pos": 3,
+          "site": "semrush.com",
+          "title": "AI Visibility Toolkit Pricing",
+          "breadcrumb": "https://www.semrush.com › pricing"
+        },
+        {
+          "pos": 4,
+          "site": "semrush.com",
+          "title": "Advertising Toolkit Pricing and Plans",
+          "breadcrumb": "https://www.semrush.com › All Collections › Advertising"
+        },
+        {
+          "pos": 5,
+          "site": "semrush.com",
+          "title": "Local Toolkit Plans and Pricing",
+          "breadcrumb": "https://www.semrush.com › pricing › local"
+        },
+        {
+          "pos": 6,
+          "site": "blog.contentforce.ai",
+          "title": "Semrush Pricing 2026: Plans, Add-ons and What You Pay",
+          "breadcrumb": "https://blog.contentforce.ai › SEO Tools"
+        },
+        {
+          "pos": 7,
+          "site": "semrush.com",
+          "title": "SEO Toolkit Pricing and Plans | Semrush Knowledge Base",
+          "breadcrumb": "https://www.semrush.com › All Collections › SEO"
+        },
+        {
+          "pos": 8,
+          "site": "capterra.com",
+          "title": "Semrush Pricing 2026",
+          "breadcrumb": "https://www.capterra.com › SEO Software › Semrush"
+        }
+      ]
+    },
+    {
+      "query": "buy domain name",
+      "features": [
+        "ai_overview"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "namecheap.com",
+          "title": "Namecheap: Buy a domain name - Register cheap domain ...",
+          "breadcrumb": "https://www.namecheap.com"
+        },
+        {
+          "pos": 2,
+          "site": "cloudflare.com",
+          "title": "Cloudflare Registrar - Search and Buy Domains at Cost",
+          "breadcrumb": "https://www.cloudflare.com › domains"
+        },
+        {
+          "pos": 3,
+          "site": "wix.com",
+          "title": "Buy a Domain Name - Easy Domain Registration",
+          "breadcrumb": "https://www.wix.com › domains"
+        },
+        {
+          "pos": 4,
+          "site": "domains.squarespace.com",
+          "title": "Buy a Domain Name — Domain Name Search ...",
+          "breadcrumb": "https://domains.squarespace.com"
+        },
+        {
+          "pos": 5,
+          "site": "godaddy.com",
+          "title": "Domain Name Search | Find & Register an Available ...",
+          "breadcrumb": "https://www.godaddy.com › domains"
+        },
+        {
+          "pos": 6,
+          "site": null,
+          "title": "Where is the best place to buy a domain? : r/webdev",
+          "breadcrumb": "240+ comments  ·  3 years ago"
+        },
+        {
+          "pos": 7,
+          "site": "cloudflare.com",
+          "title": "How to buy a domain name",
+          "breadcrumb": "https://www.cloudflare.com › learning › dns › how-to-b..."
+        },
+        {
+          "pos": 8,
+          "site": "domain.com",
+          "title": "Search and Buy Available Domain Names",
+          "breadcrumb": "https://www.domain.com › name-search"
+        }
+      ]
+    },
+    {
+      "query": "content score",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "images"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "docs.surferseo.com",
+          "title": "What is Content Score? - Surfer",
+          "breadcrumb": "https://docs.surferseo.com › Surfer › Tool Guide"
+        },
+        {
+          "pos": 2,
+          "site": "yoast.com",
+          "title": "Real-time Content Analysis with Yoast SEO",
+          "breadcrumb": "https://yoast.com › research › real-time-content-analysis"
+        },
+        {
+          "pos": 3,
+          "site": "seoreviewtools.com",
+          "title": "SEO Content Score Checker 2.3",
+          "breadcrumb": "https://www.seoreviewtools.com › seo-content-score-ch..."
+        },
+        {
+          "pos": 4,
+          "site": "progress.com",
+          "title": "How to Use Content Scoring to Get Better Marketing Results",
+          "breadcrumb": "https://www.progress.com › blogs › how-use-content-sco..."
+        },
+        {
+          "pos": 5,
+          "site": "contentscore.co",
+          "title": "Content Score™ - เครื่องมือวิเคราะห์คอนเทนต์และ Influencer ด้วย AI",
+          "breadcrumb": "https://contentscore.co"
+        },
+        {
+          "pos": 6,
+          "site": "scorecontent.com",
+          "title": "ScoreContent — Generate Articles and Score Them Before ...",
+          "breadcrumb": "https://scorecontent.com"
+        },
+        {
+          "pos": 7,
+          "site": "app.contentscale.site",
+          "title": "Free Content Score Checker — GRAAF ContentScore Scanner",
+          "breadcrumb": "https://app.contentscale.site"
+        },
+        {
+          "pos": 8,
+          "site": "ahrefs.com",
+          "title": "Do Higher Content Scores Mean Higher Google Rankings ...",
+          "breadcrumb": "https://ahrefs.com › blog › seo-content-score-study"
+        }
+      ]
+    },
+    {
+      "query": "eeat score checker",
+      "features": [
+        "ai_overview",
+        "related_searches"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "eeatcheck.com",
+          "title": "E-E-A-T Checker | Analyze Content Quality",
+          "breadcrumb": "https://eeatcheck.com"
+        },
+        {
+          "pos": 2,
+          "site": "contentraptor.com",
+          "title": "Free E-E-A-T Checker - Experience, Expertise, Authority & ...",
+          "breadcrumb": "https://contentraptor.com › eeat-checker"
+        },
+        {
+          "pos": 3,
+          "site": "seoreviewtools.com",
+          "title": "Helpful Content analysis Tool / Checker",
+          "breadcrumb": "https://www.seoreviewtools.com › helpful-content-anal..."
+        },
+        {
+          "pos": 4,
+          "site": "pingaura.ai",
+          "title": "Free E-E-A-T Checker & EEAT Score Analyzer",
+          "breadcrumb": "https://www.pingaura.ai › Free AEO Tools"
+        },
+        {
+          "pos": 5,
+          "site": "aiclicks.io",
+          "title": "Free E-E-A-T Checker — Experience, Expertise, Trust Audit",
+          "breadcrumb": "https://aiclicks.io › Tools"
+        },
+        {
+          "pos": 6,
+          "site": "chromewebstore.google.com",
+          "title": "EEAT Analyser - E-E-A-T & SEO Audit - Chrome Web Store",
+          "breadcrumb": "https://chromewebstore.google.com › detail › ldhaoobd..."
+        },
+        {
+          "pos": 7,
+          "site": "pageoptimizer.pro",
+          "title": "The Ultimate E-E-A-T Checker for SEO Trust Signals",
+          "breadcrumb": "https://www.pageoptimizer.pro › pop-eeat"
+        },
+        {
+          "pos": 8,
+          "site": "nuwtonic.com",
+          "title": "Free EEAT Audit Tool | Check Experience, Expertise, ...",
+          "breadcrumb": "https://nuwtonic.com › tools › eeat-audit"
+        }
+      ]
+    },
+    {
+      "query": "seo content score",
+      "features": [
+        "ai_overview",
+        "people_also_ask"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "keywordseverywhere.com",
+          "title": "SEO Content Checker - Free Content SEO Tools",
+          "breadcrumb": "https://keywordseverywhere.com › tools › seo-content-..."
+        },
+        {
+          "pos": 2,
+          "site": "seoreviewtools.com",
+          "title": "Content Analysis",
+          "breadcrumb": "https://www.seoreviewtools.com › content-analysis"
+        },
+        {
+          "pos": 3,
+          "site": "yoast.com",
+          "title": "Real-time Content Analysis with Yoast SEO",
+          "breadcrumb": "https://yoast.com › research › real-time-content-analysis"
+        },
+        {
+          "pos": 4,
+          "site": "semrush.com",
+          "title": "SEO Writing Assistant",
+          "breadcrumb": "https://www.semrush.com › swa"
+        },
+        {
+          "pos": 5,
+          "site": "keywordly.ai",
+          "title": "Free SEO Content Score Checker - Analyze ...",
+          "breadcrumb": "https://keywordly.ai › seo-content-score-checker"
+        },
+        {
+          "pos": 6,
+          "site": "seositecheckup.com",
+          "title": "SEO Site Checkup: Reclaim Lost Traffic with LLM-Ready SEO ...",
+          "breadcrumb": "https://seositecheckup.com"
+        },
+        {
+          "pos": 7,
+          "site": "help.siteimprove.com",
+          "title": "What is the SEO Score?",
+          "breadcrumb": "https://help.siteimprove.com › solutions › articles › 800..."
+        },
+        {
+          "pos": 8,
+          "site": "seranking.com",
+          "title": "Free SEO Checker: Instant SEO Score + Full Analysis Report",
+          "breadcrumb": "https://seranking.com › seo-checker"
+        }
+      ]
+    },
+    {
+      "query": "meta description length",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "related_searches"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "mrs.digital",
+          "title": "Meta Length Checker - SERP Preview Tool 2026",
+          "breadcrumb": "https://mrs.digital › MRS SEO & Digital Tools"
+        },
+        {
+          "pos": 2,
+          "site": "developers.google.com",
+          "title": "How to Write Meta Descriptions | Google Search Central",
+          "breadcrumb": "https://developers.google.com › ... › Documentation"
+        },
+        {
+          "pos": 3,
+          "site": "spotibo.com",
+          "title": "Meta Description Length Checker, 2024",
+          "breadcrumb": "https://spotibo.com › meta-description-length"
+        },
+        {
+          "pos": 4,
+          "site": "yoast.com",
+          "title": "How to create a good meta description",
+          "breadcrumb": "https://yoast.com › SEO blog › Content SEO"
+        },
+        {
+          "pos": 5,
+          "site": "countingcharacters.com",
+          "title": "Meta Title & Description (Pixel & Character) Length Checker",
+          "breadcrumb": "https://www.countingcharacters.com › google-serp-tool"
+        },
+        {
+          "pos": 6,
+          "site": "conductor.com",
+          "title": "Meta description: the ultimate reference guide - Conductor",
+          "breadcrumb": "https://www.conductor.com › ... › SEO Fundamentals"
+        },
+        {
+          "pos": 7,
+          "site": "amp.brightedge.com",
+          "title": "Google Increases Meta Description Length to 320 ...",
+          "breadcrumb": "https://amp.brightedge.com › blog › google-increases-sni..."
+        },
+        {
+          "pos": 8,
+          "site": "neweb.ai",
+          "title": "Title & Meta Description Length Checker (2026)",
+          "breadcrumb": "https://neweb.ai › Tools"
+        }
+      ]
+    }
+  ],
+  "intentLabels": {
+    "source": "DataForSEO Labs search_intent/live",
+    "ranAt": "2026-12-23T09:03:54.520Z",
+    "items": [
+      {
+        "query": "what is search intent",
+        "main": "informational",
+        "prob": 1,
+        "secondary": []
+      },
+      {
+        "query": "how to write meta description",
+        "main": "informational",
+        "prob": 1,
+        "secondary": []
+      },
+      {
+        "query": "semrush login",
+        "main": "navigational",
+        "prob": 0.9979,
+        "secondary": []
+      },
+      {
+        "query": "google search console",
+        "main": "navigational",
+        "prob": 0.6363,
+        "secondary": [
+          "informational 0.35"
+        ]
+      },
+      {
+        "query": "best keyword research tool",
+        "main": "commercial",
+        "prob": 0.9716,
+        "secondary": []
+      },
+      {
+        "query": "surfer vs clearscope",
+        "main": "commercial",
+        "prob": 0.646,
+        "secondary": []
+      },
+      {
+        "query": "semrush pricing",
+        "main": "commercial",
+        "prob": 0.9224,
+        "secondary": []
+      },
+      {
+        "query": "buy domain name",
+        "main": "transactional",
+        "prob": 1,
+        "secondary": []
+      },
+      {
+        "query": "content score",
+        "main": "commercial",
+        "prob": 0.933,
+        "secondary": []
+      },
+      {
+        "query": "eeat score checker",
+        "main": "informational",
+        "prob": 0.665,
+        "secondary": []
+      },
+      {
+        "query": "seo content score",
+        "main": "informational",
+        "prob": 0.5451,
+        "secondary": [
+          "commercial 0.44"
+        ]
+      },
+      {
+        "query": "meta description length",
+        "main": "informational",
+        "prob": 0.8921,
+        "secondary": []
+      }
+    ]
+  }
+}
