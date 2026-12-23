@@ -58,7 +58,7 @@ export async function fetchKeywordGrounding(
     const serp = serpResult && serpResult.items.length > 0 ? serpResult : null
 
     const competitorPages = crawl && serp
-      ? await crawlCompetitorPages(serp.items.map(i => i.url), {
+      ? await crawlCompetitorPages(serp.items.map(i => i.url).filter(Boolean), {
           includeTextExcerpt: crawlTextExcerpt,
           textExcerptChars: crawlTextExcerptChars,
         })

@@ -149,7 +149,7 @@ export async function POST(req: NextRequest) {
       // domain count for the user's site (previously only fetched for competitors)
       // costs nothing extra.
       getBulkReferringDomains([domain, ...(realSerp ? realSerp.map(r => r.domain) : [])]).catch(() => new Map()),
-      realSerp ? crawlCompetitorPages(realSerp.map(r => r.url)) : Promise.resolve(new Map()),
+      realSerp ? crawlCompetitorPages(realSerp.map(r => r.url).filter(Boolean)) : Promise.resolve(new Map()),
       fetchPSIMetrics(`https://${domain}`, 20000),
     ])
     const result = extractJSON<RankingEngineResult>(raw)

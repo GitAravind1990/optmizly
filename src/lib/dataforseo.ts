@@ -66,14 +66,18 @@ type OrganicRankResponse = {
     status_code: number
     result: Array<{
       item_types?: string[]
-      items: Array<{
-        type: string
-        rank_absolute: number
-        domain: string
-        url: string
-      }>
+      items: OrganicItem[]
     }>
   }>
+}
+
+type OrganicItem = {
+  type: string
+  rank_absolute: number
+  domain: string
+  url: string
+  breadcrumb?: string | null
+  website_name?: string | null
 }
 
 export type OrganicRankResult = {
@@ -84,6 +88,41 @@ export type OrganicRankResult = {
 
 function normalizeHost(u: string): string {
   return u.replace(/^https?:\/\//, '').replace(/^www\./, '').toLowerCase().split('/')[0]
+}
+
+/**
+ * The site an organic result really belongs to, or '' if the response does not say.
+ *
+ * Google now wraps organic results in `google.com/goto` redirects too, as it did AI Overview
+ * sources from October, and DataForSEO then reports every result's `domain` as `google.com`.
+ * Measured 2026-12-23: 66 of 72 top-6 results across 12 queries, and 10 of 10 on "content
+ * score". Matched on that field, Rank Tracker read every customer as "not ranking" and the
+ * competitor lists were ten copies of google.com.
+ *
+ * The `breadcrumb` Google displays still begins with the real origin
+ * ("https://docs.surferseo.com › Surfer › Tool Guide"), so it costs no request to read. Only
+ * the path after it is truncated. `website_name` is the fallback, used when it is a domain
+ * ("surferseo.com") and not a brand ("Yoast"). Unwrapped results keep their `domain`, so
+ * Google's own pages (search.google.com, developers.google.com) still read as Google.
+ */
+export function organicHost(item: Pick<OrganicItem, 'domain' | 'url' | 'breadcrumb' | 'website_name'>): string {
+  if (!isGoogleGoto(item.url ?? '')) return typeof item.domain === 'string' ? normalizeHost(item.domain) : ''
+  const origin = (item.breadcrumb ?? '').split('›')[0].trim()
+  if (/^https?:\/\/[a-z0-9.-]+\.[a-z]{2,}$/i.test(origin)) return normalizeHost(origin)
+  const name = (item.website_name ?? '').trim()
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(name)) return normalizeHost(name)
+  return ''
+}
+
+/** The page an organic result links to: resolved when Google wrapped it, null if it could
+ *  not be. Never the wrapper, which would send a crawl or a customer to google.com.
+ *
+ *  Best effort. Google answers a few of these per IP and then serves a "Verifying your
+ *  request" page: measured 2026-12-23, 2 of 10 resolved in parallel and 6 of 10 paced 1.5s
+ *  apart. So never make a rank or a domain depend on this. Both come from organicHost(). */
+async function organicUrl(item: OrganicItem): Promise<string | null> {
+  if (!isGoogleGoto(item.url ?? '')) return item.url ?? null
+  return resolveGoogleGoto(item.url).catch(() => null)
 }
 
 // DataForSEO's task-level code for "the query ran fine, there's just nothing to
@@ -122,17 +161,20 @@ export async function getOrganicRank(
 
   const targetHost = normalizeHost(domain)
   const items = task.result?.[0]?.items ?? []
-  const match = items.find(i =>
-    i.type === 'organic' &&
-    typeof i.rank_absolute === 'number' &&
-    typeof i.domain === 'string' &&
-    (normalizeHost(i.domain) === targetHost || normalizeHost(i.domain).endsWith(`.${targetHost}`))
-  )
+  const match = items.find(i => {
+    if (i.type !== 'organic' || typeof i.rank_absolute !== 'number') return false
+    const host = organicHost(i)
+    return !!host && (host === targetHost || host.endsWith(`.${targetHost}`))
+  })
 
   if (!match) return { found: false, rank: null, url: null }
-  return { found: true, rank: match.rank_absolute, url: match.url }
+  // The rank is known from the breadcrumb alone; the page is one extra request to Google,
+  // and stays null rather than a google.com wrapper if Google will not say.
+  return { found: true, rank: match.rank_absolute, url: await organicUrl(match) }
 }
 
+/** `url` is '' when Google wrapped the result and would not say where it leads, or when the
+ *  caller asked for domains only. Filter it out before crawling. */
 export type SerpResult = { domain: string; url: string; rank: number }
 
 const SERP_FEATURE_LABELS: Record<string, string> = {
@@ -160,7 +202,9 @@ export async function getTopSerpResults(
   keyword: string,
   targetLocation: string,
   deviceType: string,
-  limit = 10
+  limit = 10,
+  // Resolving costs a request to Google per result; callers that only want domains skip it.
+  { resolveUrls = true }: { resolveUrls?: boolean } = {}
 ): Promise<{ items: SerpResult[]; features: string[] } | null> {
   const data = await dfsPost<OrganicRankResponse>('/v3/serp/google/organic/live/advanced', [
     {
@@ -179,11 +223,18 @@ export async function getTopSerpResults(
 
   const result = task.result?.[0]
   const items = result?.items ?? []
-  const topItems = items
-    .filter(i => i.type === 'organic' && typeof i.rank_absolute === 'number' && typeof i.domain === 'string')
+  // A result whose site cannot be named is dropped, not reported as google.com.
+  const organic = items
+    .filter(i => i.type === 'organic' && typeof i.rank_absolute === 'number')
     .sort((a, b) => a.rank_absolute - b.rank_absolute)
     .slice(0, limit)
-    .map(i => ({ domain: normalizeHost(i.domain), url: i.url, rank: i.rank_absolute }))
+    .map(i => ({ item: i, domain: organicHost(i) }))
+    .filter(x => x.domain)
+  const topItems = await Promise.all(organic.map(async ({ item, domain }) => ({
+    domain,
+    url: resolveUrls ? (await organicUrl(item)) ?? '' : isGoogleGoto(item.url ?? '') ? '' : item.url,
+    rank: item.rank_absolute,
+  })))
 
   const features = (result?.item_types ?? [])
     .filter(t => t !== 'organic')

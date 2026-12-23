@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
 
     const realSerpData = await fetchRealSERP(keyword, city, countryCode || 'us')
     const serpContext = realSerpData.length > 0 
-     ? `\n\nREAL GOOGLE SERP TOP 5 URLS (use these exactly):\n${realSerpData.slice(0, 5).map(r => `${r.position}. ${r.domain} — ${r.url}`).join('\n')}`
+     ? `\n\nREAL GOOGLE SERP TOP 5 URLS (use these exactly):\n${realSerpData.slice(0, 5).map(r => `${r.position}. ${r.domain}${r.url ? ` — ${r.url}` : ""}`).join('\n')}`
       : '\n\nNo real SERP data available — use best estimates.'
 
     const ctx = `URL:${url} | Keyword:"${keyword}" | Position:#${position || '?'} | Biz:${biztype || 'business'}${city ? ` | City:${city}` : ''}${serpContext}`

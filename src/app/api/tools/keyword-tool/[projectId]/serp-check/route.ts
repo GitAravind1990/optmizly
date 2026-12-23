@@ -58,7 +58,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ projec
       const slice = pending.slice(i, i + CONCURRENCY)
       const results = await Promise.all(
         slice.map(async kw => {
-          const serp = await getTopSerpResults(kw.keyword, project.targetLocation, 'desktop', 3).catch(() => null)
+          const serp = await getTopSerpResults(kw.keyword, project.targetLocation, 'desktop', 3, { resolveUrls: false }).catch(() => null)
           // A failed call stays null so the next click retries it; a genuine empty SERP
           // is stored as '' so it counts as checked and isn't retried forever.
           if (!serp) return null
