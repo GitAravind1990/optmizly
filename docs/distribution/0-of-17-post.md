@@ -22,9 +22,9 @@ Three things stood out:
 
 → Page two wasn't close enough. Our best position was 18.9, for "seo content score". Both AI answers cited other sites.
 
-→ Google cites Google. Its own pages appeared in 7 of the 17 answers, mostly on questions about Google's rules, like meta descriptions and E-E-A-T.
+→ Google cites Google. Its own documentation and help pages appeared in 7 of the 17 answers, across 5 of the 9 queries, from meta descriptions to backlink audits.
 
-→ One small site kept winning. seoreviewtools.com was cited three times, for three different scoring questions. That's the page to read first.
+→ One small site kept winning. seoreviewtools.com was cited three times, for three different scoring questions. Those are the pages to read first.
 
 A data note: Google now hides AI Overview sources behind its own redirect links, so we could only identify 27 of the 67 sources. None of the other 40 had our name in the page title.
 
@@ -53,7 +53,7 @@ That's exactly where an AI answer can take the click.
 Page two wasn't enough. Our best ranking was 18.9 ("seo content score"). Both AI answers cited other sites.
 
 4/
-Google's own pages showed up in 7 of 17 answers, mostly for questions about Google's rules.
+Google's own pages showed up in 7 of 17 answers, across 5 of the 9 queries.
 
 And one small site, seoreviewtools.com, was cited 3 times for 3 different scoring questions. That's the page worth studying.
 
