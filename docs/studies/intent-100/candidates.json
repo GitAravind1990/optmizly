@@ -1,0 +1,423 @@
+{
+  "collectedAt": "2026-12-24T08:43:55.733Z",
+  "seeds": [
+    "seo",
+    "keyword research",
+    "content writing",
+    "backlinks",
+    "meta description",
+    "e-e-a-t",
+    "google search console",
+    "local seo",
+    "ai seo",
+    "schema markup"
+  ],
+  "poolSizes": {
+    "seo": 299,
+    "keyword research": 299,
+    "content writing": 299,
+    "backlinks": 299
+  },
+  "candidates": [
+    {
+      "seed": "seo",
+      "keyword": "seo tool",
+      "volume": 165000
+    },
+    {
+      "seed": "seo",
+      "keyword": "seo tooling",
+      "volume": 165000
+    },
+    {
+      "seed": "seo",
+      "keyword": "seo optimize tool",
+      "volume": 165000
+    },
+    {
+      "seed": "seo",
+      "keyword": "seo marketing tool",
+      "volume": 165000
+    },
+    {
+      "seed": "seo",
+      "keyword": "seo tip",
+      "volume": 135000
+    },
+    {
+      "seed": "seo",
+      "keyword": "seo advice",
+      "volume": 135000
+    },
+    {
+      "seed": "seo",
+      "keyword": "seo advices",
+      "volume": 135000
+    },
+    {
+      "seed": "seo",
+      "keyword": "seo optimisation tips",
+      "volume": 135000
+    },
+    {
+      "seed": "seo",
+      "keyword": "seo engine optimization",
+      "volume": 74000
+    },
+    {
+      "seed": "seo",
+      "keyword": "seo search optimization",
+      "volume": 74000
+    },
+    {
+      "seed": "seo",
+      "keyword": "search engine optimizer seo",
+      "volume": 74000
+    },
+    {
+      "seed": "seo",
+      "keyword": "search engine positioning seo",
+      "volume": 74000
+    },
+    {
+      "seed": "seo",
+      "keyword": "seo guk",
+      "volume": 60500
+    },
+    {
+      "seed": "seo",
+      "keyword": "actor seo in guk",
+      "volume": 60500
+    },
+    {
+      "seed": "seo",
+      "keyword": "park seo",
+      "volume": 49500
+    },
+    {
+      "seed": "seo",
+      "keyword": "park seo-joon",
+      "volume": 49500
+    },
+    {
+      "seed": "seo",
+      "keyword": "park seo joon's",
+      "volume": 49500
+    },
+    {
+      "seed": "seo",
+      "keyword": "seo firm near me",
+      "volume": 49500
+    },
+    {
+      "seed": "seo",
+      "keyword": "seo firms near me",
+      "volume": 49500
+    },
+    {
+      "seed": "seo",
+      "keyword": "seo agency near me",
+      "volume": 49500
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "google keyword research planner",
+      "volume": 49500
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "keyword research seo",
+      "volume": 8100
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "search engine optimization keyword research",
+      "volume": 8100
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "semrush keyword research tool",
+      "volume": 4400
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "keyword research tool",
+      "volume": 3600
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "keyword research search",
+      "volume": 3600
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "seo tool keyword research",
+      "volume": 2900
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "google keyword research",
+      "volume": 2400
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "keyword research semrush",
+      "volume": 2400
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "keyword research free tool",
+      "volume": 2400
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "keyword research by google",
+      "volume": 2400
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "keyword research volume",
+      "volume": 880
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "how do keyword research",
+      "volume": 880
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "how to keyword research",
+      "volume": 880
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "competitor keyword research",
+      "volume": 880
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "keyword research competitors",
+      "volume": 880
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "competitive keyword research",
+      "volume": 880
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "how do i do keyword research",
+      "volume": 880
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "keyword research search volume",
+      "volume": 880
+    },
+    {
+      "seed": "keyword research",
+      "keyword": "how do you do keyword research",
+      "volume": 880
+    },
+    {
+      "seed": "content writing",
+      "keyword": "job content writing",
+      "volume": 2900
+    },
+    {
+      "seed": "content writing",
+      "keyword": "writing content jobs",
+      "volume": 2900
+    },
+    {
+      "seed": "content writing",
+      "keyword": "content writing vacancy",
+      "volume": 2900
+    },
+    {
+      "seed": "content writing",
+      "keyword": "content writing position",
+      "volume": 2900
+    },
+    {
+      "seed": "content writing",
+      "keyword": "content writing positions",
+      "volume": 2900
+    },
+    {
+      "seed": "content writing",
+      "keyword": "remote content writing job",
+      "volume": 1300
+    },
+    {
+      "seed": "content writing",
+      "keyword": "content writing jobs remote",
+      "volume": 1300
+    },
+    {
+      "seed": "content writing",
+      "keyword": "seo writing content",
+      "volume": 1000
+    },
+    {
+      "seed": "content writing",
+      "keyword": "seo web content writing",
+      "volume": 1000
+    },
+    {
+      "seed": "content writing",
+      "keyword": "seo website content writing",
+      "volume": 1000
+    },
+    {
+      "seed": "content writing",
+      "keyword": "search engine optimization content writing",
+      "volume": 1000
+    },
+    {
+      "seed": "content writing",
+      "keyword": "what is content writing",
+      "volume": 720
+    },
+    {
+      "seed": "content writing",
+      "keyword": "web content writing",
+      "volume": 590
+    },
+    {
+      "seed": "content writing",
+      "keyword": "site content writing",
+      "volume": 590
+    },
+    {
+      "seed": "content writing",
+      "keyword": "website content writing",
+      "volume": 590
+    },
+    {
+      "seed": "content writing",
+      "keyword": "content writing websites",
+      "volume": 590
+    },
+    {
+      "seed": "content writing",
+      "keyword": "content writing service",
+      "volume": 480
+    },
+    {
+      "seed": "content writing",
+      "keyword": "freelance content writing",
+      "volume": 480
+    },
+    {
+      "seed": "content writing",
+      "keyword": "freelancing content writing",
+      "volume": 480
+    },
+    {
+      "seed": "content writing",
+      "keyword": "content writing freelance job",
+      "volume": 480
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "backlinks check",
+      "volume": 165000
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "search backlinks",
+      "volume": 165000
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "ahrefs backlinks check",
+      "volume": 12100
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "ahref backlinks checker",
+      "volume": 12100
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "b a c k l i n k s backlinks",
+      "volume": 4400
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "what is backlinks",
+      "volume": 2900
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "check web backlinks",
+      "volume": 1600
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "find site backlinks",
+      "volume": 1600
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "find backlinks free",
+      "volume": 1600
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "site backlinks check",
+      "volume": 1600
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "backlinks check free",
+      "volume": 1600
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "check sites backlinks",
+      "volume": 1600
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "view website backlinks",
+      "volume": 1600
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "find website backlinks",
+      "volume": 1600
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "backlinks check website",
+      "volume": 1600
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "see backlinks of a website",
+      "volume": 1600
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "see backlinks to your site",
+      "volume": 1600
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "check a website's backlinks",
+      "volume": 1600
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "backlinks checker tool free",
+      "volume": 1600
+    },
+    {
+      "seed": "backlinks",
+      "keyword": "free website backlinks checker",
+      "volume": 1600
+    }
+  ]
+}
