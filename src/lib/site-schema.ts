@@ -40,6 +40,11 @@ export const organizationNode = {
     'AI search optimization platform covering SEO, GEO and AEO — auditing, optimizing and monitoring how websites appear in Google and in AI-generated answers.',
   // The address the Terms and Refund Policy both publish as the support contact, so this
   // schema field names an inbox that is documented as monitored.
+  // Spelled like Optimizely, a different and much larger company, and Search Console shows
+  // "optimizely seo" searches reaching our homepage. Stated once here and once, in the same
+  // words, on /about.
+  disambiguatingDescription:
+    'Optmizly (optmizly.com) is an independent AI search optimization product. It is not Optimizely, the digital experience company, and is not affiliated with it.',
   email: 'support@Optmizly.com',
   // Only profiles that actually exist. This is the field that resolves "Optmizly" to a known
   // entity rather than a word; add to it as more profiles do exist.

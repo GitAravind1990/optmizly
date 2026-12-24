@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { PageHeader } from '@/components/page-header'
 import { PLAN_LIMITS } from '@/lib/plans'
+import { FREE_TOOLS } from '@/components/free-tools-section'
 
 export const metadata: Metadata = {
   title: 'About – Optmizly',
@@ -27,6 +28,13 @@ export default function AboutPage() {
         <h1 className="text-4xl font-black mb-3">About Optmizly</h1>
         <p className="text-lg text-slate-600 leading-relaxed mb-12">
           One place to answer a question that used to need six tools: why aren&apos;t we showing up?
+        </p>
+        {/* Brand clarity. Search Console shows "optimizely seo" impressions landing on our
+            homepage, so some visitors arrive expecting the other company. Same wording as
+            organizationNode.disambiguatingDescription in src/lib/site-schema.ts. */}
+        <p className="-mt-8 mb-12 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+          Optmizly (optmizly.com) is an independent AI search optimization product. It is
+          not Optimizely, the digital experience company, and is not affiliated with it.
         </p>
 
         <section className="mb-10">
@@ -68,7 +76,7 @@ export default function AboutPage() {
           </p>
           <p className="text-slate-600 leading-relaxed mb-4">
             What I can offer instead is the product. A free tier that does not expire and needs no
-            card, at {PLAN_LIMITS.FREE} analyses a month. Four tools that need no account at all.
+            card, at {PLAN_LIMITS.FREE} analyses a month. {FREE_TOOLS.length} tools that need no account at all.
             And an audit that shows you everything it finds rather than holding half of it back to
             make you sign up.
           </p>
