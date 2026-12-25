@@ -30,6 +30,8 @@ export interface PostMeta {
 export interface Post extends PostMeta {
   content: string
   contentType: string
+  /** Shown in the "Key takeaways" box under the H1; empty renders no box. */
+  takeaways: string[]
 }
 
 /** Columns every PostMeta needs. One constant so a new field cannot reach the type without
