@@ -1,0 +1,182 @@
+{
+  "how-to-find-seo-clients": [
+    "Pick one niche first, such as \"dentists in Texas\", so your audits get faster and your results carry over from one client to the next.",
+    "Referrals, web designers and other agencies bring the warmest leads. Google Maps searches build the most reliable cold list.",
+    "Open cold outreach with one specific problem on their site that they can check in seconds, never promise rankings, and send one follow-up at most.",
+    "Expect few real leads: in our checks, 12 of 65 local business homepages (18%) had enough wrong to be worth contacting."
+  ],
+  "search-intent": [
+    "Search intent is the goal behind a search, and the results page also shows the format Google prefers: a guide, list, tool, product page or video.",
+    "The four types are informational, navigational, commercial and transactional, and some searches are split between two.",
+    "Keyword tools' intent labels can mislead: in our check of 12 searches, three labels didn't match what actually ranked.",
+    "To fix a mismatched page, change its format first, keep the URL, and compare the same search over equal periods before and after."
+  ],
+  "content-performance-score": [
+    "A content performance score measures what a post earned after publishing, from your own Search Console data. A quality score judges the page itself.",
+    "Four metrics cover most blogs: impressions, average position, click-through rate and conversions.",
+    "You can build the score in Google Sheets by ranking each post against your others. Leave out posts with fewer than 30 impressions.",
+    "Use the score to decide which posts to leave alone, refresh, merge, split or delete."
+  ],
+  "first-hand-experience-eeat": [
+    "Experience means the author has done what they're writing about. Google added it to E-A-T on 15 December 2022.",
+    "Show it with details only someone who did the work could include: dates, your own numbers, screenshots, your method and what went wrong.",
+    "This guide gives 10 ways to do that, each with an example from our own blog, plus three before-and-after rewrites.",
+    "To check a page, see whether a stranger can find a date, a number of your own, a step you took and something that went wrong."
+  ],
+  "regex-for-google-search-console": [
+    "Regex lets you filter Search Console's Performance report by pattern instead of exact text, on both queries and pages.",
+    "This guide gives 15 copy-and-paste filters, each tested with RE2, the same regex engine Search Console uses.",
+    "Lookaheads such as ^(?!...) don't work in Search Console.",
+    "If you'd rather describe a filter than write one, our free AI regex generator turns a plain description into a pattern."
+  ],
+  "ai-search-readiness-audit": [
+    "AI search readiness is whether AI answer engines can reach your page, read it and quote it.",
+    "This guide covers 12 checks: crawler access, snippet controls, rendering, structure, direct answers, structured data and authorship.",
+    "On 21 December 2026 we ran the audit on a Wikipedia article and the BBC and Healthline homepages, and checked each finding against the sites' own robots.txt.",
+    "A free tool runs ten of the 12 checks on any public page in a few seconds, with no signup."
+  ],
+  "find-your-first-keyword": [
+    "Choose your first keyword for winnability, not demand: a small search you can rank for teaches you more than a big one you can't.",
+    "Start from what only you can offer, list long and specific searches around it, and pick one whose first page has weak spots you can beat.",
+    "A new site has no track record with Google, so it competes poorly against sites that have answered the same searches for years.",
+    "Once a page gets impressions, its Search Console queries at positions 8 to 20 are your best next targets."
+  ],
+  "eeat-checklist": [
+    "The checklist turns experience, expertise, authoritativeness and trust into 30 yes-or-no checks, each with an example of a pass and a fail.",
+    "Go through the checks in order, as a visitor would, marking each one as a pass, a fail or not applicable.",
+    "Trust matters most: Google's rater guidelines call it the most important part of E-E-A-T.",
+    "A free printable PDF has all 30 checks with a tick box for each."
+  ],
+  "how-to-check-content-score": [
+    "Choose the keyword the page should rank for before you score it. A content score only means something against a target search.",
+    "Run the live URL through a content scoring tool, then read the breakdown before the total.",
+    "In our Content Analyzer, the overall score is a weighted average of eight parts, so the same eight numbers always give the same total.",
+    "Fix the high-impact issues in the most heavily weighted parts first."
+  ],
+  "eeat-score": [
+    "Google doesn't publish an E-E-A-T score. Every score you see comes from a tool or a checklist.",
+    "AI-based checkers are quick, but the model decides what each score means.",
+    "Our rubric has 16 checks, four for each signal, each worth 0, 1 or 2 points, so you can score a page by hand.",
+    "For a quick first look, our free E-E-A-T checker scores a page in a few seconds with no signup."
+  ],
+  "content-quality-score": [
+    "A content quality score estimates how useful, original and trustworthy a page is. There's no official version, so you choose the criteria.",
+    "This guide gives nine signals, starting with intent match, each scored on a simple 0 to 2 scale.",
+    "Three of our own posts are scored with it, weak spots included.",
+    "A quality score asks whether a page deserves a reader's time. An SEO content score asks whether search engines can match it to a search."
+  ],
+  "ai-visibility-checker": [
+    "AI visibility is whether AI answers include you. Being named and being cited are different, and a useful check records both.",
+    "To check by hand, run your customers' questions in AI Overviews, AI Mode, ChatGPT and Perplexity, and record whether each answer existed, named you and cited you.",
+    "When we checked our own site on 21 December 2026, none of the 17 Google AI answers named or cited it.",
+    "The free AI search visibility checker runs up to three prompts through AI Overviews and AI Mode with no signup."
+  ],
+  "we-audited-the-ai-search-tools": [
+    "We ran the homepages of 10 AI search tool companies through our AI Search Readiness Audit, scoring each out of 100.",
+    "frase.io scored highest, at 86.",
+    "Profound, Peec AI and Clearscope all scored 0 on structured data, and almost none of the ten had FAQ schema.",
+    "Markup that depends on JavaScript rendering is invisible to a growing share of the crawlers that matter."
+  ],
+  "what-is-a-content-score": [
+    "A content score is a number, usually out of 100, that estimates how well a page covers its topic, matches what searchers want and follows on-page basics.",
+    "Tools calculate it, not Google, so use it to find what a page is missing, not to predict where you'll rank.",
+    "Tools either compare your page with the pages already ranking or judge it against fixed criteria, and some mix both.",
+    "An SEO content score and a content quality score answer different questions."
+  ],
+  "how-to-write-meta-descriptions": [
+    "A meta description is the short summary that usually appears under your page title in search results.",
+    "Good ones match search intent precisely and include the main keyword.",
+    "A simple formula: what the page covers, plus a specific benefit, plus a soft call to action.",
+    "Don't leave it blank or repeat it across pages, and start with your highest-traffic pages and those ranking 4 to 10."
+  ],
+  "schema-markup-guide": [
+    "Schema markup is code that tells search engines what your content means, using the vocabulary maintained at schema.org.",
+    "It isn't a ranking factor, but it can unlock rich results such as FAQs, star ratings and prices.",
+    "Google recommends JSON-LD, a separate script block that doesn't require changing your HTML.",
+    "Validate your markup before relying on it, and never mark up content that isn't visible on the page."
+  ],
+  "how-to-refresh-old-content": [
+    "Content decay affects every site, as competitors publish better pages and topics move on.",
+    "Refresh first the pages that used to rank in positions 1 to 10 and have slipped to 11 to 30. They need the least work.",
+    "Compare your page with the current top three results before rewriting, and make substantive changes, not just a new date.",
+    "Merge several thin posts on one topic into one guide with 301 redirects, then track the URLs in Search Console for 4 to 8 weeks."
+  ],
+  "how-to-do-a-backlink-audit": [
+    "A backlink audit reviews every site linking to you, to find links that may hurt you and learn from your strongest ones.",
+    "Start with Search Console's free external links export as your baseline.",
+    "Flag links from irrelevant sites and link farms, and ask for removal before you disavow.",
+    "Record what you found and what you did, and review your link profile every quarter."
+  ],
+  "how-to-write-content-that-ranks": [
+    "Content ranks when it's the best answer to the search. The rest of SEO helps Google find it or trust it.",
+    "Read the top five results before writing to see the format and coverage you need, then define your own angle.",
+    "Write for readers first, then add keyword signals and show E-E-A-T.",
+    "Publishing starts an optimisation cycle: track the target keyword and keep improving the page."
+  ],
+  "internal-linking-strategy-for-seo": [
+    "Internal links work best in a pillar-cluster structure: the pillar links to every cluster article, and each one links back.",
+    "Descriptive anchor text tells Google what the linked page is about.",
+    "Links in the body of an article, where they're relevant, are the most valuable kind.",
+    "When you publish, link from the new page to 3 to 5 related pages, and add links to it from 3 to 5 existing ones."
+  ],
+  "keyword-research-for-beginners": [
+    "Keyword research for beginners comes down to six steps, from listing your topics to giving each keyword one page.",
+    "Search volume is an estimate. Use it to compare keywords within one tool, not as an exact count.",
+    "You can do all of it with free tools, including Google Search Console.",
+    "A new site's first keyword should be specific, with a clear intent and a first page that includes sites no bigger than yours."
+  ],
+  "how-to-rank-in-ai-overviews": [
+    "AI Overviews are AI-written summaries at the top of some Google results, with citations to the pages they draw from.",
+    "Answer the target question directly in your first 100 words.",
+    "If AI Overviews are taking your traffic, aim to become one of the sources they cite.",
+    "Clear, structured answers from people with real expertise are what this guide recommends building."
+  ],
+  "on-page-seo-checklist": [
+    "On-page SEO is what you change on the page itself, the part of SEO you control most directly.",
+    "Put your primary keyword in the title, the H1, the first paragraph and at least one H2.",
+    "Use exactly one H1 per page, short descriptive URLs and descriptive alt text on images.",
+    "Google ranks your mobile page, so test on a real phone, not just a narrow desktop window."
+  ],
+  "topical-authority-what-it-is-and-how-to-build-it": [
+    "Topical authority comes from deep, interlinked coverage of a subject and its subtopics, not from one strong article.",
+    "Build it with a pillar page supported by a cluster of linked subtopic articles.",
+    "Publishing on unrelated subjects dilutes it.",
+    "Search Console has no topical authority score, so track proxies such as your average position across the target cluster."
+  ],
+  "serp-analysis-why-you-are-not-ranking": [
+    "Look at the results page as a whole first: if the top results are guides and you have a product page, you're targeting the wrong intent.",
+    "Then check six things on each top-ranking page, starting with content depth.",
+    "Sort your gap into a root cause, such as a depth gap or an authority gap, because each needs a different fix.",
+    "Fix the on-page issues you control first. They're the fastest to move."
+  ],
+  "how-to-do-a-content-gap-analysis": [
+    "A content gap analysis finds topics and keywords your competitors rank for that you don't cover, or don't cover well.",
+    "Compare yourself with 3 to 5 sites that keep appearing for your target keywords.",
+    "Updating an existing page often closes a gap faster than writing a new one.",
+    "Once a quarter is enough for most sites."
+  ],
+  "how-to-optimise-content-for-ai-search": [
+    "ChatGPT and Perplexity answer directly and cite only a few sources. If you're not one of them, you get no traffic from that question.",
+    "AI systems look for content that answers a specific question directly, so lead with the answer.",
+    "There's no AI ranking to check the way you check a Google position, so citation potential is hard to measure directly.",
+    "AI search adds a layer on top of SEO rather than replacing it, and content that does well in AI answers tends to do well in Google too."
+  ],
+  "topical-authority-seo-guide": [
+    "Between 2022 and 2024, sites with deep coverage of whole topics gained ground on sites that relied on individual optimized pages.",
+    "Topic clusters organize content into a pillar page and linked subtopic articles.",
+    "Choose a core topic where your real expertise meets your audience's questions.",
+    "There's no topical authority score to read off a dashboard, so measure it through proxies such as ranking coverage."
+  ],
+  "how-to-get-cited-by-chatgpt-and-perplexity": [
+    "The source links under AI answers work like a new first page of search results.",
+    "AI search engines don't simply quote the top-ranked Google result.",
+    "Open with a direct answer, and fill the page with specific, verifiable facts.",
+    "No single dashboard tracks AI citations, so check your target questions in ChatGPT, Perplexity and Google regularly."
+  ],
+  "eeat-guide-for-seo": [
+    "E-E-A-T stands for Experience, Expertise, Authoritativeness and Trust. It describes trustworthy content, not a score or a single ranking factor.",
+    "It comes from Google's Search Quality Rater Guidelines, which call trust the most important of the four.",
+    "Google calls topics that could affect health, money or safety \"Your Money or Your Life\" (YMYL).",
+    "To improve it, show who made the content, how it was made and why."
+  ]
+}

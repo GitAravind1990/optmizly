@@ -485,6 +485,9 @@ model BlogPost {
   tags          String    @default("") // comma-separated
   featuredImage String?
   readingTime   String    @default("5 min read")
+  /// 3-4 sentences shown in a "Key takeaways" box under the H1. Empty = no box.
+  /// Written from the post's own text; never a claim the post does not make.
+  takeaways     String[]  @default([])
   author        String    @default("Aravindraj")
   authorTitle   String    @default("Founder, Optmizly")
   published     Boolean   @default(false)

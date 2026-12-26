@@ -105,6 +105,17 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           {post.title}
         </h1>
 
+        {post.takeaways.length > 0 && (
+          // Not an <h2>: FAQ extraction and any table of contents read the article's own
+          // headings, and this box is a summary of them, not a section.
+          <aside aria-label="Key takeaways" className="mb-8 rounded-2xl border border-blue-100 bg-blue-50/60 px-5 py-4">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-blue-700">Key takeaways</p>
+            <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-slate-700 marker:text-blue-400">
+              {post.takeaways.map((t, i) => <li key={i}>{t}</li>)}
+            </ul>
+          </aside>
+        )}
+
         <p className="text-lg text-slate-500 leading-relaxed mb-8">
           {post.description}
         </p>

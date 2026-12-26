@@ -106,27 +106,58 @@ const checkLLM = () =>
     return `${process.env.LLM_PROVIDER ?? 'anthropic'} responded: ${text.trim().slice(0, 20)}`
   })
 
-/** appendix/user_data is DataForSEO's own free endpoint, so this verifies the credential
- *  without spending any of the balance it reports. */
+type DfsMoney = {
+  balance?: number
+  limits?: { day?: { total?: number } }
+  statistics?: { day?: { total?: number } }
+}
+
+/** appendix/user_data is DataForSEO's own free endpoint: it reports the money without
+ *  spending any, and the daily cap does not apply to it. */
+async function readDataForSEOMoney(): Promise<DfsMoney> {
+  const login = process.env.DATAFORSEO_LOGIN
+  const password = process.env.DATAFORSEO_PASSWORD
+  if (!login || !password) throw new Error('DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD not configured')
+
+  const res = await fetch('https://api.dataforseo.com/v3/appendix/user_data', {
+    headers: { Authorization: 'Basic ' + Buffer.from(`${login}:${password}`).toString('base64') },
+    cache: 'no-store',
+  })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const json = (await res.json()) as { tasks?: { result?: { money?: DfsMoney }[] }[] }
+  return json.tasks?.[0]?.result?.[0]?.money ?? {}
+}
+
+/**
+ * Today's spend against the account's daily money limit, or null when no limit is set.
+ *
+ * The limit lives in DataForSEO's dashboard, not in code, and it is account-wide: local
+ * research scripts and production share it. On 2026-12-24 it was $1, article research spent
+ * $1.04 by mid-morning, and every paid call then failed with task status 40203 until
+ * midnight UTC. This check still passed, because a balance of $22 looked healthy, and the
+ * authority check below reported "no rank for google.com". Neither named the cause.
+ */
+function dailyCap(money: DfsMoney): { spent: number; limit: number } | null {
+  const limit = money.limits?.day?.total
+  const spent = money.statistics?.day?.total
+  if (typeof limit !== 'number' || limit <= 0 || typeof spent !== 'number') return null
+  return { spent, limit }
+}
+
+const capText = (c: { spent: number; limit: number }) =>
+  `spent $${c.spent.toFixed(2)} of the $${c.limit.toFixed(2)} daily cap`
+
 const checkDataForSEO = () =>
   run('dataforseo', async () => {
-    const login = process.env.DATAFORSEO_LOGIN
-    const password = process.env.DATAFORSEO_PASSWORD
-    if (!login || !password) throw new Error('DATAFORSEO_LOGIN / DATAFORSEO_PASSWORD not configured')
-
-    const res = await fetch('https://api.dataforseo.com/v3/appendix/user_data', {
-      headers: { Authorization: 'Basic ' + Buffer.from(`${login}:${password}`).toString('base64') },
-      cache: 'no-store',
-    })
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-
-    const json = (await res.json()) as {
-      tasks?: { result?: { money?: { balance?: number } }[] }[]
-    }
-    const balance = json.tasks?.[0]?.result?.[0]?.money?.balance
+    const money = await readDataForSEOMoney()
+    const balance = money.balance
     if (typeof balance !== 'number') throw new Error('credential accepted but no balance in response')
     if (balance < DFS_LOW_BALANCE_USD) throw new Error(`balance is $${balance.toFixed(2)} — top up`)
-    return `balance $${balance.toFixed(2)}`
+    const cap = dailyCap(money)
+    if (cap && cap.spent >= cap.limit) {
+      throw new Error(`daily spending cap reached: ${capText(cap)}, so every paid call fails until midnight UTC. Raise it in DataForSEO's API settings`)
+    }
+    return `balance $${balance.toFixed(2)}${cap ? `, ${capText(cap)}` : ''}`
   })
 
 /**
@@ -145,7 +176,14 @@ const checkDataForSEO = () =>
 const checkAuthority = () =>
   run('authority', async () => {
     const a = await getDomainAuthority('google.com')
-    if (!a.known) throw new Error('bulk_ranks returned no rank for google.com')
+    if (!a.known) {
+      // A refused call and a broken endpoint look identical from here, so ask the account.
+      const cap = await readDataForSEOMoney().then(dailyCap).catch(() => null)
+      if (cap && cap.spent >= cap.limit) {
+        throw new Error(`bulk_ranks refused: DataForSEO daily spending cap reached (${capText(cap)})`)
+      }
+      throw new Error('bulk_ranks returned no rank for google.com')
+    }
     return `google.com rank ${a.rank} (score ${a.score})`
   })
 

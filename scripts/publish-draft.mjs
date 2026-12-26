@@ -18,13 +18,15 @@ const SITE = 'https://optmizly.com'
 const draft = JSON.parse(readFileSync(`docs/drafts/${slug}.json`, 'utf8'))
 const isNew = draft.new === true
 const EDITABLE = ['title', 'description', 'tags', 'readingTime', ...(isNew ? ['category'] : [])]
+// Optional: may be sent, never required. An array of 3-4 strings for the takeaways box.
+const OPTIONAL = ['takeaways']
 const raw = readFileSync(`docs/drafts/${slug}.html`, 'utf8')
 const todos = raw.match(/<!--\s*TODO[\s\S]*?-->/g) ?? []
 // Comments are notes to us, and would otherwise sit in the public page source.
 const content = raw.replace(/<!--[\s\S]*?-->\n?/g, '').trim()
 
 if (draft.slug !== slug) throw new Error(`Draft is for "${draft.slug}", not "${slug}"`)
-const extra = Object.keys(draft.fields).filter(k => !EDITABLE.includes(k))
+const extra = Object.keys(draft.fields).filter(k => !EDITABLE.includes(k) && !OPTIONAL.includes(k))
 if (extra.length) throw new Error(`Not editable here: ${extra.join(', ')}`)
 
 if (isNew) {
@@ -48,8 +50,9 @@ try {
     if (status !== 200) problems.push(`${path} returns ${status} on the live site`)
   }
 
-  for (const k of EDITABLE) {
-    if (draft.fields[k] !== undefined && draft.fields[k] !== live?.[k]) console.log(`${k}:\n  - ${live?.[k] ?? '(new)'}\n  + ${draft.fields[k]}`)
+  for (const k of [...EDITABLE, ...OPTIONAL]) {
+    const show = v => (Array.isArray(v) ? JSON.stringify(v) : v)
+    if (draft.fields[k] !== undefined && show(draft.fields[k]) !== show(live?.[k])) console.log(`${k}:\n  - ${show(live?.[k]) ?? '(new)'}\n  + ${show(draft.fields[k])}`)
   }
   console.log(`content: ${live?.content.length ?? 0} -> ${content.length} characters`)
   todos.forEach(t => console.log('left out:', t.replace(/\s+/g, ' ')))
