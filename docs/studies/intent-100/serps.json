@@ -1,0 +1,1965 @@
+{
+  "location": "United States",
+  "language": "en",
+  "device": "desktop",
+  "overlapRule": "dropped when 7+ of its top-10 sites match a kept keyword",
+  "fetched": {
+    "seo tool": {
+      "seed": "seo",
+      "keyword": "seo tool",
+      "volume": 165000,
+      "fetchedAt": "2026-12-26T06:02:24.798Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "zapier.com",
+          "title": "The 11 Best SEO Tools in 2026",
+          "breadcrumb": "https://zapier.com › App picks › Best apps"
+        },
+        {
+          "pos": 2,
+          "site": "semrush.com",
+          "title": "SEO Tools You Can Trust for the AI Search Era",
+          "breadcrumb": "https://www.semrush.com › seo"
+        },
+        {
+          "pos": 3,
+          "site": "moz.com",
+          "title": "Drive Revenue with Free SEO Tools",
+          "breadcrumb": "https://moz.com › free-seo-tools"
+        },
+        {
+          "pos": 4,
+          "site": "morningscore.io",
+          "title": "The 20 best SEO tools in 2026? I personally tested all tools",
+          "breadcrumb": "https://morningscore.io › best-seo-tools"
+        },
+        {
+          "pos": 5,
+          "site": "seoreviewtools.com",
+          "title": "#1 Free SEO & AI Tools → SEO Review Tools",
+          "breadcrumb": "https://www.seoreviewtools.com"
+        },
+        {
+          "pos": 6,
+          "site": "learn.g2.com",
+          "title": "My List of the 7 Best SEO Tools in 2026 as a Content ...",
+          "breadcrumb": "https://learn.g2.com › best-seo-tools"
+        },
+        {
+          "pos": 7,
+          "site": null,
+          "title": "13 Best SEO Tools (My 2026 Stack)",
+          "breadcrumb": "23.3K+ views  ·  2 years ago"
+        },
+        {
+          "pos": 8,
+          "site": "backlinko.com",
+          "title": "12 Best SEO Tools for 2026 (Used by Our Team Daily)",
+          "breadcrumb": "https://backlinko.com › Blog"
+        },
+        {
+          "pos": 9,
+          "site": "seobility.net",
+          "title": "Free SEO tools from Seobility - Easy to use & without ...",
+          "breadcrumb": "https://www.seobility.net › free-seo-tools"
+        },
+        {
+          "pos": 10,
+          "site": "onelittleweb.com",
+          "title": "17 Secret SEO Tools Top Agencies Use to Rank Fast",
+          "breadcrumb": "https://onelittleweb.com › Top Tools"
+        }
+      ],
+      "sites": [
+        "zapier.com",
+        "semrush.com",
+        "moz.com",
+        "morningscore.io",
+        "seoreviewtools.com",
+        "learn.g2.com",
+        "backlinko.com",
+        "seobility.net",
+        "onelittleweb.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "seo tooling": {
+      "seed": "seo",
+      "keyword": "seo tooling",
+      "volume": 165000,
+      "fetchedAt": "2026-12-26T06:02:35.172Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "zapier.com",
+          "title": "The 11 Best SEO Tools in 2026",
+          "breadcrumb": "https://zapier.com › App picks › Best apps"
+        },
+        {
+          "pos": 2,
+          "site": "semrush.com",
+          "title": "SEO Tools You Can Trust for the AI Search Era",
+          "breadcrumb": "https://www.semrush.com › seo"
+        },
+        {
+          "pos": 3,
+          "site": "seotools.com",
+          "title": "SEOtools: SEO tools for expert professionals - Bruce Clay",
+          "breadcrumb": "https://www.seotools.com"
+        },
+        {
+          "pos": 4,
+          "site": "morningscore.io",
+          "title": "The 20 best SEO tools in 2026? I personally tested all tools",
+          "breadcrumb": "https://morningscore.io › best-seo-tools"
+        },
+        {
+          "pos": 5,
+          "site": "surfer.ai",
+          "title": "11 Best SEO Tools in 2026 (Free & Paid), Compared by Price",
+          "breadcrumb": "https://surfer.ai › blog"
+        },
+        {
+          "pos": 6,
+          "site": "technicalseo.com",
+          "title": "SEO Tools | TechnicalSEO.com",
+          "breadcrumb": "https://technicalseo.com › tools"
+        },
+        {
+          "pos": 7,
+          "site": "learn.g2.com",
+          "title": "My List of the 7 Best SEO Tools in 2026 as a Content ...",
+          "breadcrumb": "https://learn.g2.com › best-seo-tools"
+        },
+        {
+          "pos": 8,
+          "site": null,
+          "title": "13 Best SEO Tools (My 2026 Stack)",
+          "breadcrumb": "23.3K+ views  ·  2 years ago"
+        },
+        {
+          "pos": 9,
+          "site": "backlinko.com",
+          "title": "12 Best SEO Tools for 2026 (Used by Our Team Daily)",
+          "breadcrumb": "https://backlinko.com › Blog"
+        },
+        {
+          "pos": 10,
+          "site": "wordstream.com",
+          "title": "20 Best SEO Tools in 2026 (For Every Use Case)",
+          "breadcrumb": "https://www.wordstream.com › Blog"
+        }
+      ],
+      "sites": [
+        "zapier.com",
+        "semrush.com",
+        "seotools.com",
+        "morningscore.io",
+        "surfer.ai",
+        "technicalseo.com",
+        "learn.g2.com",
+        "backlinko.com",
+        "wordstream.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "seo optimize tool": {
+      "seed": "seo",
+      "keyword": "seo optimize tool",
+      "volume": 165000,
+      "fetchedAt": "2026-12-26T06:02:39.938Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "related_searches"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "seoptimer.com",
+          "title": "SEOptimer: Analyze Websites With Free SEO Audit ...",
+          "breadcrumb": "https://www.seoptimer.com"
+        },
+        {
+          "pos": 2,
+          "site": "seositecheckup.com",
+          "title": "SEO Site Checkup: Reclaim Lost Traffic with LLM-Ready SEO ...",
+          "breadcrumb": "https://seositecheckup.com"
+        },
+        {
+          "pos": 3,
+          "site": "semrush.com",
+          "title": "SEO Tools You Can Trust for the AI Search Era",
+          "breadcrumb": "https://www.semrush.com › seo"
+        },
+        {
+          "pos": 4,
+          "site": "zapier.com",
+          "title": "The 11 Best SEO Tools in 2026",
+          "breadcrumb": "https://zapier.com › App picks › Best apps"
+        },
+        {
+          "pos": 5,
+          "site": "surfer.ai",
+          "title": "11 Best SEO Content Optimization Tools, Tested and Compared",
+          "breadcrumb": "https://surfer.ai › blog"
+        },
+        {
+          "pos": 6,
+          "site": "uschamber.com",
+          "title": "10 Free SEO Tools for Businesses | CO",
+          "breadcrumb": "https://www.uschamber.com › Start › Strategy"
+        },
+        {
+          "pos": 7,
+          "site": "rankmath.com",
+          "title": "SEO Analyzer - Generate a Free SEO Report of Your Website",
+          "breadcrumb": "https://rankmath.com › Tools"
+        },
+        {
+          "pos": 8,
+          "site": null,
+          "title": "4 Best SEO Content Optimization Tools (for 2026)",
+          "breadcrumb": "6.2K+ views  ·  1 year ago"
+        },
+        {
+          "pos": 9,
+          "site": "lauraojedamelchor.com",
+          "title": "The 5 Best Free or Low-Cost Content Optimization Tools",
+          "breadcrumb": "https://lauraojedamelchor.com › my-blog › 5-best-free-c..."
+        },
+        {
+          "pos": 10,
+          "site": "seranking.com",
+          "title": "Free SEO Tools",
+          "breadcrumb": "https://seranking.com › free-tools"
+        }
+      ],
+      "sites": [
+        "seoptimer.com",
+        "seositecheckup.com",
+        "semrush.com",
+        "zapier.com",
+        "surfer.ai",
+        "uschamber.com",
+        "rankmath.com",
+        "lauraojedamelchor.com",
+        "seranking.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "seo marketing tool": {
+      "seed": "seo",
+      "keyword": "seo marketing tool",
+      "volume": 165000,
+      "fetchedAt": "2026-12-26T06:02:56.106Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "related_searches"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "zapier.com",
+          "title": "The 11 Best SEO Tools in 2026",
+          "breadcrumb": "https://zapier.com › App picks › Best apps"
+        },
+        {
+          "pos": 2,
+          "site": "morningscore.io",
+          "title": "The 20 best SEO tools in 2026? I personally tested all tools",
+          "breadcrumb": "https://morningscore.io › best-seo-tools"
+        },
+        {
+          "pos": 3,
+          "site": "semrush.com",
+          "title": "SEO Tools You Can Trust for the AI Search Era",
+          "breadcrumb": "https://www.semrush.com › seo"
+        },
+        {
+          "pos": 4,
+          "site": "gartner.com",
+          "title": "Best Enterprise SEO Platforms Reviews 2026",
+          "breadcrumb": "https://www.gartner.com › All Categories › Marketing"
+        },
+        {
+          "pos": 5,
+          "site": "surfer.ai",
+          "title": "11 Best SEO Tools in 2026 (Free & Paid), Compared by Price",
+          "breadcrumb": "https://surfer.ai › blog"
+        },
+        {
+          "pos": 6,
+          "site": "onelittleweb.com",
+          "title": "30 Best SEO Tools We've Tested in 2026",
+          "breadcrumb": "https://onelittleweb.com › Top Tools"
+        },
+        {
+          "pos": 7,
+          "site": "learn.g2.com",
+          "title": "My List of the 7 Best SEO Tools in 2026 as a Content ...",
+          "breadcrumb": "https://learn.g2.com › best-seo-tools"
+        },
+        {
+          "pos": 8,
+          "site": null,
+          "title": "I tested 25 SEO tools — These 9 are the best",
+          "breadcrumb": "5.9K+ views  ·  1 year ago"
+        },
+        {
+          "pos": 9,
+          "site": "wordstream.com",
+          "title": "20 Best SEO Tools in 2026 (For Every Use Case)",
+          "breadcrumb": "https://www.wordstream.com › Blog"
+        },
+        {
+          "pos": 10,
+          "site": "marketermilk.com",
+          "title": "25 best SEO tools I'm using in 2026 (free + paid)",
+          "breadcrumb": "https://www.marketermilk.com › blog › best-seo-tools"
+        }
+      ],
+      "sites": [
+        "zapier.com",
+        "morningscore.io",
+        "semrush.com",
+        "gartner.com",
+        "surfer.ai",
+        "onelittleweb.com",
+        "learn.g2.com",
+        "wordstream.com",
+        "marketermilk.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "seo tip": {
+      "seed": "seo",
+      "keyword": "seo tip",
+      "volume": 135000,
+      "fetchedAt": "2026-12-26T06:03:43.859Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "video",
+        "related_searches"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": null,
+          "title": "What SEO tips do you wish you knew when you were ...",
+          "breadcrumb": "160+ comments  ·  5 years ago"
+        },
+        {
+          "pos": 2,
+          "site": "developers.google.com",
+          "title": "Search Engine Optimization (SEO) Starter Guide",
+          "breadcrumb": "https://developers.google.com › ... › Documentation"
+        },
+        {
+          "pos": 3,
+          "site": "semrush.com",
+          "title": "13 SEO Tips to Boost Your Search Visibility",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        },
+        {
+          "pos": 4,
+          "site": "bdc.ca",
+          "title": "SEO tips for small businesses",
+          "breadcrumb": "https://www.bdc.ca › ... › Marketing"
+        },
+        {
+          "pos": 5,
+          "site": "mtu.edu",
+          "title": "Six Ways to Improve Your Site's Ranking (SEO)",
+          "breadcrumb": "https://www.mtu.edu › umc › services › websites › seo"
+        },
+        {
+          "pos": 6,
+          "site": "ahrefs.com",
+          "title": "20 Easy SEO Tips for Higher Rankings and Better AI Visibility",
+          "breadcrumb": "https://ahrefs.com › blog › seo-tips"
+        },
+        {
+          "pos": 7,
+          "site": "community.hubspot.com",
+          "title": "SEO top tips - Tips, Tricks & Best Practices",
+          "breadcrumb": "https://community.hubspot.com › seo-top-tips"
+        },
+        {
+          "pos": 8,
+          "site": "mangools.com",
+          "title": "SEO Roundup: 30+ expert SEO tips (not only) for beginners",
+          "breadcrumb": "https://mangools.com › blog › General S E O"
+        },
+        {
+          "pos": 9,
+          "site": null,
+          "title": "13 Underrated SEO Tips That Actually Work (From Reddit's ...",
+          "breadcrumb": "6.8K+ views  ·  1 year ago"
+        },
+        {
+          "pos": 10,
+          "site": "hellococreative.com",
+          "title": "My 6 Best Easy Tips for SEO",
+          "breadcrumb": "https://hellococreative.com › Blog › SEO"
+        }
+      ],
+      "sites": [
+        "developers.google.com",
+        "semrush.com",
+        "bdc.ca",
+        "mtu.edu",
+        "ahrefs.com",
+        "community.hubspot.com",
+        "mangools.com",
+        "hellococreative.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "seo advice": {
+      "seed": "seo",
+      "keyword": "seo advice",
+      "volume": 135000,
+      "fetchedAt": "2026-12-26T06:03:48.464Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "discussions_and_forums"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "developers.google.com",
+          "title": "Search Engine Optimization (SEO) Starter Guide",
+          "breadcrumb": "https://developers.google.com › ... › Documentation"
+        },
+        {
+          "pos": 2,
+          "site": null,
+          "title": "What SEO tips do you wish you knew when you were ...",
+          "breadcrumb": "160+ comments  ·  5 years ago"
+        },
+        {
+          "pos": 3,
+          "site": "mtu.edu",
+          "title": "Six Ways to Improve Your Site's Ranking (SEO)",
+          "breadcrumb": "https://www.mtu.edu › umc › services › websites › seo"
+        },
+        {
+          "pos": 4,
+          "site": "bdc.ca",
+          "title": "SEO tips for small businesses",
+          "breadcrumb": "https://www.bdc.ca › ... › Marketing"
+        },
+        {
+          "pos": 5,
+          "site": "semrush.com",
+          "title": "13 SEO Tips to Boost Your Search Visibility",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        },
+        {
+          "pos": 6,
+          "site": null,
+          "title": "13 Underrated SEO Tips That Actually Work (From Reddit's ...",
+          "breadcrumb": "6.8K+ views  ·  1 year ago"
+        },
+        {
+          "pos": 7,
+          "site": "knowledge.hubspot.com",
+          "title": "Understand SEO recommendations",
+          "breadcrumb": "https://knowledge.hubspot.com › seo › understand-seo-..."
+        },
+        {
+          "pos": 8,
+          "site": "ahrefs.com",
+          "title": "20 Easy SEO Tips for Higher Rankings and Better AI Visibility",
+          "breadcrumb": "https://ahrefs.com › blog › seo-tips"
+        },
+        {
+          "pos": 9,
+          "site": "wix.com",
+          "title": "10 Best SEO Tips to Boost Your Rankings",
+          "breadcrumb": "https://www.wix.com › blog › 5-easy-seo-tips-to-boost-..."
+        },
+        {
+          "pos": 10,
+          "site": "help.webador.com",
+          "title": "5 SEO tips for your website content",
+          "breadcrumb": "https://help.webador.com › en-us › articles › 294267505..."
+        }
+      ],
+      "sites": [
+        "developers.google.com",
+        "mtu.edu",
+        "bdc.ca",
+        "semrush.com",
+        "knowledge.hubspot.com",
+        "ahrefs.com",
+        "wix.com",
+        "help.webador.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "seo advices": {
+      "seed": "seo",
+      "keyword": "seo advices",
+      "failed": true,
+      "attempts": 1,
+      "error": "Internal SE Server Error."
+    },
+    "seo optimisation tips": {
+      "seed": "seo",
+      "keyword": "seo optimisation tips",
+      "volume": 135000,
+      "fetchedAt": "2026-12-26T06:05:07.237Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "developers.google.com",
+          "title": "Search Engine Optimization (SEO) Starter Guide",
+          "breadcrumb": "https://developers.google.com › ... › Documentation"
+        },
+        {
+          "pos": 2,
+          "site": "mtu.edu",
+          "title": "Six Ways to Improve Your Site's Ranking (SEO)",
+          "breadcrumb": "https://www.mtu.edu › umc › services › websites › seo"
+        },
+        {
+          "pos": 3,
+          "site": null,
+          "title": "What SEO tips do you wish you knew when you were ...",
+          "breadcrumb": "160+ comments  ·  5 years ago"
+        },
+        {
+          "pos": 4,
+          "site": "siteimprove.com",
+          "title": "SEO Content Optimization Best Practices Overview",
+          "breadcrumb": "https://www.siteimprove.com › blog › seo-content-opti..."
+        },
+        {
+          "pos": 5,
+          "site": "energy.gov",
+          "title": "Search Engine Optimization Best Practices",
+          "breadcrumb": "https://www.energy.gov › cmei › communicationstandards"
+        },
+        {
+          "pos": 6,
+          "site": "bdc.ca",
+          "title": "SEO tips for small businesses",
+          "breadcrumb": "https://www.bdc.ca › ... › Marketing"
+        },
+        {
+          "pos": 7,
+          "site": null,
+          "title": "SEO for Beginners: Rank #1 In Google (2023)",
+          "breadcrumb": "898.8K+ views  ·  3 years ago"
+        },
+        {
+          "pos": 8,
+          "site": "ahrefs.com",
+          "title": "20 Easy SEO Tips for Higher Rankings and Better AI Visibility",
+          "breadcrumb": "https://ahrefs.com › blog › seo-tips"
+        },
+        {
+          "pos": 9,
+          "site": null,
+          "title": "SEO is easy. The EXACT process we use to scale our ...",
+          "breadcrumb": "240+ comments  ·  6 years ago"
+        },
+        {
+          "pos": 10,
+          "site": "semrush.com",
+          "title": "13 SEO Tips to Boost Your Search Visibility",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        }
+      ],
+      "sites": [
+        "developers.google.com",
+        "mtu.edu",
+        "siteimprove.com",
+        "energy.gov",
+        "bdc.ca",
+        "ahrefs.com",
+        "semrush.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "seo engine optimization": {
+      "seed": "seo",
+      "keyword": "seo engine optimization",
+      "volume": 74000,
+      "fetchedAt": "2026-12-26T06:05:20.196Z",
+      "features": [
+        "knowledge_graph"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "developers.google.com",
+          "title": "Search Engine Optimization (SEO) Starter Guide",
+          "breadcrumb": "https://developers.google.com › ... › Documentation"
+        },
+        {
+          "pos": 2,
+          "site": "en.wikipedia.org",
+          "title": "Search engine optimization",
+          "breadcrumb": "https://en.wikipedia.org › wiki › Search_engine_optimi..."
+        },
+        {
+          "pos": 3,
+          "site": "mtu.edu",
+          "title": "What is SEO? (Search Engine Optimization)",
+          "breadcrumb": "https://www.mtu.edu › umc › services › websites › what..."
+        },
+        {
+          "pos": 4,
+          "site": "digital.gov",
+          "title": "Search engine optimization | Digital.gov",
+          "breadcrumb": "https://digital.gov › topics › search-engine-optimization"
+        },
+        {
+          "pos": 5,
+          "site": "searchengineland.com",
+          "title": "What Is SEO - Search Engine Optimization?",
+          "breadcrumb": "https://searchengineland.com › guide › what-is-seo"
+        },
+        {
+          "pos": 6,
+          "site": "ama.org",
+          "title": "What is SEO Marketing? [A Comprehensive Overview]",
+          "breadcrumb": "https://www.ama.org › Marketing News Articles"
+        },
+        {
+          "pos": 7,
+          "site": "moz.com",
+          "title": "What Is SEO? Search Engine Optimization Best Practices",
+          "breadcrumb": "https://moz.com › SEO Learning Center"
+        },
+        {
+          "pos": 8,
+          "site": "digitalmarketinginstitute.com",
+          "title": "What Is SEO and How Does it Work?",
+          "breadcrumb": "https://digitalmarketinginstitute.com › blog › what-is-seo"
+        },
+        {
+          "pos": 9,
+          "site": null,
+          "title": "SEO For Beginners: A Basic Search Engine Optimization ...",
+          "breadcrumb": "1.7M+ views  ·  8 years ago"
+        },
+        {
+          "pos": 10,
+          "site": "semrush.com",
+          "title": "What is SEO? A complete guide to search engine ...",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        }
+      ],
+      "sites": [
+        "developers.google.com",
+        "en.wikipedia.org",
+        "mtu.edu",
+        "digital.gov",
+        "searchengineland.com",
+        "ama.org",
+        "moz.com",
+        "digitalmarketinginstitute.com",
+        "semrush.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "seo search optimization": {
+      "seed": "seo",
+      "keyword": "seo search optimization",
+      "volume": 74000,
+      "fetchedAt": "2026-12-26T06:05:25.700Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "knowledge_graph"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "developers.google.com",
+          "title": "Search Engine Optimization (SEO) Starter Guide",
+          "breadcrumb": "https://developers.google.com › ... › Documentation"
+        },
+        {
+          "pos": 2,
+          "site": "en.wikipedia.org",
+          "title": "Search engine optimization",
+          "breadcrumb": "https://en.wikipedia.org › wiki › Search_engine_optimi..."
+        },
+        {
+          "pos": 3,
+          "site": "mtu.edu",
+          "title": "What is SEO? (Search Engine Optimization)",
+          "breadcrumb": "https://www.mtu.edu › umc › services › websites › what..."
+        },
+        {
+          "pos": 4,
+          "site": "digital.gov",
+          "title": "Search engine optimization | Digital.gov",
+          "breadcrumb": "https://digital.gov › topics › search-engine-optimization"
+        },
+        {
+          "pos": 5,
+          "site": "searchengineland.com",
+          "title": "What Is SEO - Search Engine Optimization?",
+          "breadcrumb": "https://searchengineland.com › guide › what-is-seo"
+        },
+        {
+          "pos": 6,
+          "site": "med.upenn.edu",
+          "title": "Search Engine Optimization (SEO) Guidelines",
+          "breadcrumb": "https://www.med.upenn.edu › pmacswebteam › search-e..."
+        },
+        {
+          "pos": 7,
+          "site": "ama.org",
+          "title": "What is SEO Marketing? [A Comprehensive Overview]",
+          "breadcrumb": "https://www.ama.org › Marketing News Articles"
+        },
+        {
+          "pos": 8,
+          "site": "moz.com",
+          "title": "What Is SEO? Search Engine Optimization Best Practices",
+          "breadcrumb": "https://moz.com › SEO Learning Center"
+        },
+        {
+          "pos": 9,
+          "site": null,
+          "title": "SEO for Beginners: Rank #1 In Google (2023)",
+          "breadcrumb": "898.8K+ views  ·  3 years ago"
+        },
+        {
+          "pos": 10,
+          "site": "energy.gov",
+          "title": "Search Engine Optimization Best Practices",
+          "breadcrumb": "https://www.energy.gov › cmei › communicationstandards"
+        }
+      ],
+      "sites": [
+        "developers.google.com",
+        "en.wikipedia.org",
+        "mtu.edu",
+        "digital.gov",
+        "searchengineland.com",
+        "med.upenn.edu",
+        "ama.org",
+        "moz.com",
+        "energy.gov"
+      ],
+      "kept": false,
+      "duplicateOf": "seo engine optimization"
+    },
+    "search engine optimizer seo": {
+      "seed": "seo",
+      "keyword": "search engine optimizer seo",
+      "volume": 74000,
+      "fetchedAt": "2026-12-26T06:05:29.512Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "product_considerations"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "developers.google.com",
+          "title": "Search Engine Optimization (SEO) Starter Guide",
+          "breadcrumb": "https://developers.google.com › ... › Documentation"
+        },
+        {
+          "pos": 2,
+          "site": "en.wikipedia.org",
+          "title": "Search engine optimization",
+          "breadcrumb": "https://en.wikipedia.org › wiki › Search_engine_optimi..."
+        },
+        {
+          "pos": 3,
+          "site": "mtu.edu",
+          "title": "What is SEO? (Search Engine Optimization)",
+          "breadcrumb": "https://www.mtu.edu › umc › services › websites › what..."
+        },
+        {
+          "pos": 4,
+          "site": "digital.gov",
+          "title": "Search engine optimization | Digital.gov",
+          "breadcrumb": "https://digital.gov › topics › search-engine-optimization"
+        },
+        {
+          "pos": 5,
+          "site": "deloittedigital.com",
+          "title": "What is search engine optimisation (SEO)?",
+          "breadcrumb": "https://www.deloittedigital.com › insights › perspective"
+        },
+        {
+          "pos": 6,
+          "site": "searchengineland.com",
+          "title": "What Is SEO - Search Engine Optimization?",
+          "breadcrumb": "https://searchengineland.com › guide › what-is-seo"
+        },
+        {
+          "pos": 7,
+          "site": "ucm.calpoly.edu",
+          "title": "Search Engine Optimization",
+          "breadcrumb": "https://ucm.calpoly.edu › using-brand-web › search-en..."
+        },
+        {
+          "pos": 8,
+          "site": "ama.org",
+          "title": "What is SEO Marketing? [A Comprehensive Overview]",
+          "breadcrumb": "https://www.ama.org › Marketing News Articles"
+        },
+        {
+          "pos": 9,
+          "site": null,
+          "title": "SEO For Beginners: A Basic Search Engine Optimization ...",
+          "breadcrumb": "1.7M+ views  ·  8 years ago"
+        },
+        {
+          "pos": 10,
+          "site": "digitalmarketinginstitute.com",
+          "title": "What Is SEO and How Does it Work?",
+          "breadcrumb": "https://digitalmarketinginstitute.com › blog › what-is-seo"
+        }
+      ],
+      "sites": [
+        "developers.google.com",
+        "en.wikipedia.org",
+        "mtu.edu",
+        "digital.gov",
+        "deloittedigital.com",
+        "searchengineland.com",
+        "ucm.calpoly.edu",
+        "ama.org",
+        "digitalmarketinginstitute.com"
+      ],
+      "kept": false,
+      "duplicateOf": "seo engine optimization"
+    },
+    "search engine positioning seo": {
+      "seed": "seo",
+      "keyword": "search engine positioning seo",
+      "volume": 74000,
+      "fetchedAt": "2026-12-26T06:05:47.395Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "related_searches"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "developers.google.com",
+          "title": "Search Engine Optimization (SEO) Starter Guide",
+          "breadcrumb": "https://developers.google.com › ... › Documentation"
+        },
+        {
+          "pos": 2,
+          "site": "semrush.com",
+          "title": "Search Engine Positioning: What It Is + How to Improve It",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        },
+        {
+          "pos": 3,
+          "site": "whitepress.com",
+          "title": "Search Engine Positioning: Guide to Improve Your Rankings",
+          "breadcrumb": "https://www.whitepress.com › knowledge-base › search..."
+        },
+        {
+          "pos": 4,
+          "site": "en.wikipedia.org",
+          "title": "Search engine optimization",
+          "breadcrumb": "https://en.wikipedia.org › wiki › Search_engine_optimi..."
+        },
+        {
+          "pos": 5,
+          "site": "neilpatel.com",
+          "title": "Search Engine Positioning: What Is it & How to Improve",
+          "breadcrumb": "https://neilpatel.com › blog › search-engine-positioning"
+        },
+        {
+          "pos": 6,
+          "site": "way2net.com",
+          "title": "Search Engine Positioning | SEO service - Way2net",
+          "breadcrumb": "https://www.way2net.com › search-engine-positioning-seo"
+        },
+        {
+          "pos": 7,
+          "site": "oxfordhomestudy.com",
+          "title": "Search Engine Positioning SEO: A Practical Guide | OHSC",
+          "breadcrumb": "https://www.oxfordhomestudy.com › OHSC-Blog › sea..."
+        },
+        {
+          "pos": 8,
+          "site": null,
+          "title": "Search Engine Positioning SEO Local",
+          "breadcrumb": "640+ views  ·  8 months ago"
+        },
+        {
+          "pos": 9,
+          "site": "designrush.com",
+          "title": "Search Engine Positioning: SEO Guide",
+          "breadcrumb": "https://www.designrush.com › Trends › SEO"
+        },
+        {
+          "pos": 10,
+          "site": "adaired.com",
+          "title": "Search Engine Positioning: What It Is and How to Improve It",
+          "breadcrumb": "https://adaired.com › blog › elevate-your-visibility-high..."
+        }
+      ],
+      "sites": [
+        "developers.google.com",
+        "semrush.com",
+        "whitepress.com",
+        "en.wikipedia.org",
+        "neilpatel.com",
+        "way2net.com",
+        "oxfordhomestudy.com",
+        "designrush.com",
+        "adaired.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "seo guk": {
+      "seed": "seo",
+      "keyword": "seo guk",
+      "volume": 60500,
+      "fetchedAt": "2026-12-26T06:05:58.506Z",
+      "features": [
+        "ai_overview",
+        "carousel",
+        "people_also_ask",
+        "video",
+        "short_videos",
+        "perspectives",
+        "knowledge_graph"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "en.wikipedia.org",
+          "title": "Seo In-guk",
+          "breadcrumb": "https://en.wikipedia.org › wiki › Seo_In-guk"
+        },
+        {
+          "pos": 2,
+          "site": null,
+          "title": "서인국 Seo In Guk (@seo_cccc) - Instagram",
+          "breadcrumb": "5.1M+ followers"
+        },
+        {
+          "pos": 3,
+          "site": "imdb.com",
+          "title": "Seo In-guk",
+          "breadcrumb": "https://www.imdb.com › name"
+        },
+        {
+          "pos": 4,
+          "site": "mydramalist.com",
+          "title": "Seo In Guk (서인국)",
+          "breadcrumb": "https://mydramalist.com › people › 2576-seo-in-guk"
+        },
+        {
+          "pos": 5,
+          "site": "asianwiki.com",
+          "title": "Seo In-Guk",
+          "breadcrumb": "https://asianwiki.com › Seo_In-Guk"
+        },
+        {
+          "pos": 6,
+          "site": "open.spotify.com",
+          "title": "Listen to Seo In Guk Songs",
+          "breadcrumb": "https://open.spotify.com › artist"
+        },
+        {
+          "pos": 7,
+          "site": "music.youtube.com",
+          "title": "Seo In Guk",
+          "breadcrumb": "https://music.youtube.com › @seoinguk8178"
+        },
+        {
+          "pos": 8,
+          "site": null,
+          "title": "Seo In Guk performs \"My Love\" LIVE on Wish 107.5 Bus",
+          "breadcrumb": "300.8K+ views  ·  3 months ago"
+        },
+        {
+          "pos": 9,
+          "site": "genius.com",
+          "title": "Seo In Guk (서인국) Lyrics, Songs, and Albums",
+          "breadcrumb": "https://genius.com › S"
+        },
+        {
+          "pos": 10,
+          "site": "letterboxd.com",
+          "title": "Films starring Seo In-guk",
+          "breadcrumb": "https://letterboxd.com › actor › seo-in-guk"
+        }
+      ],
+      "sites": [
+        "en.wikipedia.org",
+        "imdb.com",
+        "mydramalist.com",
+        "asianwiki.com",
+        "open.spotify.com",
+        "music.youtube.com",
+        "genius.com",
+        "letterboxd.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "google keyword research planner": {
+      "seed": "keyword research",
+      "keyword": "google keyword research planner",
+      "volume": 49500,
+      "fetchedAt": "2026-12-26T06:06:04.063Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "business.google.com",
+          "title": "Get Campaign Keyword Suggestions with Keyword Planner",
+          "breadcrumb": "https://business.google.com › ad-tools › keyword-planner"
+        },
+        {
+          "pos": 2,
+          "site": "support.google.com",
+          "title": "Use Keyword Planner - Google Ads Help",
+          "breadcrumb": "https://support.google.com › google-ads › answer"
+        },
+        {
+          "pos": 3,
+          "site": "semrush.com",
+          "title": "How to use Google Keyword Planner",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        },
+        {
+          "pos": 4,
+          "site": null,
+          "title": "How to Use Google Keyword Planner for SEO (It's FREE!)",
+          "breadcrumb": "158.8K+ views  ·  2 years ago"
+        },
+        {
+          "pos": 5,
+          "site": "keywordplanner.net",
+          "title": "Keyword Planner: Discover 5000+ Keywords with Search ...",
+          "breadcrumb": "https://keywordplanner.net"
+        },
+        {
+          "pos": 6,
+          "site": "chromewebstore.google.com",
+          "title": "Keyword Planner - Chrome Web Store - Google",
+          "breadcrumb": "https://chromewebstore.google.com › keyword-planner"
+        },
+        {
+          "pos": 7,
+          "site": "coursera.org",
+          "title": "How to Use Google Keyword Planner",
+          "breadcrumb": "https://www.coursera.org › ... › Business › Marketing"
+        },
+        {
+          "pos": 8,
+          "site": "support.google.com",
+          "title": "Refine your new keywords in Keyword Planner",
+          "breadcrumb": "https://support.google.com › google-ads › answer"
+        },
+        {
+          "pos": 9,
+          "site": null,
+          "title": "How to Use Google Keyword Planner (How the Top 1% ...",
+          "breadcrumb": "11.1K+ views  ·  1 year ago"
+        },
+        {
+          "pos": 10,
+          "site": "ahrefs.com",
+          "title": "How to Use Google Keyword Planner in 2024",
+          "breadcrumb": "https://ahrefs.com › blog › google-keyword-planner"
+        }
+      ],
+      "sites": [
+        "business.google.com",
+        "support.google.com",
+        "semrush.com",
+        "keywordplanner.net",
+        "chromewebstore.google.com",
+        "coursera.org",
+        "ahrefs.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "keyword research seo": {
+      "seed": "keyword research",
+      "keyword": "keyword research seo",
+      "volume": 8100,
+      "fetchedAt": "2026-12-26T06:06:17.259Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "video",
+        "knowledge_graph"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "semrush.com",
+          "title": "Keyword Tool: Free Keyword Research, Ideas & Search ...",
+          "breadcrumb": "https://www.semrush.com › analytics › keywordmagic"
+        },
+        {
+          "pos": 2,
+          "site": null,
+          "title": "Keyword Research Tutorial for Google and AI SEO",
+          "breadcrumb": "72K+ views  ·  10 months ago"
+        },
+        {
+          "pos": 3,
+          "site": "ahrefs.com",
+          "title": "How to Do Keyword Research for SEO (Start to Finish)",
+          "breadcrumb": "https://ahrefs.com › SEO Guide"
+        },
+        {
+          "pos": 4,
+          "site": "zapier.com",
+          "title": "The 5 Best Free Keyword Research Tools in 2026",
+          "breadcrumb": "https://zapier.com › App picks › Best apps"
+        },
+        {
+          "pos": 5,
+          "site": "wordtracker.com",
+          "title": "Free Keyword Research Tool from Wordtracker",
+          "breadcrumb": "https://www.wordtracker.com"
+        },
+        {
+          "pos": 6,
+          "site": "seranking.com",
+          "title": "Free Keyword Tool: Keyword Suggestions for SEO and PPC",
+          "breadcrumb": "https://seranking.com › keyword-suggestion-tool"
+        },
+        {
+          "pos": 7,
+          "site": "oit.caes.uga.edu",
+          "title": "How to research keywords for SEO",
+          "breadcrumb": "https://oit.caes.uga.edu › how-to-research-keywords-for..."
+        },
+        {
+          "pos": 8,
+          "site": "carnegiehighered.com",
+          "title": "How to Do SEO Keyword Research (A Complete Strategy ...",
+          "breadcrumb": "https://www.carnegiehighered.com › Blog"
+        },
+        {
+          "pos": 9,
+          "site": "wordstream.com",
+          "title": "Free Keyword Tool: Research 100s of AI, SEO & PPC ...",
+          "breadcrumb": "https://www.wordstream.com › Free Tools"
+        },
+        {
+          "pos": 10,
+          "site": "mangools.com",
+          "title": "Keyword Research for SEO: The Beginner's Guide [2026]",
+          "breadcrumb": "https://mangools.com › blog › keyword-research"
+        }
+      ],
+      "sites": [
+        "semrush.com",
+        "ahrefs.com",
+        "zapier.com",
+        "wordtracker.com",
+        "seranking.com",
+        "oit.caes.uga.edu",
+        "carnegiehighered.com",
+        "wordstream.com",
+        "mangools.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "search engine optimization keyword research": {
+      "seed": "keyword research",
+      "keyword": "search engine optimization keyword research",
+      "volume": 8100,
+      "fetchedAt": "2026-12-26T06:06:24.798Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "knowledge_graph"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "oit.caes.uga.edu",
+          "title": "How to research keywords for SEO",
+          "breadcrumb": "https://oit.caes.uga.edu › how-to-research-keywords-for..."
+        },
+        {
+          "pos": 2,
+          "site": "semrush.com",
+          "title": "Keyword Tool: Free Keyword Research, Ideas & Search ...",
+          "breadcrumb": "https://www.semrush.com › analytics › keywordmagic"
+        },
+        {
+          "pos": 3,
+          "site": "zapier.com",
+          "title": "The 5 Best Free Keyword Research Tools in 2026",
+          "breadcrumb": "https://zapier.com › App picks › Best apps"
+        },
+        {
+          "pos": 4,
+          "site": "wordtracker.com",
+          "title": "Free Keyword Research Tool from Wordtracker",
+          "breadcrumb": "https://www.wordtracker.com"
+        },
+        {
+          "pos": 5,
+          "site": "ahrefs.com",
+          "title": "How to Do Keyword Research for SEO (Start to Finish)",
+          "breadcrumb": "https://ahrefs.com › SEO Guide"
+        },
+        {
+          "pos": 6,
+          "site": "carnegiehighered.com",
+          "title": "How to Do SEO Keyword Research (A Complete Strategy ...",
+          "breadcrumb": "https://www.carnegiehighered.com › Blog"
+        },
+        {
+          "pos": 7,
+          "site": null,
+          "title": "Keyword Research for SEO in 2026: Step-by-Step Tutorial",
+          "breadcrumb": "182.9K+ views  ·  1 year ago"
+        },
+        {
+          "pos": 8,
+          "site": "wordstream.com",
+          "title": "Free Keyword Tool: Research 100s of AI, SEO & PPC ...",
+          "breadcrumb": "https://www.wordstream.com › Free Tools"
+        },
+        {
+          "pos": 9,
+          "site": "dxstudio.msu.edu",
+          "title": "SEO Strategy and Keyword Research",
+          "breadcrumb": "https://dxstudio.msu.edu › seo › keywords"
+        },
+        {
+          "pos": 10,
+          "site": null,
+          "title": "Keyword Research Tutorial for Google and AI SEO",
+          "breadcrumb": "72K+ views  ·  10 months ago"
+        }
+      ],
+      "sites": [
+        "oit.caes.uga.edu",
+        "semrush.com",
+        "zapier.com",
+        "wordtracker.com",
+        "ahrefs.com",
+        "carnegiehighered.com",
+        "wordstream.com",
+        "dxstudio.msu.edu"
+      ],
+      "kept": false,
+      "duplicateOf": "keyword research seo"
+    },
+    "semrush keyword research tool": {
+      "seed": "keyword research",
+      "keyword": "semrush keyword research tool",
+      "volume": 4400,
+      "fetchedAt": "2026-12-26T06:06:36.818Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "video",
+        "related_searches"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "semrush.com",
+          "title": "Keyword Tool: Free Keyword Research, Ideas & Search ...",
+          "breadcrumb": "https://www.semrush.com › analytics › keywordmagic"
+        },
+        {
+          "pos": 2,
+          "site": "semrush.com",
+          "title": "Semrush keyword research | Find keywords worth ranking for",
+          "breadcrumb": "https://www.semrush.com › features › keyword-research"
+        },
+        {
+          "pos": 3,
+          "site": "semrush.com",
+          "title": "Free Keyword Difficulty Checker",
+          "breadcrumb": "https://www.semrush.com › analytics › keywordoverview"
+        },
+        {
+          "pos": 4,
+          "site": "semrush.com",
+          "title": "How to use Semrush for keyword research",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        },
+        {
+          "pos": 5,
+          "site": "semrush.com",
+          "title": "Keyword Magic Tool 2.0",
+          "breadcrumb": "https://www.semrush.com › analytics › keyword-explorer"
+        },
+        {
+          "pos": 6,
+          "site": null,
+          "title": "The ULTIMATE Semrush Keyword Research Tutorial",
+          "breadcrumb": "45K+ views  ·  1 year ago"
+        },
+        {
+          "pos": 7,
+          "site": "semrush.com",
+          "title": "Free Keyword Search Volume Tool: Check Real ...",
+          "breadcrumb": "https://www.semrush.com › free-tools › keyword-searc..."
+        },
+        {
+          "pos": 8,
+          "site": "semrush.com",
+          "title": "8 Keyword Research Tools to Try (Free & Paid)",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        },
+        {
+          "pos": 9,
+          "site": "semrush.com",
+          "title": "Semrush: Your Unfair Advantage for Growing Brand Visibility",
+          "breadcrumb": "https://www.semrush.com"
+        },
+        {
+          "pos": 10,
+          "site": "simplilearn.com",
+          "title": "How to Do Keyword Research in Semrush?",
+          "breadcrumb": "https://www.simplilearn.com › ... › Digital Marketing"
+        }
+      ],
+      "sites": [
+        "semrush.com",
+        "simplilearn.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "keyword research tool": {
+      "seed": "keyword research",
+      "keyword": "keyword research tool",
+      "volume": 3600,
+      "fetchedAt": "2026-12-26T06:06:39.491Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "zapier.com",
+          "title": "The 5 Best Free Keyword Research Tools in 2026",
+          "breadcrumb": "https://zapier.com › App picks › Best apps"
+        },
+        {
+          "pos": 2,
+          "site": "semrush.com",
+          "title": "Keyword Tool: Free Keyword Research, Ideas & Search ...",
+          "breadcrumb": "https://www.semrush.com › analytics › keywordmagic"
+        },
+        {
+          "pos": 3,
+          "site": "ahrefs.com",
+          "title": "Free Keyword Generator Tool: Find 100+ Keyword Ideas in ...",
+          "breadcrumb": "https://ahrefs.com › Free SEO Tools"
+        },
+        {
+          "pos": 4,
+          "site": "keywordtool.io",
+          "title": "Keyword (Research) Tool ⚠️ Plan Google Keywords【FREE】",
+          "breadcrumb": "https://keywordtool.io"
+        },
+        {
+          "pos": 5,
+          "site": "moz.com",
+          "title": "Free Keyword Research Tool",
+          "breadcrumb": "https://moz.com › explorer"
+        },
+        {
+          "pos": 6,
+          "site": "business.google.com",
+          "title": "Get Campaign Keyword Suggestions with Keyword Planner",
+          "breadcrumb": "https://business.google.com › ad-tools › keyword-planner"
+        },
+        {
+          "pos": 7,
+          "site": "wordstream.com",
+          "title": "Free Keyword Tool: Research 100s of AI, SEO & PPC ...",
+          "breadcrumb": "https://www.wordstream.com › Free Tools"
+        },
+        {
+          "pos": 8,
+          "site": "wordtracker.com",
+          "title": "Free Keyword Research Tool from Wordtracker",
+          "breadcrumb": "https://www.wordtracker.com"
+        },
+        {
+          "pos": 9,
+          "site": "seranking.com",
+          "title": "Free Keyword Tool: Keyword Suggestions for SEO and PPC",
+          "breadcrumb": "https://seranking.com › keyword-suggestion-tool"
+        },
+        {
+          "pos": 10,
+          "site": "mangools.com",
+          "title": "KWFinder: Free Keyword Research & Analysis Tool",
+          "breadcrumb": "https://mangools.com › kwfinder"
+        }
+      ],
+      "sites": [
+        "zapier.com",
+        "semrush.com",
+        "ahrefs.com",
+        "keywordtool.io",
+        "moz.com",
+        "business.google.com",
+        "wordstream.com",
+        "wordtracker.com",
+        "seranking.com",
+        "mangools.com"
+      ],
+      "kept": false,
+      "duplicateOf": "keyword research seo"
+    },
+    "keyword research search": {
+      "seed": "keyword research",
+      "keyword": "keyword research search",
+      "volume": 3600,
+      "fetchedAt": "2026-12-26T06:06:58.147Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "related_searches"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "business.google.com",
+          "title": "Get Campaign Keyword Suggestions with Keyword Planner",
+          "breadcrumb": "https://business.google.com › ad-tools › keyword-planner"
+        },
+        {
+          "pos": 2,
+          "site": "semrush.com",
+          "title": "Keyword Tool: Free Keyword Research, Ideas & Search ...",
+          "breadcrumb": "https://www.semrush.com › analytics › keywordmagic"
+        },
+        {
+          "pos": 3,
+          "site": "ahrefs.com",
+          "title": "Free Keyword Generator Tool: Find 100+ Keyword Ideas in ...",
+          "breadcrumb": "https://ahrefs.com › Free SEO Tools"
+        },
+        {
+          "pos": 4,
+          "site": "zapier.com",
+          "title": "The 5 Best Free Keyword Research Tools in 2026",
+          "breadcrumb": "https://zapier.com › App picks › Best apps"
+        },
+        {
+          "pos": 5,
+          "site": "keywordtool.io",
+          "title": "Keyword (Research) Tool ⚠️ Plan Google Keywords【FREE】",
+          "breadcrumb": "https://keywordtool.io"
+        },
+        {
+          "pos": 6,
+          "site": "wordstream.com",
+          "title": "Free Keyword Tool: Research 100s of AI, SEO & PPC ...",
+          "breadcrumb": "https://www.wordstream.com › Free Tools"
+        },
+        {
+          "pos": 7,
+          "site": "wordtracker.com",
+          "title": "Free Keyword Research Tool from Wordtracker",
+          "breadcrumb": "https://www.wordtracker.com"
+        },
+        {
+          "pos": 8,
+          "site": "mangools.com",
+          "title": "KWFinder: Free Keyword Research & Analysis Tool",
+          "breadcrumb": "https://mangools.com › kwfinder"
+        },
+        {
+          "pos": 9,
+          "site": "seranking.com",
+          "title": "Free Keyword Tool: Keyword Suggestions for SEO and PPC",
+          "breadcrumb": "https://seranking.com › keyword-suggestion-tool"
+        },
+        {
+          "pos": 10,
+          "site": "moz.com",
+          "title": "Free Keyword Research Tool",
+          "breadcrumb": "https://moz.com › explorer"
+        }
+      ],
+      "sites": [
+        "business.google.com",
+        "semrush.com",
+        "ahrefs.com",
+        "zapier.com",
+        "keywordtool.io",
+        "wordstream.com",
+        "wordtracker.com",
+        "mangools.com",
+        "seranking.com",
+        "moz.com"
+      ],
+      "kept": false,
+      "duplicateOf": "keyword research seo"
+    },
+    "seo tool keyword research": {
+      "seed": "keyword research",
+      "keyword": "seo tool keyword research",
+      "volume": 2900,
+      "fetchedAt": "2026-12-26T06:07:16.847Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "related_searches"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "zapier.com",
+          "title": "The 5 Best Free Keyword Research Tools in 2026",
+          "breadcrumb": "https://zapier.com › App picks › Best apps"
+        },
+        {
+          "pos": 2,
+          "site": "seranking.com",
+          "title": "Free Keyword Tool: Keyword Suggestions for SEO and PPC",
+          "breadcrumb": "https://seranking.com › keyword-suggestion-tool"
+        },
+        {
+          "pos": 3,
+          "site": "semrush.com",
+          "title": "Keyword Tool: Free Keyword Research, Ideas & Search ...",
+          "breadcrumb": "https://www.semrush.com › analytics › keywordmagic"
+        },
+        {
+          "pos": 4,
+          "site": null,
+          "title": "Here's a list of 14 free keyword research tools you can use ...",
+          "breadcrumb": "90+ comments  ·  9 years ago"
+        },
+        {
+          "pos": 5,
+          "site": "wordtracker.com",
+          "title": "Free Keyword Research Tool from Wordtracker",
+          "breadcrumb": "https://www.wordtracker.com"
+        },
+        {
+          "pos": 6,
+          "site": "keywordtool.io",
+          "title": "Keyword (Research) Tool ⚠️ Plan Google Keywords【FREE】",
+          "breadcrumb": "https://keywordtool.io"
+        },
+        {
+          "pos": 7,
+          "site": "mangools.com",
+          "title": "KWFinder: Free Keyword Research & Analysis Tool",
+          "breadcrumb": "https://mangools.com › kwfinder"
+        },
+        {
+          "pos": 8,
+          "site": "moz.com",
+          "title": "Free Keyword Research Tool",
+          "breadcrumb": "https://moz.com › explorer"
+        },
+        {
+          "pos": 9,
+          "site": "wordstream.com",
+          "title": "Free Keyword Tool: Research 100s of AI, SEO & PPC ...",
+          "breadcrumb": "https://www.wordstream.com › Free Tools"
+        },
+        {
+          "pos": 10,
+          "site": "ahrefs.com",
+          "title": "Free Keyword Generator Tool: Find 100+ Keyword Ideas in ...",
+          "breadcrumb": "https://ahrefs.com › Free SEO Tools"
+        }
+      ],
+      "sites": [
+        "zapier.com",
+        "seranking.com",
+        "semrush.com",
+        "wordtracker.com",
+        "keywordtool.io",
+        "mangools.com",
+        "moz.com",
+        "wordstream.com",
+        "ahrefs.com"
+      ],
+      "kept": false,
+      "duplicateOf": "keyword research seo"
+    },
+    "google keyword research": {
+      "seed": "keyword research",
+      "keyword": "google keyword research",
+      "volume": 2400,
+      "fetchedAt": "2026-12-26T06:07:21.393Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "scholarly_articles"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "business.google.com",
+          "title": "Get Campaign Keyword Suggestions with Keyword Planner",
+          "breadcrumb": "https://business.google.com › ad-tools › keyword-planner"
+        },
+        {
+          "pos": 2,
+          "site": "support.google.com",
+          "title": "Use Keyword Planner - Google Ads Help",
+          "breadcrumb": "https://support.google.com › google-ads › answer"
+        },
+        {
+          "pos": 3,
+          "site": null,
+          "title": "Google Ads Keyword Research Tutorial for 2026",
+          "breadcrumb": "790+ views  ·  7 months ago"
+        },
+        {
+          "pos": 4,
+          "site": "semrush.com",
+          "title": "How to use Google Keyword Planner",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        },
+        {
+          "pos": 5,
+          "site": null,
+          "title": "Google Ads Keyword Research in 2026",
+          "breadcrumb": "1.3K+ views  ·  6 months ago"
+        },
+        {
+          "pos": 6,
+          "site": "support.google.com",
+          "title": "Best practices for finding new keywords",
+          "breadcrumb": "https://support.google.com › google-ads › answer"
+        },
+        {
+          "pos": 7,
+          "site": "coursera.org",
+          "title": "How to Use Google Keyword Planner",
+          "breadcrumb": "https://www.coursera.org › ... › Business › Marketing"
+        },
+        {
+          "pos": 8,
+          "site": "storegrowers.com",
+          "title": "Google Keyword Planner “Premium”? What Is It and How ...",
+          "breadcrumb": "https://www.storegrowers.com › google-keyword-planner"
+        },
+        {
+          "pos": 9,
+          "site": null,
+          "title": "How to Do Google Ads Keyword Research (2025)",
+          "breadcrumb": "9.1K+ views  ·  1 year ago"
+        },
+        {
+          "pos": 10,
+          "site": "hotmart.com",
+          "title": "Google Keyword Planner: What It Is & How to Use It",
+          "breadcrumb": "https://hotmart.com › Home › Blog › Digital marketing"
+        }
+      ],
+      "sites": [
+        "business.google.com",
+        "support.google.com",
+        "semrush.com",
+        "coursera.org",
+        "storegrowers.com",
+        "hotmart.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "keyword research semrush": {
+      "seed": "keyword research",
+      "keyword": "keyword research semrush",
+      "volume": 2400,
+      "fetchedAt": "2026-12-26T06:07:26.137Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "related_searches"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "semrush.com",
+          "title": "Keyword Tool: Free Keyword Research, Ideas & Search ...",
+          "breadcrumb": "https://www.semrush.com › analytics › keywordmagic"
+        },
+        {
+          "pos": 2,
+          "site": "semrush.com",
+          "title": "Semrush keyword research | Find keywords worth ranking for",
+          "breadcrumb": "https://www.semrush.com › features › keyword-research"
+        },
+        {
+          "pos": 3,
+          "site": "semrush.com",
+          "title": "Free Keyword Difficulty Checker",
+          "breadcrumb": "https://www.semrush.com › analytics › keywordoverview"
+        },
+        {
+          "pos": 4,
+          "site": "semrush.com",
+          "title": "How to do keyword research in 2026 (6 ways + framework)",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        },
+        {
+          "pos": 5,
+          "site": "semrush.com",
+          "title": "How to use Semrush for keyword research",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        },
+        {
+          "pos": 6,
+          "site": null,
+          "title": "The ULTIMATE Semrush Keyword Research Tutorial",
+          "breadcrumb": "45K+ views  ·  1 year ago"
+        },
+        {
+          "pos": 7,
+          "site": "semrush.com",
+          "title": "Keyword Research Essentials with Semrush",
+          "breadcrumb": "https://www.semrush.com › academy › courses › keyw..."
+        },
+        {
+          "pos": 8,
+          "site": "semrush.com",
+          "title": "Keyword Analysis: What It Is & How to Do It",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        },
+        {
+          "pos": 9,
+          "site": "demandsage.com",
+          "title": "How To Use Semrush For Keyword Research in 2026 ...",
+          "breadcrumb": "https://www.demandsage.com › Latest Blog Posts"
+        },
+        {
+          "pos": 10,
+          "site": "semrush.com",
+          "title": "What is keyword research?",
+          "breadcrumb": "https://www.semrush.com › Blog"
+        }
+      ],
+      "sites": [
+        "semrush.com",
+        "demandsage.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    },
+    "keyword research free tool": {
+      "seed": "keyword research",
+      "keyword": "keyword research free tool",
+      "volume": 2400,
+      "fetchedAt": "2026-12-26T06:07:29.684Z",
+      "features": [
+        "ai_overview"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "zapier.com",
+          "title": "The 5 Best Free Keyword Research Tools in 2026",
+          "breadcrumb": "https://zapier.com › App picks › Best apps"
+        },
+        {
+          "pos": 2,
+          "site": "ahrefs.com",
+          "title": "Free Keyword Generator Tool: Find 100+ Keyword Ideas in ...",
+          "breadcrumb": "https://ahrefs.com › Free SEO Tools"
+        },
+        {
+          "pos": 3,
+          "site": "wordtracker.com",
+          "title": "Free Keyword Research Tool from Wordtracker",
+          "breadcrumb": "https://www.wordtracker.com"
+        },
+        {
+          "pos": 4,
+          "site": "semrush.com",
+          "title": "Keyword Tool: Free Keyword Research, Ideas & Search ...",
+          "breadcrumb": "https://www.semrush.com › analytics › keywordmagic"
+        },
+        {
+          "pos": 5,
+          "site": "keywordtool.io",
+          "title": "Keyword (Research) Tool ⚠️ Plan Google Keywords【FREE】",
+          "breadcrumb": "https://keywordtool.io"
+        },
+        {
+          "pos": 6,
+          "site": null,
+          "title": "Here's a list of 14 free keyword research tools you can use ...",
+          "breadcrumb": "90+ comments  ·  9 years ago"
+        },
+        {
+          "pos": 7,
+          "site": "wordstream.com",
+          "title": "Free Keyword Tool: Research 100s of AI, SEO & PPC ...",
+          "breadcrumb": "https://www.wordstream.com › Free Tools"
+        },
+        {
+          "pos": 8,
+          "site": "moz.com",
+          "title": "Free Keyword Research Tool",
+          "breadcrumb": "https://moz.com › explorer"
+        },
+        {
+          "pos": 9,
+          "site": "mangools.com",
+          "title": "KWFinder: Free Keyword Research & Analysis Tool",
+          "breadcrumb": "https://mangools.com › kwfinder"
+        },
+        {
+          "pos": 10,
+          "site": "seranking.com",
+          "title": "Free Keyword Tool: Keyword Suggestions for SEO and PPC",
+          "breadcrumb": "https://seranking.com › keyword-suggestion-tool"
+        }
+      ],
+      "sites": [
+        "zapier.com",
+        "ahrefs.com",
+        "wordtracker.com",
+        "semrush.com",
+        "keywordtool.io",
+        "wordstream.com",
+        "moz.com",
+        "mangools.com",
+        "seranking.com"
+      ],
+      "kept": false,
+      "duplicateOf": "keyword research seo"
+    },
+    "keyword research by google": {
+      "seed": "keyword research",
+      "keyword": "keyword research by google",
+      "volume": 2400,
+      "fetchedAt": "2026-12-26T06:07:37.385Z",
+      "features": [
+        "ai_overview",
+        "people_also_ask",
+        "related_searches"
+      ],
+      "organic": [
+        {
+          "pos": 1,
+          "site": "business.google.com",
+          "title": "Get Campaign Keyword Suggestions with Keyword Planner",
+          "breadcrumb": "https://business.google.com › ad-tools › keyword-planner"
+        },
+        {
+          "pos": 2,
+          "site": "support.google.com",
+          "title": "Use Keyword Planner - Google Ads Help",
+          "breadcrumb": "https://support.google.com › google-ads › answer"
+        },
+        {
+          "pos": 3,
+          "site": "keywordtool.io",
+          "title": "Keyword (Research) Tool ⚠️ Plan Google Keywords【FREE】",
+          "breadcrumb": "https://keywordtool.io"
+        },
+        {
+          "pos": 4,
+          "site": null,
+          "title": "Google Ads Keyword Research in 2026",
+          "breadcrumb": "1.3K+ views  ·  6 months ago"
+        },
+        {
+          "pos": 5,
+          "site": "keywordseverywhere.com",
+          "title": "Free Google Keyword Tools",
+          "breadcrumb": "https://keywordseverywhere.com › tools › google-keyw..."
+        },
+        {
+          "pos": 6,
+          "site": null,
+          "title": "Keyword Research Tutorial for Google and AI SEO",
+          "breadcrumb": "72K+ views  ·  10 months ago"
+        },
+        {
+          "pos": 7,
+          "site": "support.google.com",
+          "title": "Best practices for finding new keywords",
+          "breadcrumb": "https://support.google.com › google-ads › answer"
+        },
+        {
+          "pos": 8,
+          "site": "coursera.org",
+          "title": "How to Use Google Keyword Planner",
+          "breadcrumb": "https://www.coursera.org › ... › Business › Marketing"
+        },
+        {
+          "pos": 9,
+          "site": null,
+          "title": "Google Ads Keyword Research Tutorial for 2026",
+          "breadcrumb": "790+ views  ·  7 months ago"
+        },
+        {
+          "pos": 10,
+          "site": "link-assistant.com",
+          "title": "Free Google Keyword Planner Tool for Keyword Research",
+          "breadcrumb": "https://www.link-assistant.com › SEO Blog › Google SEO"
+        }
+      ],
+      "sites": [
+        "business.google.com",
+        "support.google.com",
+        "keywordtool.io",
+        "keywordseverywhere.com",
+        "coursera.org",
+        "link-assistant.com"
+      ],
+      "kept": true,
+      "duplicateOf": null
+    }
+  }
+}

@@ -16,7 +16,13 @@
     "seo": 299,
     "keyword research": 299,
     "content writing": 299,
-    "backlinks": 299
+    "backlinks": 299,
+    "meta description": 99,
+    "e-e-a-t": 100,
+    "google search console": 99,
+    "local seo": 99,
+    "ai seo": 99,
+    "schema markup": 99
   },
   "candidates": [
     {
@@ -418,6 +424,606 @@
       "seed": "backlinks",
       "keyword": "free website backlinks checker",
       "volume": 1600
+    },
+    {
+      "seed": "meta description",
+      "keyword": "yoast meta description",
+      "volume": 2400
+    },
+    {
+      "seed": "meta description",
+      "keyword": "meta description sample",
+      "volume": 1000
+    },
+    {
+      "seed": "meta description",
+      "keyword": "what is meta description",
+      "volume": 1000
+    },
+    {
+      "seed": "meta description",
+      "keyword": "example meta description",
+      "volume": 1000
+    },
+    {
+      "seed": "meta description",
+      "keyword": "meta description samples",
+      "volume": 1000
+    },
+    {
+      "seed": "meta description",
+      "keyword": "meta description examples",
+      "volume": 1000
+    },
+    {
+      "seed": "meta description",
+      "keyword": "seo description meta",
+      "volume": 590
+    },
+    {
+      "seed": "meta description",
+      "keyword": "seo optimization meta description",
+      "volume": 590
+    },
+    {
+      "seed": "meta description",
+      "keyword": "search engine optimization meta description",
+      "volume": 590
+    },
+    {
+      "seed": "meta description",
+      "keyword": "meta description image",
+      "volume": 480
+    },
+    {
+      "seed": "meta description",
+      "keyword": "meta description character limit",
+      "volume": 480
+    },
+    {
+      "seed": "meta description",
+      "keyword": "shopify title and meta description",
+      "volume": 480
+    },
+    {
+      "seed": "meta description",
+      "keyword": "meta description tag",
+      "volume": 390
+    },
+    {
+      "seed": "meta description",
+      "keyword": "description meta tags",
+      "volume": 390
+    },
+    {
+      "seed": "meta description",
+      "keyword": "blog meta description",
+      "volume": 390
+    },
+    {
+      "seed": "meta description",
+      "keyword": "meta description length",
+      "volume": 390
+    },
+    {
+      "seed": "meta description",
+      "keyword": "how long should meta description be",
+      "volume": 390
+    },
+    {
+      "seed": "meta description",
+      "keyword": "meta title meta description meta keywords",
+      "volume": 390
+    },
+    {
+      "seed": "meta description",
+      "keyword": "site meta description",
+      "volume": 320
+    },
+    {
+      "seed": "meta description",
+      "keyword": "homepage meta description",
+      "volume": 320
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "m e t a stock price",
+      "volume": 450000
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "über e a t s",
+      "volume": 368000
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "teacher t e a c h",
+      "volume": 368000
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "bubble t e a",
+      "volume": 246000
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "p-a-t-t-e-r-n-s",
+      "volume": 201000
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "e-a-t",
+      "volume": 165000
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "words with c h e a t",
+      "volume": 110000
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "words from c h e a t",
+      "volume": 110000
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "n a i v e t e meaning",
+      "volume": 90500
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "uk e t a",
+      "volume": 74000
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "t e a m usa",
+      "volume": 74000
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "t e a s test",
+      "volume": 74000
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "e t a meaning",
+      "volume": 74000
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "d e a t h of a unicorn",
+      "volume": 74000
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "h e a t cast",
+      "volume": 60500
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "what is m e t a",
+      "volume": 60500
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "heavy m e t a l",
+      "volume": 60500
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "c a r e t meaning",
+      "volume": 60500
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "a l b e i t meaning",
+      "volume": 60500
+    },
+    {
+      "seed": "e-e-a-t",
+      "keyword": "i n n a t e meaning",
+      "volume": 60500
+    },
+    {
+      "seed": "google search console",
+      "keyword": "webmaster tools google search console",
+      "volume": 450000
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console login",
+      "volume": 12100
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console seo tool",
+      "volume": 12100
+    },
+    {
+      "seed": "google search console",
+      "keyword": "sign in to google search console",
+      "volume": 12100
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console seo",
+      "volume": 6600
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console webmaster",
+      "volume": 2900
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console webmasters",
+      "volume": 2900
+    },
+    {
+      "seed": "google search console",
+      "keyword": "what is google search console",
+      "volume": 1300
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console api",
+      "volume": 720
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console mcp",
+      "volume": 720
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console apis",
+      "volume": 720
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console account",
+      "volume": 720
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console url inspection tool",
+      "volume": 720
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console gsc",
+      "volume": 590
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console tool",
+      "volume": 480
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console sitemap",
+      "volume": 480
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console sitemaps",
+      "volume": 480
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console backlink",
+      "volume": 480
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console removals tool",
+      "volume": 480
+    },
+    {
+      "seed": "google search console",
+      "keyword": "google search console logo",
+      "volume": 390
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local seo service",
+      "volume": 9900
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local seo near me",
+      "volume": 9900
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local search seo services",
+      "volume": 9900
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local seo optimization",
+      "volume": 8100
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local seo services near me",
+      "volume": 5400
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local seo agency",
+      "volume": 4400
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local seo company",
+      "volume": 3600
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local seo company near me",
+      "volume": 2900
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local seo agency near me",
+      "volume": 2400
+    },
+    {
+      "seed": "local seo",
+      "keyword": "google business profile for local seo",
+      "volume": 1600
+    },
+    {
+      "seed": "local seo",
+      "keyword": "seo moz local",
+      "volume": 1300
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local seo tool",
+      "volume": 1300
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local seo expert",
+      "volume": 1300
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local seo experts",
+      "volume": 1300
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local business seo",
+      "volume": 1300
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local businesses seo",
+      "volume": 1300
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local seo small business",
+      "volume": 1000
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local seo expert near me",
+      "volume": 1000
+    },
+    {
+      "seed": "local seo",
+      "keyword": "local seo for small businesses",
+      "volume": 1000
+    },
+    {
+      "seed": "local seo",
+      "keyword": "consultant seo local",
+      "volume": 880
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "ai seo course",
+      "volume": 1900
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "ai seo courses",
+      "volume": 1900
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "ai seo tool",
+      "volume": 1600
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "ai seo agency",
+      "volume": 1600
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "ai seo service",
+      "volume": 1300
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "best ai seo tool",
+      "volume": 1000
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "ai seo near me",
+      "volume": 720
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "ai seo optimization",
+      "volume": 720
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "ai powered seo tool",
+      "volume": 720
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "ai driven seo strategies",
+      "volume": 720
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "ai seo company",
+      "volume": 590
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "what is ai seo",
+      "volume": 590
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "semrush ai seo tool",
+      "volume": 590
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "best ai seo agency",
+      "volume": 390
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "ai powered seo platform",
+      "volume": 390
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "ai seo software",
+      "volume": 320
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "free ai seo tool",
+      "volume": 320
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "what is ai seo called",
+      "volume": 320
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "surfer seo ai humanizer",
+      "volume": 320
+    },
+    {
+      "seed": "ai seo",
+      "keyword": "seo writer ai",
+      "volume": 260
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "schema markup validator",
+      "volume": 3600
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "schema markup language",
+      "volume": 2400
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "what is schema markup",
+      "volume": 880
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "schema markup generator",
+      "volume": 880
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "schema markup check",
+      "volume": 480
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "json ld schema markup",
+      "volume": 480
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "faq schema markup",
+      "volume": 320
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "faqs schema markup",
+      "volume": 320
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "seo schema markup",
+      "volume": 260
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "event schema markup",
+      "volume": 210
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "schema org markup validator",
+      "volume": 210
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "merkle schema markup generator",
+      "volume": 210
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "schema org markup",
+      "volume": 140
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "schema markup test",
+      "volume": 140
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "schema markup tester",
+      "volume": 140
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "schema markup testing",
+      "volume": 140
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "what is schema markup in seo",
+      "volume": 140
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "technicalseo com schema markup generator",
+      "volume": 140
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "schema markup google",
+      "volume": 110
+    },
+    {
+      "seed": "schema markup",
+      "keyword": "schema markup example",
+      "volume": 110
     }
   ]
 }
