@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { TOOL_COUNT } from '@/lib/tools'
 import { SignInForm } from './sign-in-form'
 
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ export default function SignInPage() {
             </span>
           </h1>
           <p className="text-slate-300 text-lg mb-10 leading-relaxed max-w-sm">
-            24 AI-powered tools for SEO, GEO & AEO. Optimize once, rank everywhere.
+            {TOOL_COUNT} AI-powered tools for SEO, GEO & AEO. Optimize once, rank everywhere.
           </p>
 
           <ul className="space-y-4">
@@ -51,7 +52,7 @@ export default function SignInPage() {
           <div className="flex gap-8">
             {/* Five tiers: Free, Starter, Pro, Agency, Agency Plus. Read this off the plan
                 list, not from memory — it said 3 for weeks after two tiers were added. */}
-            {[['23', 'AI tools'], ['8', 'Score dims'], ['5', 'Plan tiers']].map(([n, l]) => (
+            {[[String(TOOL_COUNT), 'AI tools'], ['8', 'Score dims'], ['5', 'Plan tiers']].map(([n, l]) => (
               <div key={l}>
                 <div className="text-2xl font-black">{n}</div>
                 <div className="text-xs text-slate-400 mt-0.5">{l}</div>
