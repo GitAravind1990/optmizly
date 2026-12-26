@@ -52,7 +52,7 @@ These need no signup and no card. Five uses per day each, except the prospect fi
 which is three searches a month because every search buys live business data, and the AI
 visibility checker, which is two checks a day because every prompt buys a live Google answer.
 
-- [Find Your Next SEO Client](${APP_URL}/tools/find-clients): Enter an industry and a city. Checks ten local businesses and returns the ones whose websites have fixable SEO problems, each with an opportunity score and its top issues. For agencies looking for prospects.
+- [Find Your Next SEO Client](${APP_URL}/tools/find-clients): Enter an industry and a city. Checks six local businesses and returns the ones whose websites have fixable SEO problems, each with an opportunity score and its top issues. For agencies looking for prospects.
 - [AI Search Visibility Checker](${APP_URL}/tools/ai-visibility-checker): Enter a brand, its website and up to three prompts. For each prompt, reports whether Google's AI Overview and AI Mode answer name the brand, cite its site, or cite other sites instead, and lists those sites. Live answers, nothing stored.
 - [AI Search Readiness Audit](${APP_URL}/tools/ai-search-readiness): Enter a URL and get a measured readiness score across technical foundation, on-page signals, content extractability, structured data, AEO and GEO — including whether AI answer crawlers are allowed in robots.txt and whether the content survives without JavaScript. Every check is deterministic; nothing is estimated.
 - [E-E-A-T Checker](${APP_URL}/tools/eeat): Paste content and score it against Experience, Expertise, Authoritativeness and Trustworthiness, with the specific weaknesses to fix first.
