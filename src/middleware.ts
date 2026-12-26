@@ -24,6 +24,16 @@ const IS_PROD = process.env.NODE_ENV === 'production'
 
 const REPORT_URI = '/api/csp-report'
 
+// Google's own list for Ads conversion tags. Added only when the tag is configured, so the
+// policy is not widened for nothing. CSP cannot wildcard a TLD, and the image beacon can go to
+// the visitor's local Google domain: add one here if /api/csp-report shows it being blocked.
+const GOOGLE_ADS = !!process.env.NEXT_PUBLIC_GOOGLE_ADS_ID
+const ADS_SCRIPT = GOOGLE_ADS ? ' https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com' : ''
+const ADS_BEACON = GOOGLE_ADS
+  ? ' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://ad.doubleclick.net https://www.google.com https://google.com https://www.google.co.in'
+  : ''
+const ADS_FRAME = GOOGLE_ADS ? ' https://www.googletagmanager.com' : ''
+
 function buildCSP(nonce: string): string {
   // Local dev uses Clerk's own *.clerk.accounts.dev test instance domain (there's no
   // custom Clerk domain locally); production uses the clerk.optmizly.com custom domain
@@ -41,17 +51,17 @@ function buildCSP(nonce: string): string {
     // 'wasm-unsafe-eval': the vector Map ID's rendering engine (used for AdvancedMarker
     // support in Geogrid) compiles a WebAssembly module — narrower than 'unsafe-eval',
     // it only permits WASM compilation, not arbitrary eval()/Function() of JS strings.
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-inline' 'wasm-unsafe-eval'${devEval} https://cdn.clerk.com https://*.clerk.com https://clerk.optmizly.com https://us-assets.i.posthog.com https://maps.googleapis.com https://challenges.cloudflare.com https://www.clarity.ms https://*.clarity.ms${devClerk}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-inline' 'wasm-unsafe-eval'${devEval} https://cdn.clerk.com https://*.clerk.com https://clerk.optmizly.com https://us-assets.i.posthog.com https://maps.googleapis.com https://challenges.cloudflare.com https://www.clarity.ms https://*.clarity.ms${ADS_SCRIPT}${devClerk}`,
     // fonts.googleapis.com: the PlaceAutocompleteElement widget loads its own Google
     // Sans/Roboto stylesheet for the suggestions dropdown.
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "img-src 'self' data: blob: https://img.clerk.com https://maps.gstatic.com https://maps.googleapis.com https://*.google.com",
+    `img-src 'self' data: blob: https://img.clerk.com https://maps.gstatic.com https://maps.googleapis.com https://*.google.com${ADS_BEACON}`,
     "font-src 'self' data: https://fonts.gstatic.com",
     // places.googleapis.com (Places API "New", used by PlaceAutocompleteElement's
     // AutocompletePlaces RPC) is a distinct domain from maps.googleapis.com — both
     // are needed, they aren't interchangeable. www.gstatic.com: the vector map's
     // own style/legend resource fetch (also distinct from maps.gstatic.com below).
-    `connect-src 'self' https://api.clerk.com https://*.clerk.com wss://*.clerk.com https://clerk.optmizly.com wss://clerk.optmizly.com https://us.i.posthog.com https://us-assets.i.posthog.com https://maps.googleapis.com https://places.googleapis.com https://www.gstatic.com https://challenges.cloudflare.com https://*.clarity.ms${devClerk}`,
+    `connect-src 'self' https://api.clerk.com https://*.clerk.com wss://*.clerk.com https://clerk.optmizly.com wss://clerk.optmizly.com https://us.i.posthog.com https://us-assets.i.posthog.com https://maps.googleapis.com https://places.googleapis.com https://www.gstatic.com https://challenges.cloudflare.com https://*.clarity.ms${ADS_BEACON}${devClerk}`,
     // clarity.ms appears in BOTH script-src and connect-src, and needs to. 'strict-dynamic'
     // would cover the tag itself -- it is injected by our own nonced script -- but it does
     // not extend to connect-src, so the recordings it uploads would be blocked while the
@@ -63,7 +73,7 @@ function buildCSP(nonce: string): string {
     // Clerk's bot-protection (Cloudflare Turnstile) renders an invisible challenge iframe from
     // this origin before letting sign-in/sign-up (incl. OAuth) proceed — without it here the
     // iframe is silently blocked and the "Continue with Google" button spins forever.
-    `frame-src 'self' https://*.clerk.com https://clerk.optmizly.com https://challenges.cloudflare.com${devClerk}`,
+    `frame-src 'self' https://*.clerk.com https://clerk.optmizly.com https://challenges.cloudflare.com${ADS_FRAME}${devClerk}`,
     "worker-src blob:",
     "object-src 'none'",
     "base-uri 'self'",

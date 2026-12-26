@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { trackAdConversion } from '@/lib/google-ads'
 
 type DataType = 'gsc_queries' | 'keywords' | 'page_content' | 'generic'
 
@@ -68,6 +69,7 @@ export function PublicAiRegex() {
       const d = await post({ description, data, dataType })
       setResult(d)
       setEditPattern(d.pattern); setEditFlags(d.flags); setEditNegate(d.negate)
+      trackAdConversion('free_tool')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.')
     } finally { setLoading(false) }

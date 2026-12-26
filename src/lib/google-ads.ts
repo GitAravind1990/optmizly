@@ -1,0 +1,80 @@
+import { hasAdConsent } from '@/lib/analytics-consent'
+
+/**
+ * Google Ads conversion tracking: which ad click led to a free check, and which to an account.
+ *
+ * Same rule as PostHog and Clarity: nothing is requested from Google until the visitor accepts.
+ * Every call here is safe before that, or with the env vars unset, and does nothing.
+ */
+export type AdConversion = 'signup' | 'free_tool'
+
+/** Checked rather than trusted, so a mistyped env var means "off" instead of a tag that loads
+ *  and reports to nobody. The id is `AW-` and digits; a label is the part after the slash. */
+export function parseAdsId(raw: string | undefined): string | null {
+  const id = raw?.trim() ?? ''
+  return /^AW-\d{6,15}$/.test(id) ? id : null
+}
+
+export function conversionTarget(rawId: string | undefined, rawLabel: string | undefined): string | null {
+  const id = parseAdsId(rawId)
+  const label = rawLabel?.trim() ?? ''
+  return id && /^[\w-]{6,64}$/.test(label) ? `${id}/${label}` : null
+}
+
+// Written out in full: Next inlines NEXT_PUBLIC_* only where the whole name appears.
+const ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID
+const LABELS: Record<AdConversion, string | undefined> = {
+  signup: process.env.NEXT_PUBLIC_GOOGLE_ADS_SIGNUP_LABEL,
+  free_tool: process.env.NEXT_PUBLIC_GOOGLE_ADS_FREE_TOOL_LABEL,
+}
+
+type AdsWindow = Window & { dataLayer?: unknown[] }
+
+let started = false
+
+// The tag reads real `arguments` objects from the queue and ignores plain arrays, so this
+// cannot collect its parameters the usual way.
+const gtag: (...args: unknown[]) => void = function () {
+  const w = window as AdsWindow
+  // eslint-disable-next-line prefer-rest-params
+  ;(w.dataLayer = w.dataLayer || []).push(arguments)
+}
+
+/** Loads the Google tag, once, and only with consent. Returns whether it is running. */
+export function startGoogleAds(): boolean {
+  if (typeof window === 'undefined' || !hasAdConsent()) return false
+  if (started) return true
+  const id = parseAdsId(ADS_ID)
+  if (!id) return false
+  // The tag sends the page URL and has no hook to edit it, so a page opened with an address to
+  // audit (`?url=`, from the Chrome extension) does not load it. Clarity does the same.
+  if (new URLSearchParams(window.location.search).has('url')) return false
+  started = true
+
+  // Measurement only. ad_personalization stays denied, so visitors are not put on
+  // remarketing lists; changing that is a /privacy change, not just a code change.
+  gtag('consent', 'default', {
+    ad_storage: 'granted',
+    ad_user_data: 'granted',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+  })
+  gtag('set', { allow_ad_personalization_signals: false })
+  // No gtag('config'): Google's snippet dropped it in 2026, and gtm.js configures itself from the
+  // id it is loaded with. Adding one back alongside gtm.js is an install Google does not support.
+  gtag('js', new Date())
+
+  const script = document.createElement('script')
+  script.async = true
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${id}`
+  document.head.appendChild(script)
+  return true
+}
+
+/** Reports a conversion. No name, email or account id is sent, only that it happened. */
+export function trackAdConversion(kind: AdConversion): boolean {
+  const target = conversionTarget(ADS_ID, LABELS[kind])
+  if (!target || !startGoogleAds()) return false
+  gtag('event', 'conversion', { send_to: target })
+  return true
+}

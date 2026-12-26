@@ -119,7 +119,9 @@ every cron callable by anyone), `ENCRYPTION_KEY` (Search Console token storage),
 `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET`, `UPSTASH_REDIS_REST_URL` /
 `UPSTASH_REDIS_REST_TOKEN`, `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_POSTHOG_HOST`,
 `NEXT_PUBLIC_CLARITY_ID` (Microsoft Clarity; unset = not loaded, and it runs only on accepted
-cookies), `ADMIN_EMAIL`.
+cookies), `NEXT_PUBLIC_GOOGLE_ADS_ID` with `NEXT_PUBLIC_GOOGLE_ADS_SIGNUP_LABEL` and
+`NEXT_PUBLIC_GOOGLE_ADS_FREE_TOOL_LABEL` (ad conversion tracking; unset = not loaded, same consent
+rule), `ADMIN_EMAIL`.
 
 ### 3. Set up the database
 

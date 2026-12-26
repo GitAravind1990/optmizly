@@ -6,6 +6,9 @@
  * Anything optional asks here first.
  */
 export const CONSENT_KEY = 'cookie_consent'
+/** Ad measurement has its own record because the banner did not mention it before 2026-12-26.
+ *  Someone who accepted analytics then has not agreed to this. */
+export const ADS_CONSENT_KEY = 'cookie_consent_ads'
 export const CONSENT_EVENT = 'cookie-consent-change'
 
 export function hasAnalyticsConsent(): boolean {
@@ -14,6 +17,15 @@ export function hasAnalyticsConsent(): boolean {
     return window.localStorage.getItem(CONSENT_KEY) === 'accepted'
   } catch {
     // Private mode, or storage blocked. Absence of consent is not consent.
+    return false
+  }
+}
+
+export function hasAdConsent(): boolean {
+  if (!hasAnalyticsConsent()) return false
+  try {
+    return window.localStorage.getItem(ADS_CONSENT_KEY) === 'accepted'
+  } catch {
     return false
   }
 }

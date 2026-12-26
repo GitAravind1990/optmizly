@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import posthog from 'posthog-js'
+import { trackAdConversion } from '@/lib/google-ads'
 
 type PublicProspect = {
   id: string
@@ -79,6 +80,7 @@ export function PublicProspectFinder() {
         location: 'public',
         found: (data.prospects ?? []).length,
       })
+      trackAdConversion('free_tool')
     } catch {
       setError('Could not reach the server. Please try again.')
     } finally {

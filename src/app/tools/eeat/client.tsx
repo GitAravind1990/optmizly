@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { trackAdConversion } from '@/lib/google-ads'
 
 type Dimension = { score: number; finding: string }
 
@@ -61,6 +62,7 @@ export function PublicEeat() {
         throw new Error(d.error || 'Something went wrong.')
       }
       setResult(d.data as Result)
+      trackAdConversion('free_tool')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.')
     } finally {

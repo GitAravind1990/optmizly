@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import posthog from 'posthog-js'
+import { trackAdConversion } from '@/lib/google-ads'
 import {
   FREE_AIV_CHECKS_PER_DAY,
   FREE_AIV_PROMPTS_PER_CHECK,
@@ -91,6 +92,7 @@ export function FreeAiVisibilityChecker() {
     const update = (i: number, r: Partial<Row>) =>
       setRows(prev => prev && prev.map((x, j) => (j === i ? { ...x, ...r } : x)))
 
+    let answered = false
     await Promise.all(list.map(async (prompt, i) => {
       try {
         const res = await fetch('/api/public/ai-visibility', {
@@ -102,6 +104,7 @@ export function FreeAiVisibilityChecker() {
         if (!res.ok) return update(i, { status: 'error', message: data.error ?? 'Something went wrong.' })
         if (data.capacityReached) return update(i, { status: 'capacity', message: data.message })
         if (data.domain) setCheckedDomain(data.domain)
+        answered = true
         update(i, { status: 'done', aiOverview: data.outcome.aiOverview, aiMode: data.outcome.aiMode })
       } catch {
         update(i, { status: 'error', message: 'Could not reach the checker. Check your connection and try again.' })
@@ -110,6 +113,7 @@ export function FreeAiVisibilityChecker() {
 
     setRunning(false)
     posthog.capture('ai_visibility_free_completed', { prompts: list.length })
+    if (answered) trackAdConversion('free_tool')
   }
 
   const done = rows?.filter(r => r.status === 'done') ?? []
