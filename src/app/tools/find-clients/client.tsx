@@ -130,7 +130,7 @@ export function PublicProspectFinder() {
             <input
               value={location}
               onChange={e => setLocation(e.target.value)}
-              placeholder="Coimbatore"
+              placeholder="Austin"
               className="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
             />
           </label>
@@ -145,7 +145,7 @@ export function PublicProspectFinder() {
         </button>
 
         <p className="mt-3 text-center text-xs text-slate-500">
-          3 free searches a month · no account, no card
+          3 free searches a month
           {remaining !== null && <> · <strong>{remaining} left</strong></>}
         </p>
       </form>
