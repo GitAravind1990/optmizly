@@ -240,7 +240,7 @@ export function PublicProspectFinder() {
           <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
             <p className="m-0 font-bold text-slate-900">Ready to contact them?</p>
             <p className="mt-1.5 mb-0 text-sm leading-relaxed text-slate-600">
-              These ten are yours — copy them down, they are real. Optmizly Agency adds the part
+              These prospects are yours — copy them down, they are real. Optmizly Agency adds the part
               that takes the time: email addresses and contact pages pulled from each site, the
               full issue list per prospect, CSV export, saved searches so you can track who you
               have pitched, and drafted outreach for each one.
