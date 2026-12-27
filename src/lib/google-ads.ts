@@ -1,12 +1,12 @@
 import { hasAdConsent } from '@/lib/analytics-consent'
 
 /**
- * Google Ads conversion tracking: which ad click led to a free check, and which to an account.
+ * Google Ads conversion tracking: which ad click led to a free check, an account or a paid plan.
  *
  * Same rule as PostHog and Clarity: nothing is requested from Google until the visitor accepts.
  * Every call here is safe before that, or with the env vars unset, and does nothing.
  */
-export type AdConversion = 'signup' | 'free_tool'
+export type AdConversion = 'signup' | 'free_tool' | 'subscription'
 
 /** Checked rather than trusted, so a mistyped env var means "off" instead of a tag that loads
  *  and reports to nobody. The id is `AW-` and digits; a label is the part after the slash. */
@@ -26,6 +26,7 @@ const ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID
 const LABELS: Record<AdConversion, string | undefined> = {
   signup: process.env.NEXT_PUBLIC_GOOGLE_ADS_SIGNUP_LABEL,
   free_tool: process.env.NEXT_PUBLIC_GOOGLE_ADS_FREE_TOOL_LABEL,
+  subscription: process.env.NEXT_PUBLIC_GOOGLE_ADS_SUBSCRIPTION_LABEL,
 }
 
 type AdsWindow = Window & { dataLayer?: unknown[] }
@@ -71,10 +72,11 @@ export function startGoogleAds(): boolean {
   return true
 }
 
-/** Reports a conversion. No name, email or account id is sent, only that it happened. */
-export function trackAdConversion(kind: AdConversion): boolean {
+/** Reports a conversion. No name, email or account id is sent, only that it happened and, for a
+ *  paid plan, its price. */
+export function trackAdConversion(kind: AdConversion, usd?: number): boolean {
   const target = conversionTarget(ADS_ID, LABELS[kind])
   if (!target || !startGoogleAds()) return false
-  gtag('event', 'conversion', { send_to: target })
+  gtag('event', 'conversion', { send_to: target, ...(usd ? { value: usd, currency: 'USD' } : {}) })
   return true
 }

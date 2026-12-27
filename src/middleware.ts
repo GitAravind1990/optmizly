@@ -1,6 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { cleanCheckoutReturn } from '@/lib/checkout-return'
 
 let rateLimiter: ((ip: string) => Promise<{ success: boolean }>) | null = null
 
@@ -96,6 +97,10 @@ function buildCSP(nonce: string): string {
 const isProtectedPage = createRouteMatcher(['/dashboard(.*)'])
 
 export default clerkMiddleware(async (auth, req: NextRequest) => {
+  // First, so no page, script or login redirect ever sees the address with an email in it.
+  const cleaned = cleanCheckoutReturn(req.url)
+  if (cleaned) return NextResponse.redirect(cleaned)
+
   // Before this existed, /dashboard/* rendered for signed-out visitors: the middleware
   // ran Clerk but never asked it to protect anything, and no page had its own guard. No
   // data leaked, since every API returns 401 — but a logged-out visitor could fill in a

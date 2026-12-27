@@ -25,6 +25,7 @@ async function inBrowser(storage: Record<string, string>, search = '') {
   vi.stubEnv('NEXT_PUBLIC_GOOGLE_ADS_ID', 'AW-123456789')
   vi.stubEnv('NEXT_PUBLIC_GOOGLE_ADS_SIGNUP_LABEL', 'SignupLabel')
   vi.stubEnv('NEXT_PUBLIC_GOOGLE_ADS_FREE_TOOL_LABEL', '')
+  vi.stubEnv('NEXT_PUBLIC_GOOGLE_ADS_SUBSCRIPTION_LABEL', 'PaidLabel')
   const scripts: { src?: string }[] = []
   const win = {
     location: { search },
@@ -73,6 +74,14 @@ describe('consent', () => {
     expect(win.dataLayer.map(a => a[0])).toEqual(['consent', 'set', 'js', 'event', 'event'])
     expect(win.dataLayer[0][2]).toMatchObject({ ad_storage: 'granted', ad_personalization: 'denied' })
     expect(win.dataLayer[3][2]).toEqual({ send_to: 'AW-123456789/SignupLabel' })
+  })
+
+  it('sends the price with a paid plan, and nothing that names the buyer', async () => {
+    const { ads, win } = await inBrowser(BOTH)
+    expect(ads.trackAdConversion('subscription', 190)).toBe(true)
+    expect(ads.trackAdConversion('subscription', 0)).toBe(true)
+    expect(win.dataLayer[3][2]).toEqual({ send_to: 'AW-123456789/PaidLabel', value: 190, currency: 'USD' })
+    expect(win.dataLayer[4][2]).toEqual({ send_to: 'AW-123456789/PaidLabel' })
   })
 
   it('skips a conversion whose label is not set', async () => {

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import posthog from 'posthog-js'
 import { SignedIn, SignedOut } from './clerk-provider'
+import { priceToNumber, rememberCheckout } from '@/lib/ad-checkout'
 import { readRef } from '@/lib/referral'
 import { PRICING_FAQ, PRICING_UPDATED } from '@/lib/pricing-faq'
 import { isCouponEligibleProduct, isOfferProduct } from '@/lib/dodo-products'
@@ -195,8 +196,10 @@ function annualSaving(monthly: string, annual: string): string {
   return `$${Math.round(m * 12 - a)}`
 }
 
-function CheckoutButton({ productId, cta, featured, couponEligible, planName, isAnnual, initialCoupon }: {
+function CheckoutButton({ productId, price, cta, featured, couponEligible, planName, isAnnual, initialCoupon }: {
   productId: string
+  /** The price printed on this card, e.g. "$190". */
+  price?: string
   cta: string
   featured: boolean
   /** True for the two agency annual products, the only ones a code may be used on. */
@@ -250,7 +253,11 @@ function CheckoutButton({ productId, cta, featured, couponEligible, planName, is
         }),
       })
       const data = await res.json()
-      if (data.url) { window.location.href = data.url; return }
+      if (data.url) {
+        if (data.checkout) rememberCheckout({ ...data.checkout, value: priceToNumber(price) })
+        window.location.href = data.url
+        return
+      }
       // Previously this branch did nothing at all: a rejected checkout left the button idle
       // with no explanation. It matters more now, because refusing a code is a 400 with a
       // message the buyer needs to read.
@@ -677,6 +684,7 @@ export function PagePricing({
                 {(isAnnual ? p.annualProductId : p.checkoutProductId) ? (
                   <CheckoutButton
                     productId={(isAnnual ? p.annualProductId : p.checkoutProductId)!}
+                    price={isAnnual ? p.annualPrice : p.price}
                     cta={p.cta}
                     featured={p.featured ?? false}
                     couponEligible={isCouponEligibleProduct(isAnnual ? p.annualProductId : p.checkoutProductId)}
