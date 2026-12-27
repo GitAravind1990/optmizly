@@ -2,22 +2,21 @@
 
 import { useEffect, useState } from 'react'
 import { useUser } from '@clerk/nextjs'
-import { clearPendingCheckout, isNewPaidSubscription, readPendingCheckout } from '@/lib/ad-checkout'
+import { NEW_ACCOUNT_MS, clearPendingCheckout, isNewPaidSubscription, readPendingCheckout } from '@/lib/ad-checkout'
 import { onConsentChange } from '@/lib/analytics-consent'
 import { startGoogleAds, trackAdConversion } from '@/lib/google-ads'
+import { startMetaPixel } from '@/lib/meta-pixel'
 
-/** Loads the Google Ads tag once the visitor accepts cookies, on whichever page that happens. */
+/** Loads the Google Ads and Meta tags once the visitor accepts cookies, on whichever page that
+ *  happens. */
 export function GoogleAds() {
   useEffect(() => {
-    startGoogleAds()
-    return onConsentChange(() => { startGoogleAds() })
+    const start = () => { startGoogleAds(); startMetaPixel() }
+    start()
+    return onConsentChange(start)
   }, [])
   return null
 }
-
-/** Long enough to cover email verification and a slow redirect, short enough that an existing
- *  customer signing in on a new device is never counted as a new account. */
-const NEW_ACCOUNT_MS = 15 * 60 * 1000
 
 /** Reports a new account, once. Needs Clerk context, so it is mounted only where Clerk is. */
 export function AdSignupConversion() {

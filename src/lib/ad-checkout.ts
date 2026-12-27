@@ -10,6 +10,11 @@ import { hasAdConsent } from '@/lib/analytics-consent'
  * Browser-only, so a buyer who pays and never opens the dashboard here again is not counted.
  */
 const KEY = 'gads_checkout'
+
+/** Long enough to cover email verification and a slow redirect, short enough that an existing
+ *  customer signing in on a new device is never counted as a new account. */
+export const NEW_ACCOUNT_MS = 15 * 60 * 1000
+
 const MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000
 
 export type PendingCheckout = {

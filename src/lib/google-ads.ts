@@ -1,4 +1,5 @@
 import { hasAdConsent, hasRemarketingConsent } from '@/lib/analytics-consent'
+import { trackMetaConversion } from '@/lib/meta-pixel'
 
 /**
  * Google Ads conversion tracking: which ad click led to a free check, an account or a paid plan.
@@ -117,9 +118,16 @@ function pushEvent(event: Record<string, unknown>): void {
   ;(w.dataLayer = w.dataLayer || []).push(event)
 }
 
-/** Reports a conversion. No name, email or account id is sent, only that it happened and, for a
- *  paid plan, its price. */
+/** Reports a conversion to every ad platform that is set up and agreed to. No name, email or
+ *  account id is sent, only that it happened and, for a paid plan, its price. True when at least
+ *  one took it, so a caller that marks it as sent does not send it twice. */
 export function trackAdConversion(kind: AdConversion, usd?: number): boolean {
+  const google = trackGoogleConversion(kind, usd)
+  const meta = trackMetaConversion(kind, usd)
+  return google || meta
+}
+
+function trackGoogleConversion(kind: AdConversion, usd?: number): boolean {
   const target = conversionTarget(ADS_ID, LABELS[kind])
   if (!target || !startGoogleAds()) return false
   const price = usd ? { value: usd, currency: 'USD' } : {}

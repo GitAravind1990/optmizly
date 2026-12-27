@@ -10,6 +10,7 @@ it('asks again only when an earlier yes covered less than the banner does now', 
   }
   expect(asks({})).toBe(true)
   expect(asks({ cookie_consent: 'accepted', cookie_consent_ads: 'accepted' })).toBe(true)
-  expect(asks({ cookie_consent: 'accepted', cookie_consent_remarketing: 'accepted' })).toBe(false)
+  expect(asks({ cookie_consent: 'accepted', cookie_consent_remarketing: 'accepted' })).toBe(true)
+  expect(asks({ cookie_consent: 'accepted', cookie_consent_meta: 'accepted' })).toBe(false)
   expect(asks({ cookie_consent: 'declined' })).toBe(false)
 })

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
-  ADS_CONSENT_KEY, CONSENT_EVENT, CONSENT_KEY, REMARKETING_CONSENT_KEY, needsConsentAnswer,
+  ADS_CONSENT_KEY, CONSENT_EVENT, CONSENT_KEY, META_CONSENT_KEY, REMARKETING_CONSENT_KEY, needsConsentAnswer,
 } from '@/lib/analytics-consent'
 
 const sans = "'Switzer', -apple-system, BlinkMacSystemFont, system-ui, sans-serif"
@@ -37,6 +37,7 @@ export function CookieBanner() {
       localStorage.setItem(CONSENT_KEY, value)
       localStorage.setItem(ADS_CONSENT_KEY, value)
       localStorage.setItem(REMARKETING_CONSENT_KEY, value)
+      localStorage.setItem(META_CONSENT_KEY, value)
     } catch {
       // Nothing to persist to; the choice still applies to this page view.
     }
