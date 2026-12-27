@@ -121,7 +121,7 @@ every cron callable by anyone), `ENCRYPTION_KEY` (Search Console token storage),
 `NEXT_PUBLIC_CLARITY_ID` (Microsoft Clarity; unset = not loaded, and it runs only on accepted
 cookies), `NEXT_PUBLIC_GOOGLE_ADS_ID` with `NEXT_PUBLIC_GOOGLE_ADS_SIGNUP_LABEL`,
 `NEXT_PUBLIC_GOOGLE_ADS_FREE_TOOL_LABEL` and `NEXT_PUBLIC_GOOGLE_ADS_SUBSCRIPTION_LABEL` (ad conversion tracking; unset = not loaded, same consent
-rule), `ADMIN_EMAIL`.
+rule), `NEXT_PUBLIC_GTM_ID` (Tag Manager, loaded beside it), `ADMIN_EMAIL`.
 
 ### 3. Set up the database
 

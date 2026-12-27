@@ -15,6 +15,12 @@ export function parseAdsId(raw: string | undefined): string | null {
   return /^AW-\d{6,15}$/.test(id) ? id : null
 }
 
+/** A Tag Manager container id, `GTM-` and capitals or digits. */
+export function parseGtmId(raw: string | undefined): string | null {
+  const id = raw?.trim() ?? ''
+  return /^GTM-[A-Z0-9]{4,12}$/.test(id) ? id : null
+}
+
 export function conversionTarget(rawId: string | undefined, rawLabel: string | undefined): string | null {
   const id = parseAdsId(rawId)
   const label = rawLabel?.trim() ?? ''
@@ -23,10 +29,18 @@ export function conversionTarget(rawId: string | undefined, rawLabel: string | u
 
 // Written out in full: Next inlines NEXT_PUBLIC_* only where the whole name appears.
 const ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID
 const LABELS: Record<AdConversion, string | undefined> = {
   signup: process.env.NEXT_PUBLIC_GOOGLE_ADS_SIGNUP_LABEL,
   free_tool: process.env.NEXT_PUBLIC_GOOGLE_ADS_FREE_TOOL_LABEL,
   subscription: process.env.NEXT_PUBLIC_GOOGLE_ADS_SUBSCRIPTION_LABEL,
+}
+
+/** What Tag Manager triggers listen for. Renaming one here silently stops the tag that uses it. */
+const GTM_EVENTS: Record<AdConversion, string> = {
+  signup: 'optmizly_signup',
+  free_tool: 'optmizly_free_check',
+  subscription: 'optmizly_subscription',
 }
 
 type AdsWindow = Window & { dataLayer?: unknown[] }
@@ -65,11 +79,29 @@ export function startGoogleAds(): boolean {
   // id it is loaded with. Adding one back alongside gtm.js is an install Google does not support.
   gtag('js', new Date())
 
+  loadContainer(id)
+
+  // Tag Manager shares the consent settings above, so a tag added there obeys the same answer.
+  // The Ads conversions are NOT repeated in it: sent from both places, each would count twice.
+  // Any tag added there that sends data to a new company is a /privacy change.
+  const gtm = parseGtmId(GTM_ID)
+  if (gtm) {
+    pushEvent({ 'gtm.start': Date.now(), event: 'gtm.js' })
+    loadContainer(gtm)
+  }
+  return true
+}
+
+function loadContainer(id: string): void {
   const script = document.createElement('script')
   script.async = true
   script.src = `https://www.googletagmanager.com/gtm.js?id=${id}`
   document.head.appendChild(script)
-  return true
+}
+
+function pushEvent(event: Record<string, unknown>): void {
+  const w = window as AdsWindow
+  ;(w.dataLayer = w.dataLayer || []).push(event)
 }
 
 /** Reports a conversion. No name, email or account id is sent, only that it happened and, for a
@@ -77,6 +109,8 @@ export function startGoogleAds(): boolean {
 export function trackAdConversion(kind: AdConversion, usd?: number): boolean {
   const target = conversionTarget(ADS_ID, LABELS[kind])
   if (!target || !startGoogleAds()) return false
-  gtag('event', 'conversion', { send_to: target, ...(usd ? { value: usd, currency: 'USD' } : {}) })
+  const price = usd ? { value: usd, currency: 'USD' } : {}
+  gtag('event', 'conversion', { send_to: target, ...price })
+  if (parseGtmId(GTM_ID)) pushEvent({ event: GTM_EVENTS[kind], ...price })
   return true
 }
