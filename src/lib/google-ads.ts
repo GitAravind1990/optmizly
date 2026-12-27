@@ -1,4 +1,4 @@
-import { hasAdConsent } from '@/lib/analytics-consent'
+import { hasAdConsent, hasRemarketingConsent } from '@/lib/analytics-consent'
 
 /**
  * Google Ads conversion tracking: which ad click led to a free check, an account or a paid plan.
@@ -46,6 +46,7 @@ const GTM_EVENTS: Record<AdConversion, string> = {
 type AdsWindow = Window & { dataLayer?: unknown[] }
 
 let started = false
+let remarketing = false
 
 // The tag reads real `arguments` objects from the queue and ignores plain arrays, so this
 // cannot collect its parameters the usual way.
@@ -57,7 +58,9 @@ const gtag: (...args: unknown[]) => void = function () {
 
 /** Loads the Google tag, once, and only with consent. Returns whether it is running. */
 export function startGoogleAds(): boolean {
-  if (typeof window === 'undefined' || !hasAdConsent()) return false
+  if (typeof window === 'undefined') return false
+  if (started) syncRemarketing()
+  if (!hasAdConsent()) return false
   if (started) return true
   const id = parseAdsId(ADS_ID)
   if (!id) return false
@@ -66,15 +69,16 @@ export function startGoogleAds(): boolean {
   if (new URLSearchParams(window.location.search).has('url')) return false
   started = true
 
-  // Measurement only. ad_personalization stays denied, so visitors are not put on
-  // remarketing lists; changing that is a /privacy change, not just a code change.
+  // ad_personalization is what puts a visitor on our remarketing list. It needs its own yes:
+  // someone who accepted the older banner is measured, not listed, until they answer again.
+  remarketing = hasRemarketingConsent()
   gtag('consent', 'default', {
     ad_storage: 'granted',
     ad_user_data: 'granted',
-    ad_personalization: 'denied',
+    ad_personalization: remarketing ? 'granted' : 'denied',
     analytics_storage: 'denied',
   })
-  gtag('set', { allow_ad_personalization_signals: false })
+  gtag('set', { allow_ad_personalization_signals: remarketing })
   // No gtag('config'): Google's snippet dropped it in 2026, and gtm.js configures itself from the
   // id it is loaded with. Adding one back alongside gtm.js is an install Google does not support.
   gtag('js', new Date())
@@ -90,6 +94,15 @@ export function startGoogleAds(): boolean {
     loadContainer(gtm)
   }
   return true
+}
+
+/** Follows a changed answer while the tag is running, in both directions. */
+function syncRemarketing(): void {
+  const now = hasRemarketingConsent()
+  if (now === remarketing) return
+  remarketing = now
+  gtag('consent', 'update', { ad_personalization: now ? 'granted' : 'denied' })
+  gtag('set', { allow_ad_personalization_signals: now })
 }
 
 function loadContainer(id: string): void {

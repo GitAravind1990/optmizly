@@ -61,6 +61,25 @@ describe('consent', () => {
     }
   })
 
+  it('lists a visitor for remarketing only after the banner that asks for it', async () => {
+    const yes = await inBrowser({ ...BOTH, cookie_consent_remarketing: 'accepted' })
+    yes.ads.startGoogleAds()
+    expect(yes.win.dataLayer[0][2]).toMatchObject({ ad_personalization: 'granted' })
+    expect(yes.win.dataLayer[1][1]).toEqual({ allow_ad_personalization_signals: true })
+
+    // Accepted the older banner: measured as before, not listed, until they answer again.
+    const storage: Record<string, string> = { ...BOTH }
+    const { ads, win } = await inBrowser(storage)
+    ads.startGoogleAds()
+    expect(win.dataLayer[0][2]).toMatchObject({ ad_personalization: 'denied' })
+    storage.cookie_consent_remarketing = 'accepted'
+    ads.startGoogleAds()
+    expect(Array.from(win.dataLayer[3])).toEqual(['consent', 'update', { ad_personalization: 'granted' }])
+    Object.keys(storage).forEach(k => { storage[k] = 'declined' })
+    expect(ads.startGoogleAds()).toBe(false)
+    expect(Array.from(win.dataLayer[5])).toEqual(['consent', 'update', { ad_personalization: 'denied' }])
+  })
+
   it('stays off on a page carrying an audited address', async () => {
     const { ads, scripts } = await inBrowser(BOTH, '?url=https%3A%2F%2Fsecret.example')
     expect(ads.startGoogleAds()).toBe(false)
