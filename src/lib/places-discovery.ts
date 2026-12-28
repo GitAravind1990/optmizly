@@ -27,6 +27,21 @@ import {
   PLACES_DAILY_REQUEST_BUDGET,
 } from '@/lib/vendor-budget'
 
+/**
+ * Google refused or never answered, so we do not know what businesses exist.
+ *
+ * Separate from an empty result because the two used to look identical. The Google Cloud
+ * free trial ended in December 2026, every request came back 403 PERMISSION_DENIED, and the
+ * public tool told visitors there were no dentists in Austin. Nothing alerted, because
+ * returning [] made a total outage read as a quiet market.
+ */
+export class PlacesUnavailableError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'PlacesUnavailableError'
+  }
+}
+
 const PLACES_ENDPOINT = 'https://places.googleapis.com/v1/places:searchText'
 
 const FIELD_MASK = [
@@ -94,15 +109,13 @@ interface PlacesResponse {
 /**
  * Up to `limit` businesses for "<industry> in <location>".
  *
- * Returns [] rather than throwing on any upstream problem: a search that finds nothing is a
- * result the UI can show, where a thrown error takes the whole tool down for what is often a
- * typo in the location.
+ * Returns [] only when Google answered and had nothing, which is a result the UI can show.
  *
- * **One exception: it throws `VendorBudgetExceededError`** when the system-wide daily Places
- * ceiling is reached before any page succeeds. That is not an upstream problem but our own
- * deliberate refusal to spend, and returning [] for it would tell the user their market has
- * no businesses in it — a false statement the tool would then charge them for. If the
- * ceiling is hit *after* the first page, partial results are returned instead.
+ * Throws when we never got an answer, because [] would tell the user their market has no
+ * businesses in it — a false statement the tool would then charge them for:
+ *   - `VendorBudgetExceededError`: our own daily Places ceiling was reached.
+ *   - `PlacesUnavailableError`: no key, or Google refused or did not respond.
+ * If either happens *after* the first page, partial results are returned instead.
  */
 export async function discoverBusinesses(
   industry: string,
@@ -112,7 +125,7 @@ export async function discoverBusinesses(
   const key = placesKey()
   if (!key) {
     console.error('[places-discovery] no Places API key configured')
-    return []
+    throw new PlacesUnavailableError('no Places API key configured')
   }
 
   // 60 is three full pages, the practical ceiling for one query. The caller asks for the
@@ -196,13 +209,12 @@ export async function discoverBusinesses(
     // pagination existed, so a search still returns its first page of results.
     //
     // This branch is not hypothetical: the first attempt at paging sent `maxResultCount`
-    // together with a `nextPageToken` field mask, the endpoint rejected it, and because
-    // discovery returning [] makes the route exit early with "no prospects found", the
-    // tool reported an empty market rather than an error. One page is a worse result than
-    // three; zero pages looks like a broken product.
+    // together with a `nextPageToken` field mask and the endpoint rejected it. One page is a
+    // worse result than three, and still a real one.
     console.error('[places-discovery] paginated request rejected, falling back to single page')
     const legacy = await page(FIELD_MASK, { maxResultCount: 20 })
-    raw.push(...(legacy?.places ?? []))
+    if (!legacy) throw new PlacesUnavailableError('Google Places refused or did not answer')
+    raw.push(...(legacy.places ?? []))
   }
 
   const seenDomains = new Set<string>()
@@ -235,6 +247,34 @@ export async function discoverBusinesses(
   }
 
   return selectSpread(pool, capped)
+}
+
+/**
+ * Proves Google still answers a search with our key, or throws saying why not.
+ *
+ * Asks for `places.id` alone, which bills as Text Search Essentials (IDs Only) — free and
+ * unlimited — so the health check can run a real search without spending anything, and
+ * without touching the daily ceiling that protects paid requests.
+ */
+export async function probePlaces(): Promise<string> {
+  const key = placesKey()
+  if (!key) throw new PlacesUnavailableError('no Places API key configured')
+
+  const res = await fetch(PLACES_ENDPOINT, {
+    method: 'POST',
+    cache: 'no-store',
+    headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key, 'X-Goog-FieldMask': 'places.id' },
+    body: JSON.stringify({ textQuery: 'dentists in Austin, Texas', languageCode: 'en', pageSize: 1 }),
+  })
+  const data: PlacesResponse | null = await res.json().catch(() => null)
+  if (!res.ok) {
+    throw new PlacesUnavailableError(
+      `HTTP ${res.status} ${data?.error?.status ?? ''}: ${data?.error?.message ?? 'no message'}. ` +
+      'SEO Client Finder is down. Check billing and the key in Google Cloud',
+    )
+  }
+  if (!data?.places?.length) throw new PlacesUnavailableError('Google answered but found no dentists in Austin')
+  return 'search answered'
 }
 
 /**

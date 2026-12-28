@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server'
 import { apiError, apiSuccess } from '@/lib/api'
 import { AuthError } from '@/lib/auth'
 import { consumeMonthlyIpQuota } from '@/lib/public-rate-limit'
-import { discoverBusinesses } from '@/lib/places-discovery'
+import { discoverBusinesses, PlacesUnavailableError } from '@/lib/places-discovery'
 import { VendorBudgetExceededError } from '@/lib/vendor-budget'
 import { spreadOrder, runBatch, type Prospect } from '@/lib/client-finder-scan'
 
@@ -15,21 +15,18 @@ const FREE_MONTHLY_SEARCHES = 3
 /**
  * Businesses checked per free search, and the cap on prospects returned.
  *
- * Cut from 10 to 6 for wall time: a live run took 12.2s, which is a long wait on a public
- * page someone arrived at out of curiosity. Six is also exactly one wave at the
- * concurrency below, where 10 was two — the second wave is what the time was going into.
+ * Six for a while, to save a few seconds of waiting, on the belief that about 40% of sites
+ * qualify. They do not: the paid scan measured 18%, and three live searches on 2026-12-28
+ * agreed, 3 of 18. At that rate six sites come back empty about 30% of the time and twelve
+ * about 9%. An empty answer loses the visitor for certain; a slower one only might.
  *
- * The trade is real and worth stating: fewer checked means fewer shown. Roughly 40% of
- * sites qualify, so six businesses is typically two or three prospects rather than four.
- * The page reports found-out-of-checked so that reads as a real answer rather than a thin
- * one — plenty of sites are simply fine.
+ * Costs nothing extra at Google: the pool is already fetched, this only reads more of it.
  */
-const FREE_RESULT_COUNT = 6
+const FREE_RESULT_COUNT = 12
 
 /**
- * One wave, not two. The paid scan uses 5 because it runs ten sites and a sixth socket
- * buys it nothing; here 6 is the whole batch, so matching them removes an entire round
- * trip from the critical path.
+ * Two waves of six. Twelve at once would be one, at the price of twice the open sockets and
+ * page bodies in memory on a small function, which is what the paid scan's 5 guards against.
  */
 const FREE_CONCURRENCY = 6
 
@@ -59,7 +56,7 @@ const FREE_POOL = 20
 /**
  * The free, no-account prospect finder.
  *
- * Gives away the finding and withholds the reaching: a visitor sees ten real businesses
+ * Gives away the finding and withholds the reaching: a visitor sees real businesses
  * with real opportunity scores and real issues, and cannot email any of them. That is the
  * line the paid tool sits on — contact extraction, export, saved searches and outreach
  * drafts are what an agency actually pays for, and none of them are here.
@@ -107,6 +104,15 @@ export async function POST(req: NextRequest) {
           industry,
           location,
         })
+      }
+      if (e instanceof PlacesUnavailableError) {
+        // An error status, unlike the ceiling above: nothing here is the visitor's to act on
+        // but trying later, and a 200 would count this as a completed run in the ad tracking.
+        await refund?.().catch(() => {})
+        throw new AuthError(
+          503,
+          'Live business data from Google is temporarily unavailable. Please try again later. This search has not been counted against your free searches.',
+        )
       }
       throw e
     }

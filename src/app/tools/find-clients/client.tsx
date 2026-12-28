@@ -264,9 +264,12 @@ export function PublicProspectFinder() {
         </div>
       )}
 
+      {/* Businesses were found and checked; none had enough wrong to pitch. "Nothing matched"
+          was the old wording and it was false. */}
       {prospects && prospects.length === 0 && !notice && (
         <p className="mt-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
-          Nothing matched that search. Try a broader industry, or a larger nearby city.
+          {scanned ? `We checked ${scanned} businesses and did not find enough fixable website problems to pitch. ` : ''}
+          Try another kind of business, or a nearby city.
         </p>
       )}
     </div>

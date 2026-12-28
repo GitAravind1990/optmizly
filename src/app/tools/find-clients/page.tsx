@@ -57,7 +57,7 @@ const SCHEMA = {
           name: 'Is it really free?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Yes. You get three free searches a month. Each search checks six local businesses and shows you the ones with fixable SEO problems — often two or three of the six, since plenty of sites are already fine. Contact details, CSV export, saved searches and drafted outreach are part of the paid Agency plan.',
+            text: 'Yes. You get three free searches a month. Each search checks up to 12 local businesses and shows you the ones with fixable SEO problems — often one to three of them, since plenty of sites are already fine. Contact details, CSV export, saved searches and drafted outreach are part of the paid Agency plan.',
           },
         },
         {

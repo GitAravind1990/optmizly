@@ -5,7 +5,7 @@ import { requireToolAccess, AuthError } from '@/lib/auth'
 import { apiError, apiSuccess } from '@/lib/api'
 import { captureServerException } from '@/lib/posthog-server'
 import { consumeDailyUsage, refundDailyUsage } from '@/lib/daily-usage'
-import { discoverBusinesses } from '@/lib/places-discovery'
+import { discoverBusinesses, PlacesUnavailableError } from '@/lib/places-discovery'
 import { VendorBudgetExceededError } from '@/lib/vendor-budget'
 import {
   spreadOrder, runBatch,
@@ -134,6 +134,13 @@ export async function POST(req: NextRequest) {
             },
           },
         })
+      }
+      if (e instanceof PlacesUnavailableError) {
+        await refundDailyUsage(user.userId, 'client-finder').catch(() => {})
+        throw new AuthError(
+          503,
+          'Live business data from Google is temporarily unavailable. Please try again later. This search has not been counted against your allowance.',
+        )
       }
       throw e
     }

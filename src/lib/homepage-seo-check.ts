@@ -467,8 +467,13 @@ export function analyzeHomepage(html: string, finalUrl: string): { findings: SEO
       'Aim for 140-160 characters.')
   }
 
-  // Headings
-  const headings = [...html.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi)]
+  // Headings. Counted on what is on the page, not on markup parked in scripts, templates or
+  // comments: a real site with one H1 was reported as "3 H1 headings", which is a claim an
+  // agency would have repeated to the business.
+  const visibleHtml = html
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(script|style|template|noscript)\b[\s\S]*?<\/\1>/gi, ' ')
+  const headings = [...visibleHtml.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi)]
     .map(m => ({ level: Number(m[1]), text: stripToText(m[2]) }))
   const h1Count = headings.filter(h => h.level === 1).length
 
