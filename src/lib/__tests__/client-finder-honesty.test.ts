@@ -16,7 +16,7 @@ vi.mock('@/lib/vendor-budget', async orig => ({
 }))
 vi.mock('@/lib/homepage-seo-check', async orig => ({
   ...(await orig<object>()),
-  fetchHomepage: vi.fn(async (url: string) => ({ html: '<p>hi</p>', finalUrl: url })),
+  fetchHomepage: vi.fn(async (url: string) => ({ html: '<p>hi</p>', finalUrl: url, status: 200, truncated: false })),
 }))
 
 import { POST } from '@/app/api/public/prospect-finder/route'

@@ -22,6 +22,7 @@ import http from 'http'
 import zlib from 'zlib'
 import https from 'https'
 import { validateUrl, safeLookup } from './ssrf-guard'
+import type { OpportunityCheck } from './opportunity-score'
 
 const UA = 'Mozilla/5.0 (compatible; Optmizly-ClientFinder/1.0; +https://optmizly.com)'
 
@@ -72,6 +73,8 @@ export interface HomepageFetch {
   finalUrl: string
   html: string
   status: number
+  /** The body was cut short, by the size cap or the deadline. What is missing was not seen. */
+  truncated: boolean
 }
 
 /** How one guarded request should behave. The SSRF handling is not optional and is not
@@ -107,6 +110,7 @@ function requestOnce(target: string, deadline: number, opts: GuardedOptions): Pr
   location: string | null
   contentType: string
   body: string | null
+  truncated?: boolean
 } | null> {
   return new Promise(resolve => {
     let settled = false
@@ -192,16 +196,17 @@ function requestOnce(target: string, deadline: number, opts: GuardedOptions): Pr
           total += chunk.length
           chunks.push(chunk)
           // Stop at the cap rather than buffering everything and measuring afterwards —
-          // the point of a cap is to not hold the bytes. A truncated homepage still
-          // analyses fine: everything measured below lives near the top of the document.
+          // the point of a cap is to not hold the bytes. The head is always inside it; the
+          // body may not be, so the result is marked truncated. A 4.4MB law-firm homepage
+          // with 1,400 words was reported as "very thin content" before that mark existed.
           if (total >= maxBytes) stop()
         })
         stream.on('end', () => finish({ status, location: null, contentType, body: collected() }))
         // Fires instead of 'end' when the cap, the deadline or a decompression failure cut
         // the stream short. What was read is still worth analysing.
-        stream.on('close', () => finish(collected() ? { status, location: null, contentType, body: collected() } : null))
-        stream.on('error', () => { stop(); finish(collected() ? { status, location: null, contentType, body: collected() } : null) })
-        if (stream !== res) res.on('error', () => finish(collected() ? { status, location: null, contentType, body: collected() } : null))
+        stream.on('close', () => finish(collected() ? { status, location: null, contentType, body: collected(), truncated: true } : null))
+        stream.on('error', () => { stop(); finish(collected() ? { status, location: null, contentType, body: collected(), truncated: true } : null) })
+        if (stream !== res) res.on('error', () => finish(collected() ? { status, location: null, contentType, body: collected(), truncated: true } : null))
       }
     )
 
@@ -252,7 +257,7 @@ export async function fetchHomepage(
   timeoutMs?: number,
 ): Promise<HomepageFetch | null> {
   const res = await fetchGuarded(url, { requireHtml: true, ...(timeoutMs ? { timeoutMs } : {}) })
-  return res ? { finalUrl: res.finalUrl, html: res.body, status: res.status } : null
+  return res ? { finalUrl: res.finalUrl, html: res.body, status: res.status, truncated: res.truncated } : null
 }
 
 /**
@@ -269,6 +274,7 @@ export async function fetchGuarded(url: string, options: GuardedOptions = {}): P
   body: string
   contentType: string
   status: number
+  truncated: boolean
 } | null> {
   const deadline = Date.now() + (options.timeoutMs ?? FETCH_TIMEOUT_MS)
   let current = url
@@ -297,7 +303,7 @@ export async function fetchGuarded(url: string, options: GuardedOptions = {}): P
     }
 
     if (res.body === null) return null
-    return { finalUrl: current, body: res.body, contentType: res.contentType, status: res.status }
+    return { finalUrl: current, body: res.body, contentType: res.contentType, status: res.status, truncated: res.truncated ?? false }
   }
 
   return null   // too many redirects
@@ -588,5 +594,77 @@ export function analyzeHomepage(html: string, finalUrl: string): { findings: SEO
       schemaPresent, schemaTypes,
       canonicalPresent, viewportPresent, internalLinkCount,
     },
+  }
+}
+
+// ─── What could not be read ───────────────────────────────────────────────────
+
+/**
+ * Whether the HTML we hold is the page a person sees.
+ *
+ *   read       it is
+ *   script     the server sent a near-empty page and JavaScript fills it in. We do not run
+ *              scripts, so nothing about the finished page is known
+ *   truncated  the page was too large or too slow, and the rest was never read
+ */
+export type BodyState = 'read' | 'script' | 'truncated'
+
+/** Fewer words than this in the body, beside a script, is a page waiting to be built. */
+const SHELL_WORDS = 20
+
+export function bodyState(page: Pick<HomepageFetch, 'html' | 'truncated'>): BodyState {
+  if (page.truncated) return 'truncated'
+  // The head goes first: its <title> is text too, and would hide an empty body.
+  const text = stripToText(page.html.replace(/<head\b[\s\S]*?<\/head>/i, ' '))
+  const words = text ? text.split(/\s+/).length : 0
+  return words < SHELL_WORDS && /<script\b/i.test(page.html) ? 'script' : 'read'
+}
+
+const BODY_CATEGORIES = ['Structure', 'Content', 'Accessibility', 'Structured data']
+const BODY_CHECKS: OpportunityCheck[] = ['h1', 'headings', 'imageAlt', 'schema', 'internalLinks']
+
+/**
+ * analyzeHomepage for a prospect list: only claims that hold for the finished page.
+ *
+ * The readiness audit deliberately does not use this. It asks what a crawler that runs no
+ * scripts receives, where an empty page is the right answer. An agency repeats these findings
+ * to a business owner looking at the page in a browser, where "no H1" on a page with an H1
+ * ends the conversation. A med spa with 810 words and a heading was reported as having
+ * neither.
+ */
+export function assessProspect(page: HomepageFetch): {
+  findings: SEOFinding[]
+  signals: SEOSignals
+  /** Checks that could not be made, and so must not count towards the score. */
+  unassessed: OpportunityCheck[]
+} {
+  const { findings, signals } = analyzeHomepage(page.html, page.finalUrl)
+  const state = bodyState(page)
+  if (state === 'read') return { findings, signals, unassessed: [] }
+
+  if (state === 'truncated') {
+    return {
+      findings: findings.filter(f => !BODY_CATEGORIES.includes(f.category)),
+      signals,
+      unassessed: [...BODY_CHECKS, 'content'],
+    }
+  }
+
+  // Scripts often write the title, description and canonical as well, so those go too. The
+  // emptiness itself is measured and real, and stays in the score as the content check.
+  return {
+    findings: [
+      {
+        category: 'Content',
+        severity: 'high',
+        title: 'Page is empty until scripts run',
+        description:
+          'The server sends almost no text; JavaScript adds it in the browser. Google can usually run the scripts, but many AI crawlers do not and see a blank page. Other checks on the page content were not possible.',
+        recommendation: 'Serve the page content in the HTML, with server-side rendering or static pages.',
+      },
+      ...findings.filter(f => ![...BODY_CATEGORIES, 'On-page', 'Technical'].includes(f.category)),
+    ],
+    signals,
+    unassessed: [...BODY_CHECKS, 'title', 'metaDescription', 'canonical'],
   }
 }

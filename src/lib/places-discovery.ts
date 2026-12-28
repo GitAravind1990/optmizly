@@ -20,6 +20,7 @@ export interface DiscoveredBusiness {
   hasWebsite: boolean
 }
 
+import { isThirdPartySite } from '@/lib/prospect-site'
 import {
   reserveVendorRequests,
   VendorBudgetExceededError,
@@ -225,7 +226,8 @@ export async function discoverBusinesses(
     const name = p.displayName?.text?.trim()
     if (!name || !p.id) continue
 
-    const domain = domainOf(p.websiteUri)
+    // Two businesses that both list a Facebook page are not one prospect.
+    const domain = isThirdPartySite(p.websiteUri) ? null : domainOf(p.websiteUri)
     const normalized = normalizeName(name)
 
     // Domain first: two listings sharing a site are one prospect however they are named.
