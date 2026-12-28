@@ -27,11 +27,12 @@ const REPORT_URI = '/api/csp-report'
 
 // Google's own list for Ads conversion tags. Added only when the tag is configured, so the
 // policy is not widened for nothing. CSP cannot wildcard a TLD, and the image beacon can go to
-// the visitor's local Google domain: add one here if /api/csp-report shows it being blocked.
+// the visitor's local Google domain. Listed: India, and the countries the ads run in. Add one
+// when a campaign targets a new country, or if /api/csp-report shows it being blocked.
 const GOOGLE_ADS = !!process.env.NEXT_PUBLIC_GOOGLE_ADS_ID
 const ADS_SCRIPT = GOOGLE_ADS ? ' https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com' : ''
 const ADS_BEACON = GOOGLE_ADS
-  ? ' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://ad.doubleclick.net https://www.google.com https://google.com https://www.google.co.in'
+  ? ' https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://ad.doubleclick.net https://www.google.com https://google.com https://www.google.co.in https://www.google.co.uk https://www.google.ca https://www.google.com.au'
   : ''
 const ADS_FRAME = GOOGLE_ADS ? ' https://www.googletagmanager.com' : ''
 
