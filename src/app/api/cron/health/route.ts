@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { callLLM } from '@/lib/llm'
 import { getDomainAuthority } from '@/lib/domain-authority'
+import { probePlaces } from '@/lib/places-discovery'
 import { sendHealthAlertEmail } from '@/lib/email'
 import { cronAuthFailure, recordCronRun } from '@/lib/cron'
 
@@ -252,6 +253,15 @@ const checkPageSpeed = () =>
     return `key accepted (HTTP ${res.status} on a deliberately invalid url)`
   })
 
+/**
+ * Google Places: that a real search still answers.
+ *
+ * A separate key from PageSpeed above, and one that needs live billing. When the Google Cloud
+ * free trial ended in December 2026 PageSpeed kept passing here while every Client Finder
+ * search was refused, days before ads were due to send people to it.
+ */
+const checkPlaces = () => run('places', probePlaces)
+
 // ─── Route ────────────────────────────────────────────────────────────────────
 
 export async function GET(req: NextRequest) {
@@ -261,8 +271,8 @@ export async function GET(req: NextRequest) {
   const started = Date.now()
 
   // Parallel, and each already catches its own failure — one dead provider must not hide
-  // the state of the other five, which is exactly what a sequential run would do.
-  const all = [checkDatabase, checkLLM, checkDataForSEO, checkAuthority, checkRedis, checkPageSpeed]
+  // the state of the others, which is exactly what a sequential run would do.
+  const all = [checkDatabase, checkLLM, checkDataForSEO, checkAuthority, checkRedis, checkPageSpeed, checkPlaces]
   const first = await Promise.all(all.map(c => c()))
 
   // One retry for whatever failed, after a pause, before anything is alerted.

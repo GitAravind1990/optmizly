@@ -4,6 +4,7 @@ import { AUTHORS, authorPath } from '@/lib/authors'
 import { PRICING_UPDATED } from '@/lib/pricing-faq'
 import { EXTENSION_PRIVACY_UPDATED } from '@/lib/legal'
 import { METHODOLOGY_UPDATED } from '@/lib/content-score'
+import { AIV_TOOL_UPDATED } from '@/lib/free-ai-visibility'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://optmizly.com'
 
@@ -70,7 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // just under the homepage rather than buried with the legal pages.
     { url: `${APP_URL}/tools/find-clients`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${APP_URL}/tools/ai-search-readiness`, changeFrequency: 'monthly', priority: 0.9 },
-    { url: `${APP_URL}/tools/ai-visibility-checker`, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${APP_URL}/tools/ai-visibility-checker`, lastModified: new Date(`${AIV_TOOL_UPDATED}T00:00:00Z`), changeFrequency: 'monthly', priority: 0.9 },
     { url: `${APP_URL}/tools/ai-regex`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${APP_URL}/tools/eeat`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${APP_URL}/methodology`, lastModified: new Date(`${METHODOLOGY_UPDATED}T00:00:00Z`), changeFrequency: 'monthly', priority: 0.6 },

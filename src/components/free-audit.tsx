@@ -16,6 +16,7 @@ import posthog from 'posthog-js'
 import { T, Icon } from './marketing/tokens'
 import { savePendingAudit } from '@/lib/pending-audit'
 import { AUDIT_COMPLETE_EVENT } from '@/lib/events'
+import { trackAdConversion } from '@/lib/google-ads'
 
 interface Category {
   id: string
@@ -170,6 +171,7 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
         level: data.level,
         action_count: data.actions.length,
       })
+      trackAdConversion('free_tool')
       // Results land below the fold on a phone; without this the page looks unchanged.
       requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
       // Announced rather than called: whoever wants to know a visitor has just been given

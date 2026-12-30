@@ -4,13 +4,29 @@ Researched 2026-12-21. **Verified** = read on the directory's own page that day.
 third-party guides (AI BirdView, WhereToSubmit, Stork.ai, Nov–Dec 2026), which contradict each other on
 several entries. Check the price on the form before you submit.
 
+**Refreshed 2026-12-30**, after the page was retitled for "free online AI visibility checker":
+- Every submit link below still loads. AlternativeTo and Indie Hackers return 403 to scripts, so open
+  them in a browser.
+- None of the three roundups lists Optmizly yet. Rework updated its list on 18 Dec without it, so the
+  pitches below are still open.
+- The four small tools on page one (HoneyB, Arobis, Omnibound, AmIVisibleOnAI) show no directory badges.
+  Directories are for links and discovery; don't expect a listing alone to move the ranking.
+
+Order to work through, about 90 minutes in all:
+1. [ ] SaaSHub and Future Tools (10 min each)
+2. [ ] AlternativeTo, as an alternative to the Ahrefs and Semrush checkers
+3. [ ] AIToolsDirectory and AI BirdView (free queues)
+4. [ ] The three roundup pitches, using the email at the bottom
+5. [ ] Show HN, on a weekday morning US time, once you can answer comments for a couple of hours
+6. [ ] Indie Hackers: a reply in the "best 10 free AI visibility tracker tools" thread
+
 What to submit: https://optmizly.com/tools/ai-visibility-checker
 Be accurate in every listing: **Google AI Overviews and AI Mode only, not ChatGPT or Perplexity yet**,
 up to 3 prompts, 2 checks a day, no signup, US results.
 
 ## Ready-to-paste listing copy
 
-- **Name:** Free AI Search Visibility Checker (by Optmizly)
+- **Name:** Free AI Search Visibility Checker (by Optmizly). Matches the page's H1.
 - **One line (≤ 80 chars):** See if Google's AI answers name or cite your brand. Free, no signup.
 - **Short description:** Enter your brand, your website and up to three questions your customers ask.
   The checker asks Google live and shows, for each AI Overview and AI Mode answer, whether your brand
@@ -18,7 +34,8 @@ up to 3 prompts, 2 checks a day, no signup, US results.
 - **Pricing type:** Free (paid tracking on the Agency plan)
 - **Category:** SEO / Marketing / AI search
 - **Competitors to name where asked (SaaSHub ranks you lower without them):** Ahrefs AI Visibility
-  Checker, Semrush AI Search Visibility Checker
+  Checker, Semrush AI Search Visibility Checker, Frase AI Visibility Checker (all three free and on page
+  one for "free ai visibility checker" on 2026-12-30)
 
 ## Tier 1: free, no badge or backlink needed. Do these first
 

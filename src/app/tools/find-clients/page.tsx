@@ -7,12 +7,12 @@ import { ProductHuntBadge } from '@/components/product-hunt-badge'
 export const metadata: Metadata = {
   title: 'Find Your Next SEO Client — Free Prospect Finder',
   description:
-    'Enter an industry and a city and see local businesses whose websites have fixable SEO problems, scored by opportunity. Free, no signup, 3 searches a month.',
+    'Enter an industry and a city and see local businesses whose websites have fixable SEO problems, scored by opportunity. 3 free searches a month.',
   alternates: { canonical: 'https://optmizly.com/tools/find-clients' },
   openGraph: {
     title: 'Find Your Next SEO Client — Free Prospect Finder',
     description:
-      'Local businesses with fixable SEO problems, scored by opportunity. Free, no signup.',
+      'Local businesses with fixable SEO problems, scored by opportunity. 3 free searches a month.',
     url: 'https://optmizly.com/tools/find-clients',
     type: 'website',
   },
@@ -57,7 +57,7 @@ const SCHEMA = {
           name: 'Is it really free?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Three searches a month with no account and no card. Each search checks ten local businesses and shows you the ones with fixable SEO problems — often four or five of the ten, since plenty of sites are already fine. Contact details, CSV export, saved searches and drafted outreach are part of the paid Agency plan.',
+            text: 'Yes. You get three free searches a month. Each search checks up to 12 local businesses and shows you the ones with fixable SEO problems — often one to three of them, since plenty of sites are already fine. Contact details, CSV export, saved searches and drafted outreach are part of the paid Agency plan.',
           },
         },
         {
@@ -122,7 +122,7 @@ export default function PublicProspectFinderPage() {
         </div>
 
         <p className="mt-12 text-center text-sm text-slate-500">
-          Also free, no signup:{' '}
+          Also free:{' '}
           <Link href="/tools/ai-visibility-checker" className="font-semibold text-brand-600">AI Visibility Checker</Link>
           {' · '}
           <Link href="/tools/ai-search-readiness" className="font-semibold text-brand-600">AI Search Readiness</Link>

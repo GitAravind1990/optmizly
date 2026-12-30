@@ -54,6 +54,8 @@ export const OPPORTUNITY_WEIGHTS = {
   internalLinks: 3,
 } as const
 
+export type OpportunityCheck = keyof typeof OPPORTUNITY_WEIGHTS
+
 const TOTAL_WEIGHT = Object.values(OPPORTUNITY_WEIGHTS).reduce((a, b) => a + b, 0)
 
 /** Guards the invariant above rather than trusting whoever edits the table next. */
@@ -112,11 +114,17 @@ export function opportunityBreakdown(s: SEOSignals): Record<keyof typeof OPPORTU
   }
 }
 
-/** 0-100. Higher means more fixable problems, which means more to sell. */
-export function scoreOpportunity(signals: SEOSignals): number {
+/**
+ * 0-100. Higher means more fixable problems, which means more to sell.
+ *
+ * `unassessed` checks score nothing. A check that could not be made is not a failed one, and
+ * understating a prospect costs less than inventing a problem they do not have.
+ */
+export function scoreOpportunity(signals: SEOSignals, unassessed: readonly OpportunityCheck[] = []): number {
   const breakdown = opportunityBreakdown(signals)
   let points = 0
-  for (const key of Object.keys(OPPORTUNITY_WEIGHTS) as (keyof typeof OPPORTUNITY_WEIGHTS)[]) {
+  for (const key of Object.keys(OPPORTUNITY_WEIGHTS) as OpportunityCheck[]) {
+    if (unassessed.includes(key)) continue
     points += OPPORTUNITY_WEIGHTS[key] * breakdown[key]
   }
   return Math.max(0, Math.min(100, Math.round(points)))

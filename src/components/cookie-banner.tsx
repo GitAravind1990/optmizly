@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { CONSENT_EVENT, CONSENT_KEY } from '@/lib/analytics-consent'
+import {
+  ADS_CONSENT_KEY, CONSENT_EVENT, CONSENT_KEY, META_CONSENT_KEY, REMARKETING_CONSENT_KEY, needsConsentAnswer,
+} from '@/lib/analytics-consent'
 
 const sans = "'Switzer', -apple-system, BlinkMacSystemFont, system-ui, sans-serif"
 const grad = 'linear-gradient(118deg, #0000FF 0%, #3B5BFF 45%, #4DEEFF 100%)'
@@ -12,7 +14,7 @@ export function CookieBanner() {
 
   useEffect(() => {
     try {
-      if (!localStorage.getItem(CONSENT_KEY)) setVisible(true)
+      if (needsConsentAnswer()) setVisible(true)
     } catch {
       // Storage unavailable: show the banner rather than silently assuming consent.
       setVisible(true)
@@ -33,6 +35,9 @@ export function CookieBanner() {
   function choose(value: 'accepted' | 'declined') {
     try {
       localStorage.setItem(CONSENT_KEY, value)
+      localStorage.setItem(ADS_CONSENT_KEY, value)
+      localStorage.setItem(REMARKETING_CONSENT_KEY, value)
+      localStorage.setItem(META_CONSENT_KEY, value)
     } catch {
       // Nothing to persist to; the choice still applies to this page view.
     }
@@ -55,7 +60,8 @@ export function CookieBanner() {
       display: 'flex', flexDirection: 'column', gap: 14,
     }}>
       <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: '#4B5563' }}>
-        We use cookies for authentication and analytics to improve your experience. See our{' '}
+        We use cookies to sign you in and, if you accept, for analytics, to measure our ads,
+        and to show you Optmizly ads on other sites. See our{' '}
         <Link href="/privacy" style={{ color: '#0000FF', textDecoration: 'underline' }}>Privacy Policy</Link>.
       </p>
       <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>

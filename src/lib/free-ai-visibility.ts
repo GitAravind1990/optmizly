@@ -8,6 +8,11 @@
 // Every limit a visitor can read lives here, so the page, the route, the free-tools list and
 // llms.txt quote the same numbers rather than four typed copies of them.
 
+/** Printed on the tool page, written into its markup, and given to the sitemap as lastmod.
+ *  Move AIV_TOOL_UPDATED whenever the page's copy or the checker's behaviour changes. */
+export const AIV_TOOL_PUBLISHED = '2026-12-21'
+export const AIV_TOOL_UPDATED = '2026-12-30'
+
 /** Prompts in one check. Each is one request, so the page can run them side by side. */
 export const FREE_AIV_PROMPTS_PER_CHECK = 3
 

@@ -82,7 +82,19 @@ export async function POST(req: NextRequest) {
       referrer: referrer || null,
     }).catch(() => {})
 
-    return apiSuccess({ url: checkoutUrl })
+    // Lets the browser tell a sale from a return visit: a paid plan counts for ad measurement
+    // only when the account ends up with a subscription other than this one. Left out if it
+    // cannot be read, because "none" would make an existing subscription look new.
+    const prior = await prisma.subscription
+      .findUnique({ where: { userId: user.id }, select: { dodoSubscriptionId: true } })
+      .catch(() => undefined)
+
+    return apiSuccess({
+      url: checkoutUrl,
+      ...(prior === undefined
+        ? {}
+        : { checkout: { userId: user.id, priorSubscriptionId: prior?.dodoSubscriptionId ?? null } }),
+    })
   } catch (e) {
     return apiError(e)
   }

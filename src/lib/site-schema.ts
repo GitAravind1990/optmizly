@@ -30,6 +30,24 @@ export const SITE_PUBLISHED = '2026-06-03'
  */
 export const SITE_MODIFIED = process.env.SITE_LAST_MODIFIED ?? SITE_PUBLISHED
 
+/**
+ * The company's own profiles, in the order the blog shows their icons.
+ *
+ * One list for both the visible links and `sameAs`, because the two drifted from the truth
+ * together: X and LinkedIn were linked from every post and asserted to Google for months
+ * while neither account existed. All five were opened and confirmed on 2026-12-28. Open a
+ * profile before adding it here.
+ */
+export const SOCIAL_PROFILES = [
+  { id: 'linkedin', name: 'LinkedIn', url: 'https://www.linkedin.com/company/optmizly' },
+  { id: 'x', name: 'X', url: 'https://x.com/optmizly' },
+  { id: 'youtube', name: 'YouTube', url: 'https://www.youtube.com/@optmizly' },
+  { id: 'instagram', name: 'Instagram', url: 'https://www.instagram.com/optmizly' },
+  { id: 'facebook', name: 'Facebook', url: 'https://www.facebook.com/optmizly' },
+] as const
+
+export type SocialId = (typeof SOCIAL_PROFILES)[number]['id']
+
 export const organizationNode = {
   '@type': 'Organization',
   '@id': ORG_ID,
@@ -48,7 +66,7 @@ export const organizationNode = {
   email: 'support@Optmizly.com',
   // Only profiles that actually exist. This is the field that resolves "Optmizly" to a known
   // entity rather than a word; add to it as more profiles do exist.
-  sameAs: ['https://x.com/optmizly', 'https://linkedin.com/company/optmizly'],
+  sameAs: SOCIAL_PROFILES.map(p => p.url),
 } as const
 
 export const websiteNode = {

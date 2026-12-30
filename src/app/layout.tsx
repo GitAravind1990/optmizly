@@ -2,6 +2,7 @@
 import { ClerkProviderWrapper } from '@/components/clerk-provider'
 import { Clarity } from '@/components/clarity'
 import { CookieBanner } from '@/components/cookie-banner'
+import { AdSignupConversion, GoogleAds } from '@/components/google-ads'
 import { PHProvider } from '@/components/posthog-provider'
 import { PostHogUserIdentity } from '@/components/posthog-user-identity'
 import { ReferralCapture } from '@/components/referral-capture'
@@ -97,6 +98,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {/* Inside the banner's tree and after it, because it reads the consent the
                 banner writes. Renders nothing until that consent is "accepted". */}
             {clarityId && <Clarity projectId={clarityId} nonce={nonce} />}
+            {/* Does nothing without NEXT_PUBLIC_GOOGLE_ADS_ID, or before consent. */}
+            <GoogleAds />
+            {hasClerk && <AdSignupConversion />}
           </ClerkProviderWrapper>
         </PHProvider>
         <VercelAnalytics />

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import posthog from 'posthog-js'
+import { trackAdConversion } from '@/lib/google-ads'
 
 type PublicProspect = {
   id: string
@@ -79,6 +80,7 @@ export function PublicProspectFinder() {
         location: 'public',
         found: (data.prospects ?? []).length,
       })
+      trackAdConversion('free_tool')
     } catch {
       setError('Could not reach the server. Please try again.')
     } finally {
@@ -128,7 +130,7 @@ export function PublicProspectFinder() {
             <input
               value={location}
               onChange={e => setLocation(e.target.value)}
-              placeholder="Coimbatore"
+              placeholder="Austin"
               className="mt-1.5 w-full min-w-0 rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
             />
           </label>
@@ -143,7 +145,7 @@ export function PublicProspectFinder() {
         </button>
 
         <p className="mt-3 text-center text-xs text-slate-500">
-          3 free searches a month · no account, no card
+          3 free searches a month
           {remaining !== null && <> · <strong>{remaining} left</strong></>}
         </p>
       </form>
@@ -238,7 +240,7 @@ export function PublicProspectFinder() {
           <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
             <p className="m-0 font-bold text-slate-900">Ready to contact them?</p>
             <p className="mt-1.5 mb-0 text-sm leading-relaxed text-slate-600">
-              These ten are yours — copy them down, they are real. Optmizly Agency adds the part
+              These prospects are yours — copy them down, they are real. Optmizly Agency adds the part
               that takes the time: email addresses and contact pages pulled from each site, the
               full issue list per prospect, CSV export, saved searches so you can track who you
               have pitched, and drafted outreach for each one.
@@ -262,9 +264,12 @@ export function PublicProspectFinder() {
         </div>
       )}
 
+      {/* Businesses were found and checked; none had enough wrong to pitch. "Nothing matched"
+          was the old wording and it was false. */}
       {prospects && prospects.length === 0 && !notice && (
         <p className="mt-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
-          Nothing matched that search. Try a broader industry, or a larger nearby city.
+          {scanned ? `We checked ${scanned} businesses and did not find enough fixable website problems to pitch. ` : ''}
+          Try another kind of business, or a nearby city.
         </p>
       )}
     </div>

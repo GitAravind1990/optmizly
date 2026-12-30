@@ -79,6 +79,15 @@ export function clearPostHogStorage(): void {
   for (const d of ['', ...domains]) document.cookie = `${name}=; path=/; max-age=0${d}`
 }
 
+/**
+ * Forgets a signed-in user after they sign out. Does nothing for a visitor who was never
+ * identified: reset() gives them a new id, which on every page load counted one person as
+ * several and cut the visit that carried the ad's utm_campaign off from the signup after it.
+ */
+export function forgetSignedOutUser(): void {
+  if (posthog.get_property('$user_id')) posthog.reset()
+}
+
 /** True once PostHog is running. Effects that call it wait for this. */
 export function usePostHogReady(): boolean {
   const [ready, setReady] = useState(false)

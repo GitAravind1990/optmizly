@@ -3,27 +3,23 @@ import Link from 'next/link'
 import { PageHeader } from '@/components/page-header'
 import { ProductHuntBadge } from '@/components/product-hunt-badge'
 import { buildPageGraph, ORG_ID } from '@/lib/site-schema'
-import { FREE_AIV_CHECKS_PER_DAY, FREE_AIV_PROMPTS_PER_CHECK } from '@/lib/free-ai-visibility'
+import { FREE_AIV_CHECKS_PER_DAY, FREE_AIV_PROMPTS_PER_CHECK, AIV_TOOL_PUBLISHED as TOOL_PUBLISHED, AIV_TOOL_UPDATED as TOOL_UPDATED } from '@/lib/free-ai-visibility'
 import { FreeAiVisibilityChecker } from './client'
 
 const URL = 'https://optmizly.com/tools/ai-visibility-checker'
 
 export const metadata: Metadata = {
-  title: 'Free AI Search Visibility Checker: Are You in Google’s AI Answers?',
+  title: 'Free AI Search Visibility Checker Online (No Signup)',
   description:
-    'Check if Google’s AI Overviews and AI Mode name or cite your brand for the questions your customers ask. Free AI search visibility checker, no signup.',
+    'Free online AI visibility checker: see whether Google’s AI Overviews and AI Mode name or cite your brand, and which sites get cited instead. No signup, no card.',
   alternates: { canonical: URL },
   openGraph: {
-    title: 'Free AI Search Visibility Checker',
-    description: 'See whether Google’s AI answers name or cite your brand. Free, no signup.',
+    title: 'Free AI Search Visibility Checker Online',
+    description: 'See whether Google’s AI answers name or cite your brand. Free, online, no signup.',
     url: URL,
     type: 'website',
   },
 }
-
-/** Printed on the page and written into the markup from the same constants. */
-const TOOL_PUBLISHED = '2026-12-21'
-const TOOL_UPDATED = '2026-12-21'
 
 const FAQ: Array<{ q: string; a: string }> = [
   {
@@ -31,8 +27,8 @@ const FAQ: Array<{ q: string; a: string }> = [
     a: 'Whether AI-generated answers mention your brand and cite your website for a given question. This one asks Google for the AI Overview and the AI Mode answer to each of your prompts, then reports whether your brand is named, whether your site is among the sources, and which sites are cited instead.',
   },
   {
-    q: 'Is this AI visibility checker free?',
-    a: `Yes, with no signup and no card. You can run ${FREE_AIV_CHECKS_PER_DAY} checks a day of up to ${FREE_AIV_PROMPTS_PER_CHECK} prompts each. Every prompt buys a live answer from Google, which costs us money, so the daily limit is what lets us keep it free.`,
+    q: 'Is this AI search visibility checker free to use online?',
+    a: `Yes. It runs in your browser, with no signup, no card and nothing to install. You can run ${FREE_AIV_CHECKS_PER_DAY} checks a day of up to ${FREE_AIV_PROMPTS_PER_CHECK} prompts each. Every prompt buys a live answer from Google, which costs us money, so the daily limit is what lets us keep it free.`,
   },
   {
     q: 'Does it check ChatGPT and Perplexity?',
@@ -67,6 +63,7 @@ const SCHEMA_JSON = buildPageGraph({
       url: URL,
       description:
         'Checks whether Google’s AI Overviews and AI Mode name or cite a brand for the prompts you enter, and lists the sites cited instead.',
+      isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       publisher: { '@id': ORG_ID },
     },
@@ -97,8 +94,9 @@ export default function AiVisibilityCheckerPage() {
             Free AI Search Visibility Checker
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">
-            Find out whether Google&rsquo;s AI answers name your brand and cite your site for the
-            questions your customers ask, and who gets cited instead. Free, no signup.
+            Check online whether Google&rsquo;s AI answers name your brand and cite your site for
+            the questions your customers ask, and who gets cited instead. Free, no signup, nothing
+            to install.
           </p>
         </div>
 

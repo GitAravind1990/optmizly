@@ -9,7 +9,8 @@
  * would think to look for.
  */
 import type { DiscoveredBusiness } from '@/lib/places-discovery'
-import { fetchHomepage, analyzeHomepage, type SEOFinding } from '@/lib/homepage-seo-check'
+import { fetchHomepage, assessProspect, type SEOFinding } from '@/lib/homepage-seo-check'
+import { isThirdPartySite, isPlaceholderPage, siteMatchesBusiness } from '@/lib/prospect-site'
 import { extractContacts, type ExtractedContacts } from '@/lib/contact-extract'
 import { scoreOpportunity, classifyOpportunity, prospectRank, type OpportunityLevel } from '@/lib/opportunity-score'
 import { summarizeProspects } from '@/lib/client-finder-ai'
@@ -133,7 +134,8 @@ export async function analyzeBusiness(
     salesAngle: null,
   }
 
-  if (!biz.hasWebsite || !biz.website) {
+  // A Facebook or booking page is not a site the business could hire anyone to fix.
+  if (!biz.hasWebsite || !biz.website || isThirdPartySite(biz.website)) {
     // No site at all. Deliberately NOT scored: there is no homepage to measure, and
     // inventing a 100 here would be a fabricated number sitting beside real ones.
     return {
@@ -150,7 +152,13 @@ export async function analyzeBusiness(
   }
 
   const page = await fetchHomepage(biz.website, fetchTimeoutMs)
-  if (!page) {
+  // Reached, but not a site of theirs: grouped with unreachable because the outcome is the
+  // same, which is that there is no page of this business to say anything about.
+  const theirs = page
+    && !isThirdPartySite(page.finalUrl)
+    && !isPlaceholderPage(page.html)
+    && siteMatchesBusiness(biz, page.html, page.finalUrl)
+  if (!page || !theirs) {
     return {
       ...base,
       opportunityScore: 0,
@@ -164,10 +172,10 @@ export async function analyzeBusiness(
     }
   }
 
-  const { findings, signals } = analyzeHomepage(page.html, page.finalUrl)
+  const { findings, signals, unassessed } = assessProspect(page)
   // Same HTML, no extra request - the contact details are already in hand.
   const contacts = extractContacts(page.html, page.finalUrl)
-  const opportunityScore = scoreOpportunity(signals)
+  const opportunityScore = scoreOpportunity(signals, unassessed)
   const ordered = [...findings].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity])
 
   return {

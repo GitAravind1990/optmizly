@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { useUser } from '@clerk/nextjs'
 import { usePathname } from 'next/navigation'
 import posthog from 'posthog-js'
-import { usePostHogReady } from '@/lib/posthog-client'
+import { forgetSignedOutUser, usePostHogReady } from '@/lib/posthog-client'
 
 // Recording is disabled on these routes — credentials and payment data live here
 const RECORDING_BLOCKED = ['/login', '/signup', '/portal', '/checkout']
@@ -50,7 +50,7 @@ export function PostHogUserIdentity() {
         }
       }
     } else if (isLoaded && !isSignedIn) {
-      posthog.reset()
+      forgetSignedOutUser()
     }
   }, [ready, isLoaded, isSignedIn, user])
 

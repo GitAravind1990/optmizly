@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { UserButton } from '@clerk/nextjs'
 import { ContentProvider } from '@/context/ContentContext'
+import { AdSubscriptionConversion } from '@/components/google-ads'
 import { WelcomeBanner } from '@/components/welcome-banner'
 import type { Plan } from '@prisma/client'
 import posthog from 'posthog-js'
@@ -91,6 +92,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <ContentProvider>
+      <AdSubscriptionConversion />
       <div className="flex h-screen overflow-hidden bg-white">
 
         {/* Mobile sidebar backdrop */}

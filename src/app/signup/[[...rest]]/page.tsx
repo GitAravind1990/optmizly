@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { TOOL_COUNT } from '@/lib/tools'
 import { SignUpForm } from './sign-up-form'
 
 export const metadata: Metadata = {
@@ -36,7 +37,7 @@ export default function SignUpPage() {
             </span>
           </h1>
           <p className="text-slate-300 text-lg mb-10 leading-relaxed max-w-sm">
-            24 AI-powered tools for SEO, GEO & AEO. Optimize once, rank everywhere.
+            {TOOL_COUNT} AI-powered tools for SEO, GEO & AEO. Optimize once, rank everywhere.
           </p>
 
           <ul className="space-y-4">
@@ -51,7 +52,7 @@ export default function SignUpPage() {
 
         <div className="border-t border-white/10 pt-8 flex gap-8">
           {/* Five tiers: Free, Starter, Pro, Agency, Agency Plus. */}
-          {[['3', 'Free analyses/mo'], ['23', 'AI tools'], ['5', 'Plan tiers']].map(([n, l]) => (
+          {[['3', 'Free analyses/mo'], [String(TOOL_COUNT), 'AI tools'], ['5', 'Plan tiers']].map(([n, l]) => (
             <div key={l}>
               <div className="text-2xl font-black">{n}</div>
               <div className="text-xs text-slate-400 mt-0.5">{l}</div>
