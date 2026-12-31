@@ -47,6 +47,14 @@ const FAQ: Array<{ q: string; a: string; points?: string[] }> = [
     a: 'Yes. Five audits per day, no account and no card. You see the complete result: every category score and every recommendation.',
   },
   {
+    q: 'Why can a famous website score low?',
+    a: 'Because the readiness score measures how one page is structured for an AI engine to extract and cite, and fame is not part of that. Off-page authority, meaning how well other sites link to the domain, is shown separately with its own figure and never changes the readiness score. It comes from a copy of Common Crawl’s public link ranking kept on our own servers, so looking your site up sends its address to nobody.',
+  },
+  {
+    q: 'Why did I get no score for a site?',
+    a: 'Because we could not read the page. Some sites answer automated visitors with a bot check or a refusal, some take too long, and some are empty until JavaScript runs, which this audit does not do. Scoring what came back would describe the block and not the site, so the report says what happened instead, and the attempt does not use one of your five audits.',
+  },
+  {
     q: 'What do you do with my URL?',
     a: 'We fetch the page once, plus your robots.txt and llms.txt if they exist, measure them and return the result. We don’t save your report, and we don’t send your URL to a data vendor or an AI model. Our analytics records the score, not the address.',
   },
@@ -71,7 +79,7 @@ const FAQ: Array<{ q: string; a: string; points?: string[] }> = [
  * engine can check cheaply.
  */
 const TOOL_PUBLISHED = '2026-08-29'
-const TOOL_UPDATED = '2026-12-18'
+const TOOL_UPDATED = '2026-12-31'
 
 /**
  * Marked up as a tool, matching /tools/eeat, on top of the shared site graph.
@@ -131,7 +139,7 @@ export default function AiSearchReadinessPage() {
           </h1>
           <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
             See what an AI search engine sees when it visits your page, and exactly what to
-            fix. Free, no signup.
+            fix. It scores how your page is built, not how popular your site is. Free, no signup.
           </p>
         </div>
 

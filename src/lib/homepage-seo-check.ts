@@ -77,6 +77,13 @@ export interface HomepageFetch {
   truncated: boolean
 }
 
+/** Why a guarded request came back with nothing. */
+export interface FetchFailure {
+  reason: 'http-error' | 'timeout' | 'not-html' | 'empty' | 'unreachable'
+  /** Set for http-error, and for empty when there was a response at all. */
+  status?: number
+}
+
 /** How one guarded request should behave. The SSRF handling is not optional and is not
  *  in here — every request this module makes is pinned regardless of these. */
 export interface GuardedOptions {
@@ -91,6 +98,8 @@ export interface GuardedOptions {
   rejectHtml?: boolean
   /** Cap on decompressed bytes. Default 2MB. */
   maxBytes?: number
+  /** Told why, when the result is null. The return stays null so existing callers are unchanged. */
+  onFailure?: (failure: FetchFailure) => void
 }
 
 // ─── Fetch ────────────────────────────────────────────────────────────────────
@@ -115,13 +124,17 @@ function requestOnce(target: string, deadline: number, opts: GuardedOptions): Pr
   return new Promise(resolve => {
     let settled = false
     const finish = (v: Parameters<typeof resolve>[0]) => { if (!settled) { settled = true; resolve(v) } }
+    const fail = (reason: FetchFailure['reason'], status?: number) => {
+      if (!settled) opts.onFailure?.({ reason, status })
+      finish(null)
+    }
 
     let parsed: URL
     try { parsed = new URL(target) } catch { return finish(null) }
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return finish(null)
 
     const remaining = deadline - Date.now()
-    if (remaining <= 0) return finish(null)
+    if (remaining <= 0) return fail('timeout')
 
     const mod = parsed.protocol === 'https:' ? https : http
     const req = mod.request(
@@ -152,12 +165,12 @@ function requestOnce(target: string, deadline: number, opts: GuardedOptions): Pr
           const location = res.headers.location
           return finish({ status, location: typeof location === 'string' ? location : null, contentType, body: null })
         }
-        if (status >= 400) { res.destroy(); return finish(null) }
+        if (status >= 400) { res.destroy(); return fail('http-error', status) }
 
         // Only HTML is worth reading for a page. A PDF or a 200MB video would otherwise be
         // pulled into memory and regexed for <title>.
         const isHtml = /text\/html|application\/xhtml\+xml/i.test(contentType)
-        if (opts.requireHtml && !isHtml) { res.destroy(); return finish(null) }
+        if (opts.requireHtml && !isHtml) { res.destroy(); return fail('not-html', status) }
         // For a text side file the opposite: hosts that answer every path with the app shell
         // would otherwise have their HTML parsed as a robots.txt, which reads as "no rules"
         // and therefore "everything allowed".
@@ -201,12 +214,21 @@ function requestOnce(target: string, deadline: number, opts: GuardedOptions): Pr
           // with 1,400 words was reported as "very thin content" before that mark existed.
           if (total >= maxBytes) stop()
         })
-        stream.on('end', () => finish({ status, location: null, contentType, body: collected() }))
+        stream.on('end', () => {
+          const body = collected()
+          if (body === null) return fail('empty', status)
+          finish({ status, location: null, contentType, body })
+        })
         // Fires instead of 'end' when the cap, the deadline or a decompression failure cut
         // the stream short. What was read is still worth analysing.
-        stream.on('close', () => finish(collected() ? { status, location: null, contentType, body: collected(), truncated: true } : null))
-        stream.on('error', () => { stop(); finish(collected() ? { status, location: null, contentType, body: collected(), truncated: true } : null) })
-        if (stream !== res) res.on('error', () => finish(collected() ? { status, location: null, contentType, body: collected(), truncated: true } : null))
+        const cutShort = () => {
+          const body = collected()
+          if (body === null) return fail(Date.now() >= deadline ? 'timeout' : 'unreachable')
+          finish({ status, location: null, contentType, body, truncated: true })
+        }
+        stream.on('close', cutShort)
+        stream.on('error', () => { stop(); cutShort() })
+        if (stream !== res) res.on('error', cutShort)
       }
     )
 
@@ -216,8 +238,9 @@ function requestOnce(target: string, deadline: number, opts: GuardedOptions): Pr
     const clear = () => clearTimeout(overall)
     req.on('close', clear)
 
-    req.on('timeout', () => { req.destroy(); finish(null) })
-    req.on('error', () => finish(null))
+    req.on('timeout', () => { fail('timeout'); req.destroy() })
+    // Destroying on the overall deadline also lands here, as a socket hang-up.
+    req.on('error', () => fail(Date.now() >= deadline ? 'timeout' : 'unreachable'))
     req.end()
   })
 }
@@ -282,11 +305,12 @@ export async function fetchGuarded(url: string, options: GuardedOptions = {}): P
   try {
     await validateUrl(current)
   } catch {
+    options.onFailure?.({ reason: 'unreachable' })
     return null
   }
 
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    if (Date.now() >= deadline) return null
+    if (Date.now() >= deadline) { options.onFailure?.({ reason: 'timeout' }); return null }
 
     const res = await requestOnce(current, deadline, options)
     if (!res) return null
@@ -306,6 +330,7 @@ export async function fetchGuarded(url: string, options: GuardedOptions = {}): P
     return { finalUrl: current, body: res.body, contentType: res.contentType, status: res.status, truncated: res.truncated ?? false }
   }
 
+  options.onFailure?.({ reason: 'unreachable' })
   return null   // too many redirects
 }
 

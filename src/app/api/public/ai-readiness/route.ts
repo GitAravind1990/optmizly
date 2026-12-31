@@ -99,10 +99,10 @@ export async function POST(req: NextRequest) {
     const report = await auditReadiness(url)
     refundQuota = undefined
 
-    // A bot check in place of the page is a run that did not land, like a failed fetch below:
-    // the visitor still gets the robots.txt findings, but not at the cost of an audit.
+    // A page we could not read is a run that did not land, like a failed fetch below: the
+    // visitor still gets what robots.txt says, but not at the cost of an audit.
     let remaining = quota.remaining
-    if (report.blocked && quota.refund) {
+    if (report.unanalyzed && quota.refund) {
       await quota.refund()
       remaining = Math.min(DAILY_LIMIT, remaining + 1)
     }

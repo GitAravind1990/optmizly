@@ -27,10 +27,17 @@
  * They are deliberately separate functions over separate signals; do not merge them.
  */
 
-import { fetchHomepage, fetchGuarded, analyzeHomepage, type SEOFinding, type SEOSignals } from './homepage-seo-check'
+import {
+  fetchGuarded, analyzeHomepage, bodyState, type FetchFailure, type SEOFinding, type SEOSignals,
+} from './homepage-seo-check'
 import { isBotCheck } from './bot-check'
+import { linkAuthority, type LinkAuthority } from './link-authority'
 
-/** Budget for the two small side files. The page fetch has its own inside fetchHomepage. */
+/** Above the fetcher's 2MB default: docs.stripe.com alone is 1.9MB, and a page cut short here
+ *  gets no score at all. */
+const PAGE_MAX_BYTES = 5 * 1024 * 1024
+
+/** Budget for the two small side files. The page fetch has its own inside fetchGuarded. */
 const SIDE_FILE_TIMEOUT_MS = 4_000
 
 /** robots.txt and llms.txt are text files. Anything past this is not one. */
@@ -91,7 +98,13 @@ export interface ReadinessCategory {
   level: ReadinessLevel
   /** One line stating what was actually found. */
   detail: string
+  /** One line saying why the score is what it is: checks passed, and which were not. */
+  reason: string
 }
+
+/** Why a page got no score. */
+export type UnanalyzedReason =
+  | 'bot-check' | 'blocked' | 'timeout' | 'http-error' | 'not-html' | 'empty' | 'truncated' | 'js-shell'
 
 export interface ReadinessAction {
   category: string
@@ -106,18 +119,27 @@ export interface ReadinessAction {
 export interface ReadinessReport {
   url: string
   finalUrl: string
-  /** 0-100 across the categories that could be measured. Null when the page was never read. */
+  /**
+   * On-page AI readiness, 0-100: how well this page is built for an engine to extract and cite.
+   * Null whenever `unanalyzed` is set. Links, traffic and fame are never an input — see
+   * `authority`, which sits beside this number and is deliberately not averaged into it.
+   */
   score: number | null
+  authority: LinkAuthority
   level: ReadinessLevel
   categories: ReadinessCategory[]
   actions: ReadinessAction[]
   /** Plain-language notes about what the audit could and could not see. */
   limits: string[]
   /**
-   * Set when the site served a bot check instead of its page. `categories` is then empty and
-   * only robots.txt was assessed; `crawlers` is null when that could not be read either.
+   * Set when the page could not be fully read. `categories` is then empty and only robots.txt
+   * was assessed; `crawlers` is null when that could not be read either.
    */
-  blocked?: { crawlers: { answer: string[]; training: string[] } | null }
+  unanalyzed?: {
+    reason: UnanalyzedReason
+    message: string
+    crawlers: { answer: string[]; training: string[] } | null
+  }
   measuredAt: string
 }
 
@@ -443,10 +465,22 @@ if (WEIGHT_TOTAL !== 100) {
   throw new Error(`AI readiness weights must sum to 100, got ${WEIGHT_TOTAL}`)
 }
 
-/** Fraction of a list of booleans that are true, as 0-100. */
-function pct(checks: boolean[]): number {
+/** One check: whether it passed, and what to say when it did not. An empty string means an
+ *  earlier shortfall already says it: a missing title is also not 20-65 characters long. */
+type Check = [passed: boolean, shortfall: string]
+
+/** Fraction of checks that passed, as 0-100. */
+function pct(checks: Check[]): number {
   if (!checks.length) return 0
-  return Math.round((checks.filter(Boolean).length / checks.length) * 100)
+  return Math.round((checks.filter(([ok]) => ok).length / checks.length) * 100)
+}
+
+function reasonFor(checks: Check[], note = ''): string {
+  const missed = checks.filter(([ok]) => !ok).map(([, shortfall]) => shortfall)
+  const said = missed.filter(Boolean)
+  return (missed.length
+    ? `Passes ${checks.length - missed.length} of ${checks.length} checks. Falls short on: ${said.join('; ')}.`
+    : `Passes all ${checks.length} checks.`) + note
 }
 
 function levelFor(score: number | null): ReadinessLevel {
@@ -469,55 +503,65 @@ export function scoreReadiness(seo: SEOSignals, ai: AiSignals): {
   categories: ReadinessCategory[]
 } {
   // ── Technical foundation
-  const technical = pct([seo.https, seo.viewportPresent, seo.canonicalPresent])
+  const technicalChecks: Check[] = [
+    [seo.https, 'no HTTPS'],
+    [seo.viewportPresent, 'no mobile viewport'],
+    [seo.canonicalPresent, 'no canonical tag'],
+  ]
+  const technical = pct(technicalChecks)
 
   // ── On-page basics
-  const onpage = pct([
-    seo.titlePresent,
-    seo.titlePresent && !seo.titleGeneric,
-    seo.titleLength >= 20 && seo.titleLength <= 65,
-    seo.metaDescriptionPresent,
-    seo.metaDescriptionLength >= 70 && seo.metaDescriptionLength <= 165,
-    ai.ogTitlePresent,
-  ])
+  const onpageChecks: Check[] = [
+    [seo.titlePresent, 'no page title'],
+    [seo.titlePresent && !seo.titleGeneric, seo.titlePresent ? 'title does not say what the page is about' : ''],
+    [seo.titleLength >= 20 && seo.titleLength <= 65, seo.titlePresent ? 'title not 20-65 characters' : ''],
+    [seo.metaDescriptionPresent, 'no meta description'],
+    [seo.metaDescriptionLength >= 70 && seo.metaDescriptionLength <= 165,
+      seo.metaDescriptionPresent ? 'description not 70-165 characters' : ''],
+    [ai.ogTitlePresent, 'no Open Graph title'],
+  ]
+  const onpage = pct(onpageChecks)
 
   // ── Content structure. This is the category AI answer engines lean on hardest: an
   //    extractable page with real headings and real text is one they can quote.
   const altCoverage = seo.imageCount === 0 ? 1 : seo.imagesWithAlt / seo.imageCount
-  const structure = pct([
-    seo.h1Count === 1,
-    seo.headingHierarchySane,
-    ai.totalHeadings >= 2,
-    seo.wordCount >= 300,
-    ai.paragraphCount >= 3,
-    altCoverage >= 0.8,
-    seo.internalLinkCount >= 5,
+  const structureChecks: Check[] = [
+    [seo.h1Count === 1, seo.h1Count === 0 ? 'no H1' : `${seo.h1Count} H1s instead of one`],
+    [seo.headingHierarchySane, 'heading levels skip'],
+    [ai.totalHeadings >= 2, 'fewer than 2 sub-headings'],
+    [seo.wordCount >= 300, 'under 300 words'],
+    [ai.paragraphCount >= 3, 'fewer than 3 paragraphs'],
+    [altCoverage >= 0.8, 'images without alt text'],
+    [seo.internalLinkCount >= 5, 'fewer than 5 internal links'],
     // Word count in the *initial* HTML, which is what a crawler without a JS engine gets.
     // Measured 2026-08-28 against stripe.com, vercel.com and nytimes.com: all three are
     // server-rendered and all three sit at 1-2% text-to-HTML, because modern frameworks
     // inline a large hydration payload. So the ratio measures framework choice, not
     // readability, and scoring on it marked three healthy sites as broken. The amount of
     // text present is the thing that actually answers the question.
-    seo.wordCount >= 150,
-  ])
+    [seo.wordCount >= 150, ''],
+  ]
+  const structure = pct(structureChecks)
 
   // ── Structured data
-  const schema = pct([
-    seo.schemaPresent,
-    ai.organizationSchema,
-    ai.articleSchema || ai.faqSchema || ai.howToSchema,
-    ai.breadcrumbSchema,
-  ])
+  const schemaChecks: Check[] = [
+    [seo.schemaPresent, 'no schema markup'],
+    [ai.organizationSchema, 'no Organization schema'],
+    [ai.articleSchema || ai.faqSchema || ai.howToSchema, 'no Article, FAQ or HowTo schema'],
+    [ai.breadcrumbSchema, 'no breadcrumb schema'],
+  ]
+  const schema = pct(schemaChecks)
 
   // ── AEO: can an answer engine lift a direct answer off this page?
-  const aeo = pct([
-    ai.faqSchema,
-    ai.questionHeadings >= 1,
-    ai.questionHeadings >= 3,
-    ai.listCount >= 2 || ai.tableCount >= 1,
-    ai.howToSchema || ai.articleSchema,
-    seo.wordCount >= 600,
-  ])
+  const aeoChecks: Check[] = [
+    [ai.faqSchema, 'no FAQ schema'],
+    [ai.questionHeadings >= 1, 'no question-style headings'],
+    [ai.questionHeadings >= 3, ai.questionHeadings >= 1 ? 'fewer than 3 question-style headings' : ''],
+    [ai.listCount >= 2 || ai.tableCount >= 1, 'no lists or tables to quote from'],
+    [ai.howToSchema || ai.articleSchema, 'no Article or HowTo schema'],
+    [seo.wordCount >= 600, 'under 600 words'],
+  ]
+  const aeo = pct(aeoChecks)
 
   // ── GEO: can generative engines reach, attribute and trust the page?
   //    Only `answer` crawlers count against the score. Blocking a training crawler is an
@@ -528,17 +572,18 @@ export function scoreReadiness(seo: SEOSignals, ai: AiSignals): {
   // mentions. Treated as its own check because it is orthogonal to crawlability: the page is
   // fetched, indexed and rankable, and still cannot be quoted.
   const snippetSuppressed = ai.snippets.noSnippet || ai.snippets.maxSnippet === 0
-  const geoChecks = [
-    !answerBlocked,
-    !snippetSuppressed,
-    ai.authorPresent,
-    ai.datePresent,
-    ai.sameAsPresent,
-    ai.organizationSchema,
+  const allGeoChecks: Check[] = [
+    [!answerBlocked, 'robots.txt blocks live AI crawlers'],
+    [!snippetSuppressed, 'snippets are suppressed'],
+    [ai.authorPresent, 'no author'],
+    [ai.datePresent, 'no date'],
+    [ai.sameAsPresent, 'no links to profiles that identify you'],
+    [ai.organizationSchema, 'no Organization schema'],
   ]
   // robots.txt unreachable is not the same as robots.txt permissive, so that one check
   // drops out rather than being assumed either way.
-  const geoRaw = ai.robots === null ? pct(geoChecks.slice(1)) : pct(geoChecks)
+  const geoChecks = ai.robots === null ? allGeoChecks.slice(1) : allGeoChecks
+  const geoRaw = pct(geoChecks)
   // Same reasoning as the answer-crawler cap below, for the same reason: a page Google may not
   // quote is not GEO-ready however well attributed it is, so the score says so rather than
   // averaging it away against four signals that only matter once a quote is possible.
@@ -559,6 +604,7 @@ export function scoreReadiness(seo: SEOSignals, ai: AiSignals): {
       score: technical,
       weight: WEIGHTS.technical,
       level: levelFor(technical),
+      reason: reasonFor(technicalChecks),
       detail: [
         seo.https ? 'HTTPS' : 'no HTTPS',
         seo.viewportPresent ? 'mobile viewport set' : 'no mobile viewport',
@@ -572,6 +618,7 @@ export function scoreReadiness(seo: SEOSignals, ai: AiSignals): {
       score: onpage,
       weight: WEIGHTS.onpage,
       level: levelFor(onpage),
+      reason: reasonFor(onpageChecks),
       detail: seo.titlePresent
         ? `Title ${seo.titleLength} characters${seo.titleGeneric ? ' (generic)' : ''}, ` +
           (seo.metaDescriptionPresent
@@ -586,6 +633,7 @@ export function scoreReadiness(seo: SEOSignals, ai: AiSignals): {
       score: structure,
       weight: WEIGHTS.structure,
       level: levelFor(structure),
+      reason: reasonFor(structureChecks),
       detail:
         `${seo.wordCount.toLocaleString()} words readable without JavaScript, ` +
         `${seo.h1Count} H1, ${ai.totalHeadings} sub-headings`,
@@ -597,6 +645,7 @@ export function scoreReadiness(seo: SEOSignals, ai: AiSignals): {
       score: schema,
       weight: WEIGHTS.schema,
       level: levelFor(schema),
+      reason: reasonFor(schemaChecks),
       detail: seo.schemaPresent
         ? `Found: ${seo.schemaTypes.slice(0, 6).join(', ') || 'unnamed types'}`
         : 'No schema markup found',
@@ -608,6 +657,7 @@ export function scoreReadiness(seo: SEOSignals, ai: AiSignals): {
       score: aeo,
       weight: WEIGHTS.aeo,
       level: levelFor(aeo),
+      reason: reasonFor(aeoChecks),
       detail:
         `${ai.questionHeadings} question-style heading${ai.questionHeadings === 1 ? '' : 's'}, ` +
         `${ai.faqSchema ? 'FAQ schema present' : 'no FAQ schema'}, ` +
@@ -620,6 +670,8 @@ export function scoreReadiness(seo: SEOSignals, ai: AiSignals): {
       score: geo,
       weight: WEIGHTS.geo,
       level: levelFor(geo),
+      reason: reasonFor(geoChecks,
+        geo < geoRaw ? ' Held at 35, because the rest only matters once an engine can read and quote the page.' : ''),
       detail:
         ai.robots === null
           ? 'robots.txt could not be read — crawler access not assessed. ' +
@@ -683,7 +735,7 @@ function robotsActions(robots: RobotsVerdict | null): ReadinessAction[] {
  * them — one description of "no meta description" in the codebase, not two — and adds the
  * AI-search-specific ones that engine has no reason to look for.
  */
-function buildActions(seoFindings: SEOFinding[], ai: AiSignals, seo: SEOSignals): ReadinessAction[] {
+function buildActions(seoFindings: SEOFinding[], ai: AiSignals): ReadinessAction[] {
   const actions: ReadinessAction[] = seoFindings.map(f => ({
     category: f.category,
     severity: f.severity,
@@ -731,17 +783,6 @@ function buildActions(seoFindings: SEOFinding[], ai: AiSignals, seo: SEOSignals)
       'Rewrite two or three headings into the question a reader would type, and answer each one in the first sentence beneath it.')
   }
 
-  // Deliberately keyed on how much text is actually in the initial HTML, not on the
-  // text-to-HTML ratio. A low ratio is normal for any server-rendered site that inlines a
-  // hydration payload — it fired on stripe.com, vercel.com and nytimes.com, all of which
-  // render their content server-side. Too little text next to a lot of script is the
-  // signal that means what it says.
-  if (seo.wordCount < 150 && ai.scriptCount > 5) {
-    add('GEO', 'critical', 'Content may not be visible without JavaScript',
-      `Only ${seo.wordCount} words are present in the HTML across ${ai.scriptCount} scripts, which usually means the page renders client-side. Most AI crawlers do not run JavaScript, so they would see close to an empty page.`,
-      'Server-render or pre-render the main content so it is present in the initial HTML response.')
-  }
-
   if (!ai.authorPresent) {
     add('GEO', 'medium', 'No author attribution',
       'No author is declared in the markup. Generative engines weigh who is behind a claim when deciding what to cite.',
@@ -772,57 +813,119 @@ function buildActions(seoFindings: SEOFinding[], ai: AiSignals, seo: SEOSignals)
 
 // ─── Entry point ──────────────────────────────────────────────────────────────
 
+/** The address itself does not work: a typo, a dead domain, a refused connection. */
 export class ReadinessFetchError extends Error {}
+
+function unanalyzedMessage(reason: UnanalyzedReason, status?: number): string {
+  switch (reason) {
+    case 'bot-check': return 'The site served a bot check instead of the page.'
+    case 'blocked': return `The site refused our request (HTTP ${status}), which usually means it blocks automated visitors.`
+    case 'timeout': return 'The site did not respond in time.'
+    case 'http-error': return `The page returned an error (HTTP ${status}).`
+    case 'not-html': return 'That address is not a web page, so there is nothing for this audit to read.'
+    case 'empty': return 'The site returned an empty page.'
+    case 'truncated': return 'Only part of the page reached us, so a score would describe a fragment of it.'
+    case 'js-shell': return 'The page is almost empty until JavaScript runs, and this audit does not run it.'
+  }
+}
+
+/** Refusals, as opposed to a page that is broken or missing. */
+const REFUSED = new Set([401, 403, 407, 429, 451, 503, 999])
+
+function reasonForFailure({ reason, status }: FetchFailure): UnanalyzedReason | null {
+  if (reason === 'unreachable') return null
+  if (reason === 'http-error') return REFUSED.has(status ?? 0) ? 'blocked' : 'http-error'
+  // AWS WAF answers 202 with no body and keeps the challenge in a header.
+  if (reason === 'empty' && status === 202) return 'bot-check'
+  return reason
+}
+
+/** Why a page that did arrive still cannot be scored, or null when it can. */
+function reasonForPage(
+  page: { html: string; status: number; truncated: boolean }, words: number, scripts: number,
+): UnanalyzedReason | null {
+  if (isBotCheck(page, words)) return 'bot-check'
+  if (page.truncated) return 'truncated'
+  // Keyed on how much text is in the initial HTML, not on the text-to-HTML ratio. A low ratio
+  // is normal for any server-rendered site that inlines a hydration payload: it fired on
+  // stripe.com, vercel.com and nytimes.com, which all render their content server-side.
+  if (bodyState(page) === 'script' || (words < 150 && scripts > 5)) return 'js-shell'
+  if (words === 0) return 'empty'
+  return null
+}
 
 /**
  * Run the whole audit for one URL.
  *
- * Throws ReadinessFetchError when the page cannot be read — the caller turns that into a
- * 422 with the message shown to the visitor. Everything else is measured or reported as
- * unmeasured; there is no path here that guesses.
+ * A page that could not be fully read gets a report with no score and a reason. Throws
+ * ReadinessFetchError only when there is no working address to report on.
  */
 export async function auditReadiness(rawUrl: string): Promise<ReadinessReport> {
-  const page = await fetchHomepage(rawUrl)
-  if (!page) {
+  let failure: FetchFailure = { reason: 'unreachable' }
+  const res = await fetchGuarded(rawUrl, {
+    requireHtml: true,
+    maxBytes: PAGE_MAX_BYTES,
+    onFailure: f => { failure = f },
+  })
+  const page = res && { html: res.body, finalUrl: res.finalUrl, status: res.status, truncated: res.truncated }
+  const failed = page ? null : reasonForFailure(failure)
+  if (!page && !failed) {
     throw new ReadinessFetchError(
       'We could not load that page. Check the address is public and reachable, then try again.'
     )
   }
 
-  const { findings, signals } = analyzeHomepage(page.html, page.finalUrl)
-
-  const origin = new URL(page.finalUrl).origin
+  const finalUrl = page?.finalUrl ?? rawUrl
+  const { origin, hostname } = new URL(finalUrl)
   // Both side files in parallel: they are independent and each has its own timeout.
   const [robotsTxt, llmsTxt] = await Promise.all([
     fetchSideFile(origin, '/robots.txt'),
     fetchSideFile(origin, '/llms.txt'),
   ])
-
   const robots = robotsTxt === null ? null : parseRobots(robotsTxt)
+  const common = {
+    url: rawUrl, finalUrl, authority: linkAuthority(hostname), measuredAt: new Date().toISOString(),
+  }
 
-  // Nothing below may be scored from a bot check: every number would describe the check.
-  if (isBotCheck(page, signals.wordCount)) {
+  const noScore = (reason: UnanalyzedReason, extra: ReadinessAction[] = []): ReadinessReport => {
     const labels = (kind: 'answer' | 'training') =>
       (robots?.blocked ?? []).filter(b => b.kind === kind).map(b => b.label)
     return {
-      url: rawUrl,
-      finalUrl: page.finalUrl,
+      ...common,
       score: null,
       level: 'unknown',
       categories: [],
-      actions: robotsActions(robots),
+      actions: [...robotsActions(robots), ...extra],
       limits: [
-        'The page itself was not assessed, so there is no score.',
+        'The page itself was not assessed, so there is no readiness score.',
         robots
-          ? 'Only robots.txt was read. It says which crawlers are asked to stay out, not which ones the bot check turns away.'
-          : 'Your robots.txt could not be read either, so AI crawler access was not assessed.',
+          ? 'Only robots.txt was read. It says which crawlers are asked to stay out, not which ones the site turns away by other means.'
+          : 'The site\'s robots.txt could not be read either, so AI crawler access was not assessed.',
       ],
-      blocked: { crawlers: robots && { answer: labels('answer'), training: labels('training') } },
-      measuredAt: new Date().toISOString(),
+      unanalyzed: {
+        reason,
+        message: unanalyzedMessage(reason, failure.status),
+        crawlers: robots && { answer: labels('answer'), training: labels('training') },
+      },
     }
   }
 
+  if (!page) return noScore(failed!)
+
+  const { findings, signals } = analyzeHomepage(page.html, page.finalUrl)
   const ai = parseAiSignals(page.html, robots, llmsTxt !== null)
+
+  // Nothing below may be scored from a page we did not really read: every number would
+  // describe the bot check, the fragment or the empty shell instead of the site.
+  const unread = reasonForPage(page, signals.wordCount, ai.scriptCount)
+  if (unread) {
+    return noScore(unread, unread !== 'js-shell' ? [] : [{
+      category: 'GEO', severity: 'critical', title: 'Content may not be visible without JavaScript',
+      detail: `Only ${signals.wordCount} word${signals.wordCount === 1 ? ' is' : 's are'} present in the HTML before scripts run. Most AI crawlers do not run JavaScript, so they would see close to an empty page.`,
+      fix: 'Server-render or pre-render the main content so it is present in the initial HTML response.',
+    }])
+  }
+
   const { score, categories } = scoreReadiness(signals, ai)
 
   const limits = [
@@ -837,13 +940,11 @@ export async function auditReadiness(rawUrl: string): Promise<ReadinessReport> {
   }
 
   return {
-    url: rawUrl,
-    finalUrl: page.finalUrl,
+    ...common,
     score,
     level: levelFor(score),
     categories,
-    actions: buildActions(findings, ai, signals),
+    actions: buildActions(findings, ai),
     limits,
-    measuredAt: new Date().toISOString(),
   }
 }

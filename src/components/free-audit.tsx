@@ -25,6 +25,7 @@ interface Category {
   score: number | null
   level: 'strong' | 'moderate' | 'weak' | 'unknown'
   detail: string
+  reason: string
 }
 
 interface Action {
@@ -38,13 +39,18 @@ interface Action {
 interface Report {
   url: string
   finalUrl: string
-  /** Null only when `blocked` is set: the page was never read, so nothing was scored. */
+  /** On-page readiness only. Null when `unanalyzed` is set: nothing was scored. */
   score: number | null
   level: 'strong' | 'moderate' | 'weak' | 'unknown'
   categories: Category[]
   actions: Action[]
   limits: string[]
-  blocked?: { crawlers: { answer: string[]; training: string[] } | null }
+  authority: { score: number | null; level: 'high' | 'medium' | 'unranked'; detail: string }
+  unanalyzed?: {
+    reason: string
+    message: string
+    crawlers: { answer: string[]; training: string[] } | null
+  }
   remaining: number
   dailyLimit: number
 }
@@ -62,6 +68,15 @@ function levelColor(level: Category['level']): string {
   if (level === 'weak') return T.bad
   return T.muted
 }
+
+const LEVEL_GROUPS = [
+  { level: 'strong', title: 'Strong' },
+  { level: 'moderate', title: 'Could be better' },
+  { level: 'weak', title: 'Weak' },
+  { level: 'unknown', title: 'Not measured' },
+] as const
+
+const AUTHORITY_LABEL = { high: 'High', medium: 'Medium', unranked: 'Not ranked' } as const
 
 function ScoreRing({ score, size = 132 }: { score: number; size?: number }) {
   const stroke = 10
@@ -166,8 +181,8 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
       setReport(data)
       // Not a completed audit: no score to carry to the dashboard, no conversion to count,
       // and no offer popup on the back of a result we could not give.
-      if (data.blocked || data.score === null) {
-        posthog.capture('free_audit_blocked', { location })
+      if (data.unanalyzed || data.score === null) {
+        posthog.capture('free_audit_unanalyzed', { location, reason: data.unanalyzed?.reason })
         requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
         return
       }
@@ -290,7 +305,8 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
       )}
 
       {/* ── Result ── */}
-      <div ref={resultRef} aria-live="polite">
+      {/* The margin keeps the top of the result clear of the sticky site header. */}
+      <div ref={resultRef} aria-live="polite" style={{ scrollMarginTop: 72 }}>
         {report && (
           // Kept out of session recordings: the report names the site that was audited.
           <div className="ph-no-capture" data-clarity-mask="True" style={{
@@ -298,7 +314,7 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
             borderRadius: 24, overflow: 'hidden', boxShadow: '0 20px 50px -24px rgba(11,17,32,0.18)',
             textAlign: 'left',
           }}>
-            {/* Header: score + verdict */}
+            {/* Header: what the score measures, and the verdict */}
             <div className="fa-head" style={{ padding: 'clamp(24px, 4vw, 34px)', borderBottom: `1px solid ${T.line2}` }}>
               {report.score !== null && <ScoreRing score={report.score} />}
               <div style={{ minWidth: 0 }}>
@@ -306,34 +322,49 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
                   fontFamily: T.mono, fontSize: 11.5, letterSpacing: 1, textTransform: 'uppercase',
                   color: T.muted, marginBottom: 8, overflowWrap: 'anywhere',
                 }}>
-                  AI Search Readiness · {new URL(report.finalUrl).hostname}
+                  On-page AI readiness · {new URL(report.finalUrl).hostname}
                 </div>
                 <h3 style={{
                   fontFamily: T.sans, fontSize: 'clamp(22px, 3vw, 28px)', fontWeight: 600,
                   letterSpacing: -1, color: T.ink, margin: '0 0 10px', lineHeight: 1.15,
                 }}>
-                  {report.blocked && 'This site blocked our audit.'}
-                  {report.level === 'strong' && 'Well positioned for AI search.'}
-                  {report.level === 'moderate' && 'Findable, but leaving visibility on the table.'}
-                  {report.level === 'weak' && 'AI engines will struggle with this page.'}
+                  {report.unanalyzed && 'We couldn’t fully analyze this site.'}
+                  {report.level === 'strong' && 'Well structured for AI engines to read and cite.'}
+                  {report.level === 'moderate' && 'Partly structured for AI engines to read and cite.'}
+                  {report.level === 'weak' && 'AI engines will struggle to extract answers from this page.'}
                 </h3>
                 <p style={{ fontFamily: T.sans, fontSize: 15, color: T.body, margin: 0, lineHeight: 1.55 }}>
-                  {report.blocked
-                    ? 'It served a bot check instead of the page, so there is no score. This did not use one of your free audits.'
-                    : report.actions.length === 0
-                    ? 'We found nothing to flag on this page — genuinely rare.'
-                    : `We found ${report.actions.length} thing${report.actions.length === 1 ? '' : 's'} to fix, listed below worst first.`}
+                  {report.unanalyzed
+                    ? `${report.unanalyzed.message} We don’t score pages we couldn’t read, and this did not use one of your free audits.`
+                    : 'This scores how the page is built, which you can improve. It does not measure how popular or well known the site is.'}
                 </p>
               </div>
             </div>
 
+            {/* The other signal. Its own row and its own number, so the two are never read as one. */}
+            <div style={{
+              padding: '18px clamp(24px, 4vw, 34px)', borderBottom: `1px solid ${T.line2}`, background: T.bgSoft,
+              fontFamily: T.sans, lineHeight: 1.5,
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
+                <span style={{ fontSize: 14.5, fontWeight: 600, color: T.ink }}>Off-page authority</span>
+                <span style={{ fontSize: 14.5, fontWeight: 700, color: T.ink2, whiteSpace: 'nowrap' }}>
+                  {AUTHORITY_LABEL[report.authority.level]}
+                  {report.authority.score !== null && ` · ${report.authority.score}/100`}
+                </span>
+              </div>
+              <p style={{ fontSize: 12.5, color: T.body, margin: '4px 0 0' }}>
+                {report.authority.detail} Shown for context; it does not change the readiness score.
+              </p>
+            </div>
+
             {/* What robots.txt still tells us when the page could not be read */}
-            {report.blocked?.crawlers && (
+            {report.unanalyzed?.crawlers && (
               <div style={{ padding: 'clamp(20px, 3vw, 28px)' }}>
                 <div className="fa-cats">
                   {([
-                    ['Live answer crawlers', report.blocked.crawlers.answer],
-                    ['Training crawlers', report.blocked.crawlers.training],
+                    ['Live answer crawlers', report.unanalyzed.crawlers.answer],
+                    ['Training crawlers', report.unanalyzed.crawlers.training],
                   ] as const).map(([label, names]) => (
                     <div key={label} style={{
                       padding: 16, borderRadius: 14, border: `1px solid ${T.line}`, background: T.bgSoft,
@@ -350,32 +381,47 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
               </div>
             )}
 
-            {/* Categories */}
-            {!report.blocked && <div style={{ padding: 'clamp(20px, 3vw, 28px)' }}>
-              <div className="fa-cats">
-                {report.categories.map(c => (
-                  <div key={c.id} style={{
-                    padding: 16, borderRadius: 14, border: `1px solid ${T.line}`, background: T.bgSoft,
-                  }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
-                      <span style={{ fontFamily: T.sans, fontSize: 14.5, fontWeight: 600, color: T.ink }}>{c.label}</span>
-                      <span style={{ fontFamily: T.sans, fontSize: 14.5, fontWeight: 700, color: levelColor(c.level) }}>
-                        {c.score === null ? 'n/a' : c.score}
-                      </span>
+            {/* Breakdown: which factors are strong, which are weak, and why */}
+            {!report.unanalyzed && (
+              <div style={{ padding: 'clamp(20px, 3vw, 28px)', display: 'flex', flexDirection: 'column', gap: 22 }}>
+                {LEVEL_GROUPS.map(({ level, title }) => {
+                  const group = report.categories.filter(c => c.level === level)
+                  if (!group.length) return null
+                  return (
+                    <div key={level}>
+                      <h4 style={{
+                        fontFamily: T.sans, fontSize: 14, fontWeight: 600, color: levelColor(level), margin: '0 0 10px',
+                      }}>
+                        {title}
+                      </h4>
+                      <div className="fa-cats">
+                        {group.map(c => (
+                          <div key={c.id} style={{
+                            padding: 16, borderRadius: 14, border: `1px solid ${T.line}`, background: T.bgSoft,
+                          }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}>
+                              <span style={{ fontFamily: T.sans, fontSize: 14.5, fontWeight: 600, color: T.ink }}>{c.label}</span>
+                              <span style={{ fontFamily: T.sans, fontSize: 14.5, fontWeight: 700, color: levelColor(c.level) }}>
+                                {c.score === null ? 'n/a' : c.score}
+                              </span>
+                            </div>
+                            <div style={{ height: 5, borderRadius: 3, background: T.line2, margin: '10px 0 9px', overflow: 'hidden' }}>
+                              <div style={{
+                                height: '100%', width: `${c.score ?? 0}%`, background: levelColor(c.level),
+                                borderRadius: 3, transition: 'width 700ms cubic-bezier(0.22,1,0.36,1)',
+                              }} />
+                            </div>
+                            <p style={{ fontFamily: T.sans, fontSize: 12.5, color: T.body, margin: 0, lineHeight: 1.5 }}>
+                              {c.reason}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                    <div style={{ height: 5, borderRadius: 3, background: T.line2, margin: '10px 0 9px', overflow: 'hidden' }}>
-                      <div style={{
-                        height: '100%', width: `${c.score ?? 0}%`, background: levelColor(c.level),
-                        borderRadius: 3, transition: 'width 700ms cubic-bezier(0.22,1,0.36,1)',
-                      }} />
-                    </div>
-                    <p style={{ fontFamily: T.sans, fontSize: 12.5, color: T.body, margin: 0, lineHeight: 1.5 }}>
-                      {c.detail}
-                    </p>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
-            </div>}
+            )}
 
             {/* Actions */}
             {report.actions.length > 0 && (
@@ -462,7 +508,7 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
                     boxShadow: '0 8px 24px -8px rgba(0,0,255,0.5)',
                   }}
                 >
-                  {report.blocked ? 'Create a Free Account' : 'Fix These Issues with Optmizly'} <Icon name="arrow" size={16} color="#fff" />
+                  {report.unanalyzed ? 'Create a Free Account' : 'Fix These Issues with Optmizly'} <Icon name="arrow" size={16} color="#fff" />
                 </Link>
                 <span style={{ fontFamily: T.sans, fontSize: 13, color: T.muted }}>
                   {report.remaining} of {report.dailyLimit} free audits left today
