@@ -10,6 +10,7 @@ import {
   VendorBudgetExceededError,
   reserveVendorRequests,
 } from '@/lib/vendor-budget'
+import { outageMonitor } from '@/lib/vendor-outage'
 import {
   FREE_AIV_CHECKS_PER_DAY,
   FREE_AIV_PROMPTS_PER_DAY,
@@ -32,6 +33,11 @@ export const maxDuration = 60
  * was never refunded. Stopping ourselves at 45s is what keeps the refund reachable.
  */
 const PROMPT_TIMEOUT_MS = 45_000
+
+const googleAnswers = outageMonitor('dataforseo-live-serp')
+
+/** The vendor gave us nothing: too slow, or both lookups failed. */
+class NoAnswerError extends AuthError {}
 
 /**
  * The free AI visibility checker — one prompt per request, nothing stored.
@@ -65,6 +71,9 @@ export async function POST(req: NextRequest) {
     if (prompt.length > MAX_PROMPT_CHARS) {
       throw new AuthError(400, `Keep each prompt under ${MAX_PROMPT_CHARS} characters.`)
     }
+
+    // Before the quota, so being told "it is down" never uses anything up.
+    if (await googleAnswers.isDown()) return apiSuccess({ outage: true })
 
     const quota = await consumeDailyIpQuota(req, 'ai-visibility', FREE_AIV_PROMPTS_PER_DAY)
     if (quota.unavailable) {
@@ -102,7 +111,7 @@ export async function POST(req: NextRequest) {
       runPrompt(prompt, brand, domain),
       new Promise<never>((_, reject) => {
         timer = setTimeout(
-          () => reject(new AuthError(504, 'Google took too long to answer that prompt. It has not been counted, so try it again.')),
+          () => reject(new NoAnswerError(504, 'Google took too long to answer that prompt. It has not been counted, so try it again.')),
           PROMPT_TIMEOUT_MS
         )
       }),
@@ -110,14 +119,17 @@ export async function POST(req: NextRequest) {
 
     // Both lookups failing is our failure (or the vendor's), not a finding about their site.
     if (outcome.aiOverview === null && outcome.aiMode === null) {
-      throw new AuthError(502, 'We could not reach Google for that prompt. Please try it again.')
+      throw new NoAnswerError(502, 'We could not reach Google for that prompt. Please try it again.')
     }
     refundQuota = undefined
+    await googleAnswers.answered()
 
     return apiSuccess({ outcome, domain, remaining: quota.remaining })
   } catch (e) {
     if (refundQuota) await refundQuota()
     await captureServerException(null, e, { route: '/api/public/ai-visibility' })
+    // "Try it again" is the wrong advice once this is a pattern rather than one slow answer.
+    if (e instanceof NoAnswerError && (await googleAnswers.failed())) return apiSuccess({ outage: true })
     return apiError(e)
   }
 }

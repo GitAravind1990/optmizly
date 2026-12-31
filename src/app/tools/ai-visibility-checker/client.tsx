@@ -21,7 +21,7 @@ type Surface = {
 
 type Row = {
   prompt: string
-  status: 'running' | 'done' | 'error' | 'capacity'
+  status: 'running' | 'done' | 'error' | 'capacity' | 'outage'
   aiOverview?: Surface
   aiMode?: Surface
   message?: string
@@ -102,6 +102,7 @@ export function FreeAiVisibilityChecker() {
         })
         const data = await res.json()
         if (!res.ok) return update(i, { status: 'error', message: data.error ?? 'Something went wrong.' })
+        if (data.outage) return update(i, { status: 'outage' })
         if (data.capacityReached) return update(i, { status: 'capacity', message: data.message })
         if (data.domain) setCheckedDomain(data.domain)
         answered = true
@@ -117,6 +118,7 @@ export function FreeAiVisibilityChecker() {
   }
 
   const done = rows?.filter(r => r.status === 'done') ?? []
+  const outage = rows?.some(r => r.status === 'outage') ?? false
   const answers = done.flatMap(r => [r.aiOverview, r.aiMode]).filter(s => s?.answerPresent)
   const named = answers.filter(s => s && (s.mentions > 0 || s.cited)).length
   const cited = answers.filter(s => s?.cited).length
@@ -178,11 +180,24 @@ export function FreeAiVisibilityChecker() {
                 : `Named or cited in ${named} of ${answers.length} AI answer${answers.length === 1 ? '' : 's'}, with your site cited in ${cited}.`}
             </p>
           )}
+          {outage && (
+            <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+              <p className="m-0 text-sm font-bold text-slate-900">
+                Google&rsquo;s AI results are temporarily unavailable
+              </p>
+              <p className="m-0 mt-1 text-sm text-slate-700">
+                This is a problem with our data provider, not your site.{' '}
+                {done.length > 0 ? 'Prompts without an answer weren’t' : 'Nothing was'} counted against your
+                limit, so please check back later.
+              </p>
+            </div>
+          )}
           <div className="space-y-4">
             {rows.map((r, i) => (
               <div key={i} className="rounded-2xl border border-slate-200 p-5">
                 <p className="m-0 text-sm font-bold text-slate-900">&ldquo;{r.prompt}&rdquo;</p>
                 {r.status === 'running' && <p className="m-0 mt-2 text-sm text-slate-500">Asking Google…</p>}
+                {r.status === 'outage' && <p className="m-0 mt-2 text-sm text-slate-500">Not checked.</p>}
                 {(r.status === 'error' || r.status === 'capacity') && (
                   <p className="m-0 mt-2 text-sm text-amber-700">{r.message}</p>
                 )}
