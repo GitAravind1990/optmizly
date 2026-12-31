@@ -5,10 +5,9 @@ import { useSearchParams } from 'next/navigation'
 import { APIProvider, Map, AdvancedMarker, Pin, useMapsLibrary } from '@vis.gl/react-google-maps'
 import { GridStats } from '@/components/geogrid/GridStats'
 import { ReviewVelocity, type ReviewData } from '@/components/geogrid/ReviewVelocity'
-import { getRankColor } from '@/components/geogrid/GridMap'
 import { LockedState, Spinner } from '@/components/ui'
 import { UpgradeModal } from '@/components/upgrade-modal'
-import { getGridStats } from '@/lib/geogrid'
+import { describePoint, getGridStats } from '@/lib/geogrid'
 import type { RankedGridPoint, GridStats as GridStatsType } from '@/lib/geogrid'
 
 type Tab = 'geogrid' | 'review-velocity'
@@ -119,11 +118,11 @@ function GridMapInline({ grid, center, businessName }: { grid: RankedGridPoint[]
           <AdvancedMarker
             key={i}
             position={{ lat: point.lat, lng: point.lng }}
-            title={point.rank !== null ? `Rank #${point.rank}` : 'Not in top 20'}
+            title={describePoint(point).title}
           >
             <div style={{
               width: 36, height: 36, borderRadius: '50%',
-              background: getRankColor(point.rank),
+              background: describePoint(point).color,
               color: '#fff', fontSize: 12, fontWeight: 700,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               border: '2px solid rgba(255,255,255,0.9)',
@@ -131,7 +130,7 @@ function GridMapInline({ grid, center, businessName }: { grid: RankedGridPoint[]
               fontFamily: 'system-ui,-apple-system,sans-serif',
               userSelect: 'none',
             }}>
-              {point.rank !== null ? point.rank : '—'}
+              {describePoint(point).text}
             </div>
           </AdvancedMarker>
         ))}
@@ -312,15 +311,10 @@ function GeogridContent() {
       zoom: '12',
       key,
     })
-    const colorName = (rank: number | null) =>
-      rank === null ? '0x6b7280' :
-      rank <= 3     ? '0x16a34a' :
-      rank <= 7     ? '0xca8a04' :
-      rank <= 10    ? '0xea580c' : '0xdc2626'
-
     gridResult.grid.forEach(pt => {
-      const label = pt.rank !== null ? String(Math.min(pt.rank, 9)) : 'X'
-      p.append('markers', `color:${colorName(pt.rank)}|label:${label}|${pt.lat},${pt.lng}`)
+      // Static Maps labels take one letter or digit, so "?" becomes U for unchecked.
+      const label = pt.unchecked ? 'U' : pt.rank !== null ? String(Math.min(pt.rank, 9)) : 'X'
+      p.append('markers', `color:${describePoint(pt).color.replace('#', '0x')}|label:${label}|${pt.lat},${pt.lng}`)
     })
     p.append('markers', `color:blue|label:B|${gridResult.center.lat},${gridResult.center.lng}`)
     window.open(`https://maps.googleapis.com/maps/api/staticmap?${p.toString()}`, '_blank')

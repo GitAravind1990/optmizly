@@ -13,6 +13,7 @@ const LEGEND = [
   { range: '8–10',  color: '#ea580c', label: 'Fair' },
   { range: '11–20', color: '#dc2626', label: 'Low' },
   { range: 'N/A',   color: '#6b7280', label: 'Not found' },
+  { range: '?',     color: '#cbd5e1', label: 'Not checked' },
 ]
 
 export function GridStats({ stats, grid }: GridStatsProps) {
@@ -21,11 +22,13 @@ export function GridStats({ stats, grid }: GridStatsProps) {
   const best  = ranked.length > 0 ? ranked.reduce((a, b) => a.rank < b.rank ? a : b) : null
   const worst = ranked.length > 0 ? ranked.reduce((a, b) => a.rank > b.rank ? a : b) : null
 
+  const notFound = stats.totalPoints - stats.uncheckedPoints - ranked.length
+
   const metrics = [
     {
       label: 'Average Rank',
       value: stats.averageRank ? `#${stats.averageRank}` : '—',
-      sub: 'across all grid points',
+      sub: 'where the business was found',
     },
     {
       label: 'Top 3 Coverage',
@@ -40,12 +43,18 @@ export function GridStats({ stats, grid }: GridStatsProps) {
     {
       label: 'Total Points',
       value: String(stats.totalPoints),
-      sub: `${ranked.length} ranked, ${stats.totalPoints - ranked.length} not found`,
+      sub: `${ranked.length} ranked, ${notFound} not found${stats.uncheckedPoints ? `, ${stats.uncheckedPoints} not checked` : ''}`,
     },
   ]
 
   return (
     <div className="space-y-4">
+      {stats.uncheckedPoints > 0 && (
+        <p className="m-0 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800">
+          {stats.uncheckedPoints} of {stats.totalPoints} points could not be checked. They are marked
+          &ldquo;?&rdquo; on the map and left out of these figures, so they do not count as not ranking.
+        </p>
+      )}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {metrics.map(m => (
           <div key={m.label} className="rounded-2xl border border-slate-200 bg-white p-4">

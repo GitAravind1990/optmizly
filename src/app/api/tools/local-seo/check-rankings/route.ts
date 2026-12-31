@@ -128,6 +128,12 @@ export async function POST(req: NextRequest) {
       batch.map(kw => getLocalPackRank(kw.keyword, coords, location.name, coords.placeId))
     )
 
+    // Only on the batch that was charged: later ones return normally, and the dashboard stops
+    // when a batch makes no progress.
+    if (charged && results.every(r => settledOrNull(r) === null)) {
+      throw new AuthError(503, 'Google Maps rankings are temporarily unavailable from our data provider. Nothing was changed and your credits were returned, so please try again later.')
+    }
+
     // The DB writes per keyword (history lookups + rank update + history upsert) used
     // to run one keyword at a time in a sequential loop — with ~9 seeded keywords that
     // was enough round-trips to blow past Vercel's function timeout on its own, on top

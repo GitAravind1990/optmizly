@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server'
 import { requireAuth, requireToolAccess, assertQuotaAvailable, refundUsage, AuthError } from '@/lib/auth'
 import { apiError, apiSuccess } from '@/lib/api'
 import { generateGrid, type RankedGridPoint } from '@/lib/geogrid'
-import { getLocalRank } from '@/lib/dataforseo'
+import { getLocalPackRank, settledOrNull } from '@/lib/dataforseo'
 import { captureServerException } from '@/lib/posthog-server'
 
 export const runtime = 'nodejs'
@@ -72,14 +72,21 @@ export async function POST(req: NextRequest) {
 
     const slice = gridPoints.slice(index * BATCH, index * BATCH + BATCH)
     const results = await Promise.allSettled(
-      slice.map(point => getLocalRank(keyword, point, businessName))
+      slice.map(point => getLocalPackRank(keyword, point, businessName))
     )
 
-    // A failed lookup stays null rather than dropping the point: the map needs every cell to
-    // keep its position, and a missing cell reads as "not ranking" rather than "not known".
+    // Ten failures together is the provider being down, not bad luck. Stop here, before the
+    // final batch has charged anything. A shorter last batch is let through as gaps, because by
+    // then the rest of the map is real.
+    if (slice.length === BATCH && results.every(r => settledOrNull(r) === null)) {
+      throw new AuthError(503, 'Google Maps rankings are temporarily unavailable from our data provider. No credits were used, so please try again later.')
+    }
+
+    // A failed lookup keeps its place on the map but is marked, so it can never be read as
+    // "not in the top 20".
     const ranks: RankedGridPoint[] = slice.map((p, j) => {
-      const r = results[j]
-      return { ...p, rank: r.status === 'fulfilled' ? r.value : null }
+      const r = settledOrNull(results[j])
+      return r ? { ...p, rank: r.rank } : { ...p, rank: null, unchecked: true }
     })
 
     return apiSuccess({

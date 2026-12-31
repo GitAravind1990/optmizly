@@ -18,6 +18,10 @@ const BATCH_SIZE = 15
  *  slow enough that running them serially would blow maxDuration. */
 const CONCURRENCY = 5
 
+/** No new group starts after this. One lookup can take 30s, and the request must end inside
+ *  maxDuration for a failed run to be refunded. Anything left is picked up by the next click. */
+const STOP_STARTING_AFTER_MS = 25_000
+
 /** Fills in the top-3 ranking domains for Magic Keyword candidates that don't have them
  *  yet. Billed as an analysis, since it fires real SERP calls.
  *
@@ -53,8 +57,10 @@ export async function POST(_req: Request, { params }: { params: Promise<{ projec
       take: BATCH_SIZE,
     })
 
+    const started = Date.now()
     let checked = 0
     for (let i = 0; i < pending.length; i += CONCURRENCY) {
+      if (Date.now() - started > STOP_STARTING_AFTER_MS) break
       const slice = pending.slice(i, i + CONCURRENCY)
       const results = await Promise.all(
         slice.map(async kw => {
@@ -70,6 +76,10 @@ export async function POST(_req: Request, { params }: { params: Promise<{ projec
         })
       )
       checked += results.filter(Boolean).length
+    }
+
+    if (pending.length > 0 && checked === 0) {
+      throw new AuthError(503, 'Google results are temporarily unavailable from our data provider. Your credits were returned, so please try again later.')
     }
 
     // The checked keywords are already persisted above, so a failure counting what is

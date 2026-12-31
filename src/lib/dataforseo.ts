@@ -20,7 +20,25 @@ function getAuth(): string {
   return 'Basic ' + Buffer.from(`${login}:${password}`).toString('base64')
 }
 
-async function dfsPost<T>(path: string, body: unknown): Promise<T | null> {
+/**
+ * How long to wait for DataForSEO before calling a lookup failed.
+ *
+ * Without a limit, a hung call outlives the route: Vercel kills the function at maxDuration,
+ * the catch never runs, and the customer stays charged for nothing. Added after 2026-12-31,
+ * when the live SERP endpoints stopped answering for hours. So every route's lookups, added
+ * up, have to end inside its maxDuration with room left to refund.
+ *
+ * Generous on purpose: a limit that cuts off a slow but working lookup is its own outage.
+ */
+const DFS_TIMEOUT_MS = 30_000
+/** 100 results deep, so slower. Its callers do little after it. */
+const DFS_RANK_TIMEOUT_MS = 40_000
+/** Google writes these answers while we wait. Nothing follows them in either route. */
+const DFS_AI_TIMEOUT_MS = 45_000
+/** Runs before the rank checks in the same request. */
+const DFS_BUSINESS_TIMEOUT_MS = 20_000
+
+async function dfsPost<T>(path: string, body: unknown, timeoutMs = DFS_TIMEOUT_MS): Promise<T | null> {
   try {
     const res = await fetch(`${DFS_BASE}${path}`, {
       method: 'POST',
@@ -29,6 +47,7 @@ async function dfsPost<T>(path: string, body: unknown): Promise<T | null> {
         Authorization: getAuth(),
       },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(timeoutMs),
     })
     if (!res.ok) return null
     return (await res.json()) as T
@@ -39,7 +58,10 @@ async function dfsPost<T>(path: string, body: unknown): Promise<T | null> {
 
 async function dfsGet<T>(path: string): Promise<T | null> {
   try {
-    const res = await fetch(`${DFS_BASE}${path}`, { headers: { Authorization: getAuth() } })
+    const res = await fetch(`${DFS_BASE}${path}`, {
+      headers: { Authorization: getAuth() },
+      signal: AbortSignal.timeout(DFS_TIMEOUT_MS),
+    })
     if (!res.ok) return null
     return (await res.json()) as T
   } catch {
@@ -152,7 +174,7 @@ export async function getOrganicRank(
       device: deviceType === 'mobile' ? 'mobile' : 'desktop',
       depth: 100,
     },
-  ])
+  ], DFS_RANK_TIMEOUT_MS)
 
   const task = data?.tasks?.[0]
   if (!task) return null
@@ -432,7 +454,7 @@ export async function getAiOverviewAnswer(
       depth: 10,
       load_async_ai_overview: true,
     },
-  ])
+  ], DFS_AI_TIMEOUT_MS)
   return unwrapGoogleRedirects(extractAiAnswer(data, 'ai_overview'))
 }
 
@@ -450,7 +472,7 @@ export async function getAiModeAnswer(
       location_code: ORGANIC_LOCATION_CODES[targetLocation] ?? ORGANIC_LOCATION_CODES.US,
       language_code: ORGANIC_LANGUAGE_CODES[targetLocation] ?? 'en',
     },
-  ])
+  ], DFS_AI_TIMEOUT_MS)
   return unwrapGoogleRedirects(extractAiAnswer(data, 'ai_mode'))
 }
 
@@ -551,18 +573,8 @@ async function fetchLocalPackRank(
   return { found: true, rank: match.rank_group }
 }
 
-// Used by Geogrid, which treats "couldn't check this grid point" and "not ranked
-// there" the same (a blank spot on the heatmap either way) — collapses both to null.
-export async function getLocalRank(
-  keyword: string,
-  coords: { lat: number; lng: number },
-  businessName: string
-): Promise<number | null> {
-  const result = await fetchLocalPackRank(keyword, coords, businessName)
-  return result?.rank ?? null
-}
-
-// Used by Multi-Location SEO's rank checker, which auto-creates "investigate ranking
+// Null means the lookup failed, which is never the same as `found: false`. Geogrid draws the
+// two differently, and Multi-Location SEO's rank checker auto-creates "investigate ranking
 // drop" tasks and alerts — needs to tell a real drop apart from a failed API call.
 export async function getLocalPackRank(
   keyword: string,
@@ -656,7 +668,7 @@ export async function resolveBusinessCoordinates(
       location_name: `${city},${normalizeStateName(state)},United States`,
       language_code: 'en',
     },
-  ])
+  ], DFS_BUSINESS_TIMEOUT_MS)
 
   // dfsPost swallows network and non-2xx responses into null, so no response is upstream.
   const task = data?.tasks?.[0]

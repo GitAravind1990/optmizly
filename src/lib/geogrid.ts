@@ -5,13 +5,25 @@ export type GridPoint = {
   col: number
 }
 
-export type RankedGridPoint = GridPoint & { rank: number | null }
+/** `rank: null` means we looked and the business was not in the top 20. `unchecked` means the
+ *  lookup failed, so nothing is known about the point and nothing may be claimed about it. */
+export type RankedGridPoint = GridPoint & { rank: number | null; unchecked?: true }
+
+/** What a point is called, printed and coloured, wherever it is drawn. */
+export function describePoint(p: Pick<RankedGridPoint, 'rank' | 'unchecked'>): { title: string; text: string; color: string } {
+  if (p.unchecked) return { title: 'Could not be checked', text: '?', color: '#cbd5e1' }
+  if (p.rank === null) return { title: 'Not in top 20', text: '—', color: '#6b7280' }
+  const color = p.rank <= 3 ? '#16a34a' : p.rank <= 7 ? '#ca8a04' : p.rank <= 10 ? '#ea580c' : '#dc2626'
+  return { title: `Rank #${p.rank}`, text: String(p.rank), color }
+}
 
 export type GridStats = {
   averageRank: number
   topThreePercent: number
   topTenPercent: number
   totalPoints: number
+  /** Points whose lookup failed. Left out of every percentage above. */
+  uncheckedPoints: number
 }
 
 export function generateGrid(
@@ -44,10 +56,12 @@ export function generateGrid(
 
 export function getGridStats(results: RankedGridPoint[]): GridStats {
   const totalPoints = results.length
+  const uncheckedPoints = results.filter(p => p.unchecked).length
+  const checked = totalPoints - uncheckedPoints
   const ranked = results.filter((p): p is RankedGridPoint & { rank: number } => p.rank !== null)
 
   if (ranked.length === 0) {
-    return { averageRank: 0, topThreePercent: 0, topTenPercent: 0, totalPoints }
+    return { averageRank: 0, topThreePercent: 0, topTenPercent: 0, totalPoints, uncheckedPoints }
   }
 
   const sum = ranked.reduce((acc, p) => acc + p.rank, 0)
@@ -55,8 +69,9 @@ export function getGridStats(results: RankedGridPoint[]): GridStats {
 
   return {
     averageRank: Math.round(avgRaw * 10) / 10,
-    topThreePercent: Math.round((ranked.filter(p => p.rank <= 3).length / totalPoints) * 100),
-    topTenPercent: Math.round((ranked.filter(p => p.rank <= 10).length / totalPoints) * 100),
+    topThreePercent: Math.round((ranked.filter(p => p.rank <= 3).length / checked) * 100),
+    topTenPercent: Math.round((ranked.filter(p => p.rank <= 10).length / checked) * 100),
     totalPoints,
+    uncheckedPoints,
   }
 }

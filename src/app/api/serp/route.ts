@@ -22,7 +22,11 @@ async function fetchRealSERP(
   const searchQuery = city ? `${keyword} ${city}` : keyword
   const targetLocation = countryCode.toUpperCase()
   const result = await getTopSerpResults(searchQuery, targetLocation, 'desktop', 10).catch(() => null)
-  if (!result || result.items.length === 0) return []
+  // Refused rather than estimated: without the real results every competitor in the audit would
+  // be the model's guess. An empty result is different, that is Google having nothing to show.
+  if (!result) {
+    throw new AuthError(503, 'Google results are temporarily unavailable from our data provider, so the audit was not run. Your credits were returned. Please try again later.')
+  }
   return result.items.map(i => ({ url: i.url, domain: i.domain, position: i.rank }))
 }
 

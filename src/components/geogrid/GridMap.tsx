@@ -1,15 +1,7 @@
 'use client'
 
 import { Map, AdvancedMarker, Pin } from '@vis.gl/react-google-maps'
-import type { RankedGridPoint } from '@/lib/geogrid'
-
-export function getRankColor(rank: number | null): string {
-  if (rank === null) return '#6b7280'
-  if (rank <= 3)  return '#16a34a'
-  if (rank <= 7)  return '#ca8a04'
-  if (rank <= 10) return '#ea580c'
-  return '#dc2626'
-}
+import { describePoint, type RankedGridPoint } from '@/lib/geogrid'
 
 interface GridMapProps {
   grid: RankedGridPoint[]
@@ -37,14 +29,14 @@ export function GridMap({ grid, center, businessName }: GridMapProps) {
           <AdvancedMarker
             key={i}
             position={{ lat: point.lat, lng: point.lng }}
-            title={point.rank !== null ? `Rank #${point.rank}` : 'Not in top 20'}
+            title={describePoint(point).title}
           >
             <div
               style={{
                 width: 36,
                 height: 36,
                 borderRadius: '50%',
-                background: getRankColor(point.rank),
+                background: describePoint(point).color,
                 color: '#fff',
                 fontSize: 12,
                 fontWeight: 700,
@@ -58,7 +50,7 @@ export function GridMap({ grid, center, businessName }: GridMapProps) {
                 userSelect: 'none',
               }}
             >
-              {point.rank !== null ? point.rank : '—'}
+              {describePoint(point).text}
             </div>
           </AdvancedMarker>
         ))}

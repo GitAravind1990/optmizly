@@ -129,8 +129,10 @@ export default function ProjectDetailPage() {
   async function runCheck() {
     setChecking(true)
     setCheckMsg('')
-    const r = await fetch(`/api/tools/rank-tracker/${projectId}/check`, { method: 'POST' })
-    const d = await r.json()
+    // A request the platform cut off answers with a plain-text page, not JSON.
+    const d = await fetch(`/api/tools/rank-tracker/${projectId}/check`, { method: 'POST' })
+      .then(r => r.json())
+      .catch(() => ({ error: 'The rank check did not finish. Please try again later.' }))
     if (d.data) setCheckMsg(`Updated ${d.data.checked} keywords${d.data.alerts > 0 ? `, ${d.data.alerts} new alert${d.data.alerts > 1 ? 's' : ''}` : ''}${d.data.skipped > 0 ? ` (${d.data.skipped} couldn't be checked, will retry next time)` : ''}`)
     else setCheckMsg(typeof d.error === 'string' ? d.error : 'Could not check rankings right now.')
     await load()

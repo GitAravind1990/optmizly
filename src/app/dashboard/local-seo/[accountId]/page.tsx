@@ -135,6 +135,9 @@ export default function LocalSEOAccountPage() {
         setCheckMsg(`Updated ${checked} keywords (${skipped} couldn't be checked, will retry next time)`)
       }
       await load()
+    } catch {
+      setCheckMsg('The rank check did not finish. Please try again later.')
+      setCheckMsgIsError(true)
     } finally {
       setCheckingLoc(null)
     }

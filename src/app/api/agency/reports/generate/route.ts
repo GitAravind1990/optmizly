@@ -31,12 +31,27 @@ const MONTH_NAMES = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ]
 
+/** A keyword we could not look up is not a keyword that did not rank, and this goes to the
+ *  agency's own client, so the two are never described the same way. */
+function noRankingsText(tracked: number, unchecked: number): string {
+  if (tracked === 0) return 'No keywords are being tracked yet'
+  if (unchecked === 0) return 'No tracked keywords ranked in the top 100 this period'
+  return `${unchecked} of ${tracked} tracked keywords could not be checked this time. None of the others ranked in the top 100.`
+}
+
+function changeNote(current: number | null, change: number | null): string {
+  if (current === null) return 'not available this time'
+  return change === null ? 'no earlier figure' : 'vs last month'
+}
+
 function generateReportHtml(data: {
   client: { name: string; website: string; brandColor: string }
   month: number
   year: number
   avgPosition: number | null
   topKeywords: Array<{ keyword: string; position: number }>
+  trackedCount: number
+  uncheckedCount: number
   trafficCurrent: number | null
   trafficChange: number | null
   backlinksTotal: number | null
@@ -44,7 +59,7 @@ function generateReportHtml(data: {
   aiSummary: string
   domainAuthority: number | null
 }): string {
-  const { client, month, year, avgPosition, topKeywords, trafficCurrent, trafficChange, backlinksTotal, backlinksAdded, aiSummary, domainAuthority } = data
+  const { client, month, year, avgPosition, topKeywords, trackedCount, uncheckedCount, trafficCurrent, trafficChange, backlinksTotal, backlinksAdded, aiSummary, domainAuthority } = data
   const monthName = MONTH_NAMES[month - 1]
   // This template gets rendered on a public, unauthenticated page via
   // dangerouslySetInnerHTML — every one of these is agency-user-supplied at client
@@ -72,7 +87,10 @@ function generateReportHtml(data: {
         </tr>`
         )
         .join('')
-    : `<tr><td colspan="2" style="padding:16px;font-size:13px;color:#94a3b8;text-align:center">No tracked keywords ranked in the top 100 this period</td></tr>`
+    : `<tr><td colspan="2" style="padding:16px;font-size:13px;color:#94a3b8;text-align:center">${noRankingsText(trackedCount, uncheckedCount)}</td></tr>`
+  const uncheckedRow = topKeywords.length && uncheckedCount
+    ? `<tr><td colspan="2" style="padding:12px 16px;font-size:12px;color:#94a3b8">${uncheckedCount} of ${trackedCount} tracked keywords could not be checked this time and are not included.</td></tr>`
+    : ''
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -132,7 +150,7 @@ function generateReportHtml(data: {
             <th style="padding:10px 16px;text-align:center;font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Position</th>
           </tr>
         </thead>
-        <tbody>${topKwRows}</tbody>
+        <tbody>${topKwRows}${uncheckedRow}</tbody>
       </table>
 
       <!-- Traffic + Backlinks -->
@@ -146,7 +164,7 @@ function generateReportHtml(data: {
             </div>
             <div style="text-align:right">
               <div style="font-size:20px;font-weight:700;color:${trafficColor}">${trafficChangeText}</div>
-              <div style="font-size:13px;color:#64748b">${trafficChange === null ? 'first report' : 'vs last month'}</div>
+              <div style="font-size:13px;color:#64748b">${changeNote(trafficCurrent, trafficChange)}</div>
             </div>
           </div>
         </div>
@@ -159,7 +177,7 @@ function generateReportHtml(data: {
             </div>
             <div style="text-align:right">
               <div style="font-size:20px;font-weight:700;color:#22c55e">${backlinksAddedText}</div>
-              <div style="font-size:13px;color:#64748b">${backlinksAdded === null ? 'first report' : 'vs last month'}</div>
+              <div style="font-size:13px;color:#64748b">${changeNote(backlinksTotal, backlinksAdded)}</div>
             </div>
           </div>
         </div>
@@ -202,10 +220,18 @@ export async function POST(req: NextRequest) {
     const keywords: string[] = JSON.parse(client.trackKeywords || '[]')
     const domain = cleanDomain(client.website)
 
-    // Real per-keyword rank, run concurrently — one paid DataForSEO lookup each.
-    const rankResults = await Promise.allSettled(
-      keywords.map(kw => getOrganicRank(kw, domain, 'US', 'desktop'))
-    )
+    // Real per-keyword rank, backlinks and traffic. None depends on another, and together they
+    // leave time for the summary inside maxDuration even when the rank lookups are slow.
+    const [rankResults, backlinksSummary, trafficCurrent] = await Promise.all([
+      Promise.allSettled(keywords.map(kw => getOrganicRank(kw, domain, 'US', 'desktop'))),
+      getBacklinksSummary(domain),
+      getTrafficEstimate(domain),
+    ])
+
+    const uncheckedCount = rankResults.filter(r => settledOrNull(r) === null).length
+    if (keywords.length > 0 && uncheckedCount === keywords.length) {
+      throw new AuthError(503, 'Google rankings are temporarily unavailable from our data provider, so no report was created. Your credits were returned. Please try again later.')
+    }
     const rankings: Record<string, number> = {}
     for (let i = 0; i < keywords.length; i++) {
       const result = settledOrNull(rankResults[i])
@@ -217,11 +243,6 @@ export async function POST(req: NextRequest) {
       : null
     const topKeywords = rankedEntries.slice(0, 5).map(([keyword, position]) => ({ keyword, position }))
 
-    // Real backlinks + traffic — independent of rank and of each other.
-    const [backlinksSummary, trafficCurrent] = await Promise.all([
-      getBacklinksSummary(domain),
-      getTrafficEstimate(domain),
-    ])
     const backlinksTotal = backlinksSummary?.totalBacklinks ?? null
 
     // Real domain/page authority, read out of the summary already fetched above rather than
@@ -249,15 +270,15 @@ export async function POST(req: NextRequest) {
       : null
 
     const aiSummary = await callLLM(
-      'You are a professional SEO analyst writing concise monthly reports for agency clients. Be data-driven, specific, and encouraging. Write in third person about the client. Where a metric is noted as "not yet available", describe it as still being established rather than inventing a number.',
+      'You are a professional SEO analyst writing concise monthly reports for agency clients. Be data-driven, specific, and encouraging. Write in third person about the client. Where a metric is noted as "not available this month", say only that, without a number or a reason. Never describe a keyword that could not be checked as not ranking.',
       `Generate a professional 150-200 word SEO executive summary for ${client.name} (${client.website}) for ${MONTH_NAMES[month - 1]} ${year}.
 
-Data (values marked "not yet available" should be described as still being established, not stated as numbers):
-- Average keyword position: ${avgPosition ?? 'not yet available'}
-- Top keywords: ${topKeywords.length ? topKeywords.map(k => `"${k.keyword}" at #${k.position}`).join(', ') : 'no tracked keywords ranked in the top 100 this period'}
-- Estimated organic traffic: ${trafficCurrent !== null ? `${trafficCurrent.toLocaleString()} visits/month` : 'not yet available'}${trafficChange !== null ? ` (${trafficChange >= 0 ? '+' : ''}${trafficChange}% vs last month)` : ''}
-- Backlinks: ${backlinksTotal !== null ? backlinksTotal.toLocaleString() : 'not yet available'}${backlinksAdded !== null ? ` (${backlinksAdded >= 0 ? '+' : ''}${backlinksAdded} vs last month)` : ''}
-- Domain authority: ${domainAuthority ?? 'not yet available'}
+Data:
+- Average keyword position: ${avgPosition ?? 'not available this month'}
+- Top keywords: ${topKeywords.length ? topKeywords.map(k => `"${k.keyword}" at #${k.position}`).join(', ') : noRankingsText(keywords.length, uncheckedCount)}${topKeywords.length && uncheckedCount ? ` (${uncheckedCount} of ${keywords.length} tracked keywords could not be checked)` : ''}
+- Estimated organic traffic: ${trafficCurrent !== null ? `${trafficCurrent.toLocaleString()} visits/month` : 'not available this month'}${trafficChange !== null ? ` (${trafficChange >= 0 ? '+' : ''}${trafficChange}% vs last month)` : ''}
+- Backlinks: ${backlinksTotal !== null ? backlinksTotal.toLocaleString() : 'not available this month'}${backlinksAdded !== null ? ` (${backlinksAdded >= 0 ? '+' : ''}${backlinksAdded} vs last month)` : ''}
+- Domain authority: ${domainAuthority ?? 'not available this month'}
 
 Write a professional summary highlighting wins, opportunities, and next steps.`,
       500,
@@ -270,6 +291,8 @@ Write a professional summary highlighting wins, opportunities, and next steps.`,
       year,
       avgPosition,
       topKeywords,
+      trackedCount: keywords.length,
+      uncheckedCount,
       trafficCurrent,
       trafficChange,
       backlinksTotal,

@@ -131,9 +131,10 @@ export default function KeywordListDetailPage() {
 
   async function checkSerps() {
     setCheckingSerps(true); setSerpCheckMsg('')
-    const r = await fetch(`/api/tools/keyword-tool/${projectId}/serp-check`, { method: 'POST' })
-    const d = await r.json()
-    if (!r.ok) { setSerpCheckMsg(d.error || 'Failed'); setCheckingSerps(false); return }
+    const d = await fetch(`/api/tools/keyword-tool/${projectId}/serp-check`, { method: 'POST' })
+      .then(r => r.json())
+      .catch(() => ({ error: 'The check did not finish. Please try again later.' }))
+    if (!d.data) { setSerpCheckMsg(d.error || 'Failed'); setCheckingSerps(false); return }
     setSerpCheckMsg(
       d.data.remaining > 0
         ? `Checked ${d.data.checked} — ${d.data.remaining} left`

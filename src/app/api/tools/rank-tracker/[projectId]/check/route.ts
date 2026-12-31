@@ -78,6 +78,10 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ pr
       project.keywords.map(kw => getOrganicRank(kw.keyword, project.domain, project.targetLocation, project.deviceType))
     )
 
+    if (results.length > 0 && results.every(r => settledOrNull(r) === null)) {
+      throw new AuthError(503, 'Google rankings are temporarily unavailable from our data provider. Nothing was changed and your credits were returned, so please try again later.')
+    }
+
     for (let i = 0; i < project.keywords.length; i++) {
       const kw = project.keywords[i]
       const result = settledOrNull(results[i])
