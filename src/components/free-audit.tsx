@@ -38,11 +38,13 @@ interface Action {
 interface Report {
   url: string
   finalUrl: string
-  score: number
+  /** Null only when `blocked` is set: the page was never read, so nothing was scored. */
+  score: number | null
   level: 'strong' | 'moderate' | 'weak' | 'unknown'
   categories: Category[]
   actions: Action[]
   limits: string[]
+  blocked?: { crawlers: { answer: string[]; training: string[] } | null }
   remaining: number
   dailyLimit: number
 }
@@ -162,6 +164,13 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
 
       const data: Report = json.data
       setReport(data)
+      // Not a completed audit: no score to carry to the dashboard, no conversion to count,
+      // and no offer popup on the back of a result we could not give.
+      if (data.blocked || data.score === null) {
+        posthog.capture('free_audit_blocked', { location })
+        requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+        return
+      }
       // Kept so the dashboard can offer to pick this URL straight back up after signup,
       // rather than presenting an empty box to someone who just analysed something.
       savePendingAudit(data.finalUrl ?? url.trim(), data.score)
@@ -291,7 +300,7 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
           }}>
             {/* Header: score + verdict */}
             <div className="fa-head" style={{ padding: 'clamp(24px, 4vw, 34px)', borderBottom: `1px solid ${T.line2}` }}>
-              <ScoreRing score={report.score} />
+              {report.score !== null && <ScoreRing score={report.score} />}
               <div style={{ minWidth: 0 }}>
                 <div style={{
                   fontFamily: T.mono, fontSize: 11.5, letterSpacing: 1, textTransform: 'uppercase',
@@ -303,20 +312,46 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
                   fontFamily: T.sans, fontSize: 'clamp(22px, 3vw, 28px)', fontWeight: 600,
                   letterSpacing: -1, color: T.ink, margin: '0 0 10px', lineHeight: 1.15,
                 }}>
+                  {report.blocked && 'This site blocked our audit.'}
                   {report.level === 'strong' && 'Well positioned for AI search.'}
                   {report.level === 'moderate' && 'Findable, but leaving visibility on the table.'}
                   {report.level === 'weak' && 'AI engines will struggle with this page.'}
                 </h3>
                 <p style={{ fontFamily: T.sans, fontSize: 15, color: T.body, margin: 0, lineHeight: 1.55 }}>
-                  {report.actions.length === 0
+                  {report.blocked
+                    ? 'It served a bot check instead of the page, so there is no score. This did not use one of your free audits.'
+                    : report.actions.length === 0
                     ? 'We found nothing to flag on this page — genuinely rare.'
                     : `We found ${report.actions.length} thing${report.actions.length === 1 ? '' : 's'} to fix, listed below worst first.`}
                 </p>
               </div>
             </div>
 
+            {/* What robots.txt still tells us when the page could not be read */}
+            {report.blocked?.crawlers && (
+              <div style={{ padding: 'clamp(20px, 3vw, 28px)' }}>
+                <div className="fa-cats">
+                  {([
+                    ['Live answer crawlers', report.blocked.crawlers.answer],
+                    ['Training crawlers', report.blocked.crawlers.training],
+                  ] as const).map(([label, names]) => (
+                    <div key={label} style={{
+                      padding: 16, borderRadius: 14, border: `1px solid ${T.line}`, background: T.bgSoft,
+                    }}>
+                      <span style={{ fontFamily: T.sans, fontSize: 14.5, fontWeight: 600, color: T.ink }}>{label}</span>
+                      <p style={{ fontFamily: T.sans, fontSize: 12.5, color: T.body, margin: '8px 0 0', lineHeight: 1.5 }}>
+                        {names.length
+                          ? `Disallowed in robots.txt: ${names.join(', ')}`
+                          : 'None we check are disallowed from the whole site in robots.txt.'}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Categories */}
-            <div style={{ padding: 'clamp(20px, 3vw, 28px)' }}>
+            {!report.blocked && <div style={{ padding: 'clamp(20px, 3vw, 28px)' }}>
               <div className="fa-cats">
                 {report.categories.map(c => (
                   <div key={c.id} style={{
@@ -340,7 +375,7 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
                   </div>
                 ))}
               </div>
-            </div>
+            </div>}
 
             {/* Actions */}
             {report.actions.length > 0 && (
@@ -427,7 +462,7 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
                     boxShadow: '0 8px 24px -8px rgba(0,0,255,0.5)',
                   }}
                 >
-                  Fix These Issues with Optmizly <Icon name="arrow" size={16} color="#fff" />
+                  {report.blocked ? 'Create a Free Account' : 'Fix These Issues with Optmizly'} <Icon name="arrow" size={16} color="#fff" />
                 </Link>
                 <span style={{ fontFamily: T.sans, fontSize: 13, color: T.muted }}>
                   {report.remaining} of {report.dailyLimit} free audits left today

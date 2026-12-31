@@ -99,8 +99,16 @@ export async function POST(req: NextRequest) {
     const report = await auditReadiness(url)
     refundQuota = undefined
 
+    // A bot check in place of the page is a run that did not land, like a failed fetch below:
+    // the visitor still gets the robots.txt findings, but not at the cost of an audit.
+    let remaining = quota.remaining
+    if (report.blocked && quota.refund) {
+      await quota.refund()
+      remaining = Math.min(DAILY_LIMIT, remaining + 1)
+    }
+
     return apiSuccess({
-      data: { ...report, remaining: quota.remaining, dailyLimit: DAILY_LIMIT },
+      data: { ...report, remaining, dailyLimit: DAILY_LIMIT },
     })
   } catch (e) {
     // A page we could not load is the visitor's most likely failure and is not their fault

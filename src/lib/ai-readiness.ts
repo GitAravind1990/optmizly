@@ -28,6 +28,7 @@
  */
 
 import { fetchHomepage, fetchGuarded, analyzeHomepage, type SEOFinding, type SEOSignals } from './homepage-seo-check'
+import { isBotCheck } from './bot-check'
 
 /** Budget for the two small side files. The page fetch has its own inside fetchHomepage. */
 const SIDE_FILE_TIMEOUT_MS = 4_000
@@ -57,7 +58,10 @@ const AI_CRAWLERS: Array<{ token: string; label: string; kind: 'answer' | 'train
   { token: 'chatgpt-user', label: 'ChatGPT-User (live answers)', kind: 'answer' },
   { token: 'oai-searchbot', label: 'OAI-SearchBot (ChatGPT Search)', kind: 'answer' },
   { token: 'perplexitybot', label: 'PerplexityBot', kind: 'answer' },
+  { token: 'perplexity-user', label: 'Perplexity-User (live answers)', kind: 'answer' },
   { token: 'claudebot', label: 'ClaudeBot (Anthropic)', kind: 'training' },
+  { token: 'claude-user', label: 'Claude-User (live answers)', kind: 'answer' },
+  { token: 'claude-searchbot', label: 'Claude-SearchBot (Claude search)', kind: 'answer' },
   { token: 'claude-web', label: 'Claude-Web (live answers)', kind: 'answer' },
   // NOT AI Overviews, despite what this label used to claim. Google's documentation is
   // explicit that AI features are part of Search and that "robots.txt directives for Googlebot
@@ -102,13 +106,18 @@ export interface ReadinessAction {
 export interface ReadinessReport {
   url: string
   finalUrl: string
-  /** 0-100 across the categories that could be measured. */
-  score: number
+  /** 0-100 across the categories that could be measured. Null when the page was never read. */
+  score: number | null
   level: ReadinessLevel
   categories: ReadinessCategory[]
   actions: ReadinessAction[]
   /** Plain-language notes about what the audit could and could not see. */
   limits: string[]
+  /**
+   * Set when the site served a bot check instead of its page. `categories` is then empty and
+   * only robots.txt was assessed; `crawlers` is null when that could not be read either.
+   */
+  blocked?: { crawlers: { answer: string[]; training: string[] } | null }
   measuredAt: string
 }
 
@@ -646,6 +655,27 @@ export function scoreReadiness(seo: SEOSignals, ai: AiSignals): {
 
 // ─── Actions ──────────────────────────────────────────────────────────────────
 
+/** The findings that need only robots.txt, so they still hold when the page was not readable. */
+function robotsActions(robots: RobotsVerdict | null): ReadinessAction[] {
+  const actions: ReadinessAction[] = []
+  const answerBlocked = robots?.blocked.filter(b => b.kind === 'answer') ?? []
+  if (answerBlocked.length) {
+    actions.push({
+      category: 'GEO', severity: 'critical', title: 'Blocked from live AI answers',
+      detail: `Your robots.txt disallows ${answerBlocked.map(b => b.label).join(', ')} from the whole site. These fetch pages live to answer questions, so your content cannot appear in those answers.`,
+      fix: 'If that block was not deliberate, remove those User-agent rules from robots.txt. Blocking training crawlers is a separate decision and does not affect live answers.',
+    })
+  }
+  if (robots?.blocksEveryone) {
+    actions.push({
+      category: 'Technical', severity: 'critical', title: 'robots.txt blocks all crawlers',
+      detail: 'Your robots.txt has "User-agent: * / Disallow: /", which asks every well-behaved crawler to stay out of the entire site.',
+      fix: 'This is usually a staging configuration that shipped by accident. Remove the blanket disallow unless the site is genuinely meant to be unlisted.',
+    })
+  }
+  return actions
+}
+
 /**
  * The fixes, ordered worst-first.
  *
@@ -667,12 +697,7 @@ function buildActions(seoFindings: SEOFinding[], ai: AiSignals, seo: SEOSignals)
     title: string, detail: string, fix: string
   ) => actions.push({ category, severity, title, detail, fix })
 
-  const answerBlocked = ai.robots?.blocked.filter(b => b.kind === 'answer') ?? []
-  if (answerBlocked.length) {
-    add('GEO', 'critical', 'Blocked from live AI answers',
-      `Your robots.txt disallows ${answerBlocked.map(b => b.label).join(', ')} from the whole site. These fetch pages live to answer questions, so your content cannot appear in those answers.`,
-      'If that block was not deliberate, remove those User-agent rules from robots.txt. Blocking training crawlers is a separate decision and does not affect live answers.')
-  }
+  actions.push(...robotsActions(ai.robots))
 
   // Critical for the same reason the crawler block is: it is not a weak signal, it is the page
   // being unquotable. And it is the likeliest finding here to surprise someone, because the
@@ -692,12 +717,6 @@ function buildActions(seoFindings: SEOFinding[], ai: AiSignals, seo: SEOSignals)
     add('GEO', 'low', `${ai.snippets.dataNoSnippetCount} data-nosnippet ${ai.snippets.dataNoSnippetCount === 1 ? 'element' : 'elements'}`,
       'Parts of the page are marked data-nosnippet, so Google will not quote those passages. That is often intentional — prices, bylines, boilerplate — and is only a problem if it covers the substance.',
       'Check that the marked elements are not the answers you want quoted.')
-  }
-
-  if (ai.robots?.blocksEveryone) {
-    add('Technical', 'critical', 'robots.txt blocks all crawlers',
-      'Your robots.txt has "User-agent: * / Disallow: /", which asks every well-behaved crawler to stay out of the entire site.',
-      'This is usually a staging configuration that shipped by accident. Remove the blanket disallow unless the site is genuinely meant to be unlisted.')
   }
 
   if (!ai.faqSchema) {
@@ -779,7 +798,31 @@ export async function auditReadiness(rawUrl: string): Promise<ReadinessReport> {
     fetchSideFile(origin, '/llms.txt'),
   ])
 
-  const ai = parseAiSignals(page.html, robotsTxt === null ? null : parseRobots(robotsTxt), llmsTxt !== null)
+  const robots = robotsTxt === null ? null : parseRobots(robotsTxt)
+
+  // Nothing below may be scored from a bot check: every number would describe the check.
+  if (isBotCheck(page, signals.wordCount)) {
+    const labels = (kind: 'answer' | 'training') =>
+      (robots?.blocked ?? []).filter(b => b.kind === kind).map(b => b.label)
+    return {
+      url: rawUrl,
+      finalUrl: page.finalUrl,
+      score: null,
+      level: 'unknown',
+      categories: [],
+      actions: robotsActions(robots),
+      limits: [
+        'The page itself was not assessed, so there is no score.',
+        robots
+          ? 'Only robots.txt was read. It says which crawlers are asked to stay out, not which ones the bot check turns away.'
+          : 'Your robots.txt could not be read either, so AI crawler access was not assessed.',
+      ],
+      blocked: { crawlers: robots && { answer: labels('answer'), training: labels('training') } },
+      measuredAt: new Date().toISOString(),
+    }
+  }
+
+  const ai = parseAiSignals(page.html, robots, llmsTxt !== null)
   const { score, categories } = scoreReadiness(signals, ai)
 
   const limits = [
