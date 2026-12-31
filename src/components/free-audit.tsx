@@ -209,6 +209,10 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
     }
   }
 
+  // The site turned us away, as opposed to timing out or being empty until scripts run.
+  const siteBlocked = report?.unanalyzed?.reason === 'bot-check' || report?.unanalyzed?.reason === 'blocked'
+  const domain = report ? new URL(report.finalUrl).hostname.replace(/^www\./, '') : ''
+
   const visibleActions = report ? (showAll ? report.actions : report.actions.slice(0, 5)) : []
 
   return (
@@ -324,20 +328,43 @@ export function FreeAudit({ location = 'homepage' }: { location?: string }) {
                 }}>
                   On-page AI readiness · {new URL(report.finalUrl).hostname}
                 </div>
+                {siteBlocked && (
+                  <span style={{
+                    display: 'inline-block', marginBottom: 10, padding: '4px 11px', borderRadius: 999,
+                    background: T.line2, color: T.ink2, fontFamily: T.sans, fontSize: 12.5, fontWeight: 600,
+                  }}>
+                    Blocked by the site
+                  </span>
+                )}
                 <h3 style={{
                   fontFamily: T.sans, fontSize: 'clamp(22px, 3vw, 28px)', fontWeight: 600,
-                  letterSpacing: -1, color: T.ink, margin: '0 0 10px', lineHeight: 1.15,
+                  letterSpacing: -1, color: T.ink, margin: '0 0 10px', lineHeight: 1.15, overflowWrap: 'anywhere',
                 }}>
-                  {report.unanalyzed && 'We couldn’t fully analyze this site.'}
+                  {report.unanalyzed && (siteBlocked ? `We couldn’t scan ${domain}` : 'We couldn’t fully analyze this site.')}
                   {report.level === 'strong' && 'Well structured for AI engines to read and cite.'}
                   {report.level === 'moderate' && 'Partly structured for AI engines to read and cite.'}
                   {report.level === 'weak' && 'AI engines will struggle to extract answers from this page.'}
                 </h3>
                 <p style={{ fontFamily: T.sans, fontSize: 15, color: T.body, margin: 0, lineHeight: 1.55 }}>
-                  {report.unanalyzed
+                  {siteBlocked
+                    ? `${domain} blocks automated scanners, the way many large retail sites do, so our audit couldn’t read the page to score its AI search readiness. This isn’t a mark against the site. We simply couldn’t get in to check it.`
+                    : report.unanalyzed
                     ? `${report.unanalyzed.message} We don’t score pages we couldn’t read, and this did not use one of your free audits.`
                     : 'This scores how the page is built, which you can improve. It does not measure how popular or well known the site is.'}
                 </p>
+                {siteBlocked && (
+                  <>
+                    <p style={{ fontFamily: T.sans, fontSize: 15, fontWeight: 600, color: T.ink2, margin: '10px 0 0', lineHeight: 1.55 }}>
+                      This scan wasn’t counted against your daily limit.
+                    </p>
+                    <p style={{ fontFamily: T.sans, fontSize: 13.5, color: T.body, margin: '10px 0 0', lineHeight: 1.55 }}>
+                      Try a specific page URL instead of the homepage, or a site that doesn’t use heavy bot protection.{' '}
+                      <Link href="/tools/ai-search-readiness#why-no-score" style={{ color: T.blue, textDecoration: 'underline' }}>
+                        Why does this happen?
+                      </Link>
+                    </p>
+                  </>
+                )}
               </div>
             </div>
 

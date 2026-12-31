@@ -29,7 +29,7 @@ export const metadata: Metadata = {
  * one question-style heading — the page selling answer-engine readiness failing its own check.
  * Rendering from the same constant means the visible copy and the markup cannot drift apart.
  */
-const FAQ: Array<{ q: string; a: string; points?: string[] }> = [
+const FAQ: Array<{ q: string; a: string; points?: string[]; id?: string }> = [
   {
     q: 'What does this audit check?',
     a: 'Six categories, all measured on the page you give us:',
@@ -51,6 +51,8 @@ const FAQ: Array<{ q: string; a: string; points?: string[] }> = [
     a: 'Because the readiness score measures how one page is structured for an AI engine to extract and cite, and fame is not part of that. Off-page authority, meaning how well other sites link to the domain, is shown separately with its own figure and never changes the readiness score. It comes from a copy of Common Crawl’s public link ranking kept on our own servers, so looking your site up sends its address to nobody.',
   },
   {
+    // The audit's "Blocked by the site" card links here.
+    id: 'why-no-score',
     q: 'Why did I get no score for a site?',
     a: 'Because we could not read the page. Some sites answer automated visitors with a bot check or a refusal, some take too long, and some are empty until JavaScript runs, which this audit does not do. Scoring what came back would describe the block and not the site, so the report says what happened instead, and the attempt does not use one of your five audits.',
   },
@@ -222,8 +224,8 @@ export default function AiSearchReadinessPage() {
         <div className="mt-12">
           <h2 className="text-sm font-bold text-slate-800 mb-4">Questions people ask before running it</h2>
           <div className="space-y-5">
-            {FAQ.map(({ q, a, points }) => (
-              <div key={q} className="rounded-2xl border border-slate-200 p-6">
+            {FAQ.map(({ q, a, points, id }) => (
+              <div key={q} id={id} className="scroll-mt-20 rounded-2xl border border-slate-200 p-6">
                 <h3 className="text-base font-bold text-slate-900 mb-2">{q}</h3>
                 <p className="text-sm text-slate-600 leading-relaxed">{a}</p>
                 {points && (
