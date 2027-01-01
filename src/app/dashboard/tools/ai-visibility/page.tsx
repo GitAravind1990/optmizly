@@ -2,29 +2,12 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { LockedState } from '@/components/ui'
+import type { PromptOutcome } from '@/lib/ai-visibility'
 import AiPresencePanel from './presence'
+import { Results, type RunResult } from './results'
 
-type SurfaceOutcome = {
-  answerPresent: boolean
-  mentions: number
-  cited: boolean
-  citedDomains: string[]
-}
-type Outcome = { prompt: string; aiOverview: SurfaceOutcome | null; aiMode: SurfaceOutcome | null }
-type SurfaceTotals = { mentions: number; cited: number; answers: number; failed: number }
-
-type RunResult = {
-  id: string
-  brand: string
-  domain: string | null
-  promptSource: 'search-console' | 'ranked-keywords' | 'keywords'
-  promptsRun: number
-  totalMentions: number
-  totalCitations: number
-  totals: { aiOverview: SurfaceTotals; aiMode: SurfaceTotals }
-  topCitedDomains: Array<{ domain: string; count: number }>
-  outcomes: Outcome[]
-}
+type Outcome = PromptOutcome
+type SurfaceTotals = RunResult['totals']['aiMode']
 
 type PastRun = {
   id: string
@@ -167,7 +150,6 @@ export default function AiVisibilityPage() {
         totalMentions: d.data.totalMentions,
         totalCitations: d.data.totalCitations,
         totals: surfaceTotals(o),
-        topCitedDomains: d.data.topCitedDomains ?? [],
         outcomes: o,
       })
     } catch (e) {
@@ -231,12 +213,13 @@ export default function AiVisibilityPage() {
         <div className="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4">
           <p className="text-xs text-slate-600 leading-relaxed">
             <span className="font-bold text-slate-800">Every number here is read from a real AI answer.</span>{' '}
-            We ask Google&rsquo;s AI Overviews and AI Mode the questions <em>this business</em>
+            We ask Google&rsquo;s AI Overviews and AI Mode the questions <em>this business</em>{' '}
             already appears for &mdash; from its Search Console when it is a property you have
             connected, otherwise from the keywords the domain ranks for &mdash; then count whether
             the answer names you and which sources it cited instead. Nothing is predicted or
-            modelled. This does not cover ChatGPT, Gemini or Perplexity &mdash; those are a
-            separate surface and not included yet.
+            modelled. We measure Google&rsquo;s AI answers precisely, the surface that drives the
+            most search traffic. ChatGPT, Gemini and Perplexity are a separate surface we
+            don&rsquo;t guess at.
           </p>
         </div>
 
@@ -314,7 +297,7 @@ export default function AiVisibilityPage() {
           </div>
         </div>
 
-        {result && <Report result={result} />}
+        {result && <Results key={result.id} result={result} />}
 
         {past.length > 0 && (
           <div className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -374,130 +357,4 @@ function surfaceTotals(outcomes: Outcome[]): RunResult['totals'] {
     }
   }
   return t
-}
-
-function Report({ result }: { result: RunResult }) {
-  const s = result.totals
-  return (
-    <div className="space-y-5">
-      <div className="grid sm:grid-cols-3 gap-4">
-        <Stat label="Total mentions" value={result.totalMentions} hint="times an answer named you" />
-        <Stat label="Times cited" value={result.totalCitations} hint="answers listing your domain as a source" />
-        <Stat label="Prompts checked" value={result.promptsRun}
-          hint={
-            result.promptSource === 'search-console' ? 'from this property’s Search Console queries'
-            : result.promptSource === 'ranked-keywords' ? 'from the keywords this domain ranks for'
-            : 'from a topic, not from this domain’s own data'
-          } />
-      </div>
-
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="text-sm font-bold text-slate-800 mb-3">By surface</h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[420px]">
-            <thead>
-              <tr className="text-[10px] uppercase tracking-wider text-slate-400">
-                <th className="text-left font-bold pb-2">Surface</th>
-                <th className="text-right font-bold pb-2">AI answers found</th>
-                <th className="text-right font-bold pb-2">Mentions</th>
-                <th className="text-right font-bold pb-2">Cited</th>
-                <th className="text-right font-bold pb-2">Not checked</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              <SurfaceRow label="AI Overviews" t={s.aiOverview} of={result.promptsRun} />
-              <SurfaceRow label="AI Mode" t={s.aiMode} of={result.promptsRun} />
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-3 text-[11px] text-slate-400">
-          &ldquo;AI answers found&rdquo; counts prompts where the engine produced an AI answer at
-          all. A prompt with no AI answer is a real result, not a failure &mdash; and separate
-          from &ldquo;not checked&rdquo;, which means the lookup itself did not complete.
-        </p>
-      </div>
-
-      {result.topCitedDomains.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="text-sm font-bold text-slate-800 mb-1">Who gets cited instead</h2>
-          <p className="text-xs text-slate-500 mb-3">
-            The sources these answers actually drew on, most frequent first. This is the
-            actionable half: these are the pages to beat.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {result.topCitedDomains.map(d => (
-              <span key={d.domain}
-                className={`text-xs px-2.5 py-1 rounded-full border ${
-                  result.domain && d.domain === result.domain.replace(/^www\./, '')
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800 font-bold'
-                    : 'border-slate-200 bg-slate-50 text-slate-700'
-                }`}>
-                {d.domain} <span className="text-slate-400">{d.count}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="text-sm font-bold text-slate-800 mb-3">Prompt by prompt</h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[520px]">
-            <thead>
-              <tr className="text-[10px] uppercase tracking-wider text-slate-400">
-                <th className="text-left font-bold pb-2">Prompt</th>
-                <th className="text-center font-bold pb-2">AI Overviews</th>
-                <th className="text-center font-bold pb-2">AI Mode</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {result.outcomes.map((o, i) => (
-                <tr key={i}>
-                  <td className="py-2 pr-3 text-slate-700">{o.prompt}</td>
-                  <td className="py-2 text-center"><Cell r={o.aiOverview} /></td>
-                  <td className="py-2 text-center"><Cell r={o.aiMode} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function Stat({ label, value, hint }: { label: string; value: number; hint: string }) {
-  return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
-      <div className="text-3xl font-black text-slate-900 tabular-nums">{value.toLocaleString()}</div>
-      <div className="text-sm font-semibold text-slate-700 mt-0.5">{label}</div>
-      <div className="text-[11px] text-slate-400 mt-1">{hint}</div>
-    </div>
-  )
-}
-
-function SurfaceRow({ label, t, of }: { label: string; t: SurfaceTotals; of: number }) {
-  return (
-    <tr>
-      <td className="py-2 font-semibold text-slate-800">{label}</td>
-      <td className="py-2 text-right tabular-nums text-slate-600">{t.answers} of {of}</td>
-      <td className="py-2 text-right tabular-nums font-bold text-slate-900">{t.mentions}</td>
-      <td className="py-2 text-right tabular-nums text-slate-600">{t.cited}</td>
-      <td className={`py-2 text-right tabular-nums ${t.failed > 0 ? 'text-amber-600 font-semibold' : 'text-slate-300'}`}>
-        {t.failed}
-      </td>
-    </tr>
-  )
-}
-
-/** Three states, kept visually distinct because they mean different things. */
-function Cell({ r }: { r: SurfaceOutcome | null }) {
-  if (r === null) return <span className="text-[10px] font-bold uppercase text-amber-600">not checked</span>
-  if (!r.answerPresent) return <span className="text-[11px] text-slate-300">no AI answer</span>
-  if (r.mentions === 0 && !r.cited) return <span className="text-[11px] text-slate-400">absent</span>
-  return (
-    <span className="text-xs font-bold text-emerald-700">
-      {r.mentions > 0 ? `${r.mentions}×` : ''}{r.cited ? ' cited' : ''}
-    </span>
-  )
 }

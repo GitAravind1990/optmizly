@@ -3,6 +3,8 @@
 import { SCORE_DIMS } from './content-score'
 import { AUDIT_FRAMEWORK } from '@/lib/seo-audit/framework'
 import { parseDataQuality } from '@/lib/competitor-spy-quality'
+import { gapRemainder, gapReport, gapSentence, queriesPhrase, rankLabel, type PromptSource } from '@/lib/ai-visibility-gap'
+import type { PromptOutcome } from '@/lib/ai-visibility'
 import { MAGIC_MAX_KD, MAGIC_MIN_VOLUME, isMagicCandidate, isBrandQuery, parseTopDomains } from '@/lib/magic-keywords'
 
 // ── CSV export ────────────────────────────────────────────────────────────────
@@ -2256,4 +2258,48 @@ export function exportProspectsCSV(
 
   const slug = `${meta.industry}-${meta.location}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
   downloadCSV(`optmizly-prospects-${slug || 'search'}.csv`, rows)
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AI VISIBILITY CLIENT REPORT
+// ─────────────────────────────────────────────────────────────────────────────
+
+const escapeHtml = (v: string) =>
+  v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+/** Written about the brand, not to it, because an agency hands this to its client. Same order and
+ *  same counts as the results screen, and it says what was not checked as plainly as that does. */
+export function exportAiVisibilityPDF(run: {
+  brand: string; domain: string | null; promptSource: PromptSource; outcomes: PromptOutcome[]
+  totalMentions: number; totalCitations: number; ranks: Record<string, number>
+}) {
+  const g = gapReport(run.outcomes, run.domain)
+  const brand = escapeHtml(run.brand)
+  const remainder = gapRemainder(g)
+  const yesNo = (yes: boolean) => `<span class="badge ${yes ? 'good' : 'bad'}">${yes ? 'Yes' : 'No'}</span>`
+
+  const competitorRows = g.competitors.slice(0, 15)
+    .map((c, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(c.domain)}</td><td>${c.won}</td></tr>`).join('')
+  const queryRows = g.queries.flatMap(q => q.surfaces.map(s => `<tr>
+      <td>${escapeHtml(q.query)}</td><td>${rankLabel(q.query, run.promptSource, run.ranks)}</td><td>${s.label}</td>${
+      s.state === 'answered'
+        ? `<td>${yesNo(s.mentions > 0)}</td><td>${yesNo(s.cited)}</td><td>${s.citedInstead.slice(0, 3).map(escapeHtml).join(', ') || '—'}</td>`
+        : `<td colspan="3">${s.state === 'unchecked' ? 'Not checked' : 'No AI answer'}</td>`}</tr>`)).join('')
+
+  downloadPDF(`AI visibility report: ${brand}`, `
+    <h1>AI visibility report: ${brand}</h1>
+    <p style="font-size:16px;font-weight:bold">${escapeHtml(gapSentence(g, run.promptSource, run.brand))}</p>
+    <p><span class="badge neutral">Named ${g.named}/${g.total}</span> <span class="badge neutral">Cited ${g.cited}/${g.total}</span>
+      <span class="badge ${g.losing ? 'bad' : 'good'}">${g.losing} ${g.losing === 1 ? 'query' : 'queries'} losing</span></p>
+    ${remainder ? `<p>${remainder}</p>` : ''}
+    <h2>Who is named instead</h2>
+    ${competitorRows
+      ? `<p>Sites cited by Google&rsquo;s AI answers on the queries ${brand} is losing. General platforms such as Wikipedia, Reddit and YouTube are left out.</p>
+         <table><thead><tr><th>#</th><th>Site</th><th>Queries won</th></tr></thead><tbody>${competitorRows}</tbody></table>${g.competitors.length > 15 ? `<p>And ${g.competitors.length - 15} more sites.</p>` : ''}`
+      : `<p>No competitor is winning a query ${brand} is missing from.</p>`}
+    ${g.hasUnknownSources ? '<p>Some sources in this scan were saved without their real address and are not listed.</p>' : ''}
+    <h2>Query by query</h2>
+    <table><thead><tr><th>Query</th><th>Google rank</th><th>Surface</th><th>Named</th><th>Cited</th><th>Competitor cited instead</th></tr></thead><tbody>${queryRows}</tbody></table>
+    <p class="meta">${run.totalMentions} total mentions and ${run.totalCitations} citations across the ${queriesPhrase(g.total, run.promptSource, 'it')}, on Google AI Overviews and AI Mode.
+      ChatGPT, Gemini and Perplexity are not measured. &ldquo;Not checked&rdquo; means the lookup did not complete.</p>`)
 }
