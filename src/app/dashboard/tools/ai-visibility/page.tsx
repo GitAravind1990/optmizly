@@ -294,7 +294,7 @@ export default function AiVisibilityPage() {
                   : `${progress.done} of ${progress.total} prompts checked`}
               </span>
             )}
-            {!running && <span className="text-[11px] text-slate-400">3 analysis credits &middot; about a minute</span>}
+            {!running && <span className="text-[11px] text-slate-400">3 analysis credits &middot; usually 3 to 5 minutes, so keep this tab open</span>}
           </div>
         </div>
 
