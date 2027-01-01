@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { callLLM } from '@/lib/llm'
-import { getDomainAuthority } from '@/lib/domain-authority'
+import { callDataForSEO } from '@/lib/dataforseo'
 import { probePlaces } from '@/lib/places-discovery'
 import { sendHealthAlertEmail } from '@/lib/email'
 import { cronAuthFailure, recordCronRun } from '@/lib/cron'
@@ -171,21 +171,21 @@ const checkDataForSEO = () =>
  *
  * google.com is the same probe domain the old check used, so the run history stays readable
  * across the switch. The number changes though: OpenPageRank scored it 6.32 on its 0-10 scale,
- * DataForSEO scores it ~940 on 0-1000. A step change in this line on 2026-09-23 is the vendor
- * swap, not a change in google.com.
+ * DataForSEO scored it ~940 on 0-1000 from 2026-09-23, and then on its own 0-100 scale. A step
+ * in this line is a change of scale, not a change in google.com.
  */
 const checkAuthority = () =>
   run('authority', async () => {
-    const a = await getDomainAuthority('google.com')
-    if (!a.known) {
-      // A refused call and a broken endpoint look identical from here, so ask the account.
-      const cap = await readDataForSEOMoney().then(dailyCap).catch(() => null)
-      if (cap && cap.spent >= cap.limit) {
-        throw new Error(`bulk_ranks refused: DataForSEO daily spending cap reached (${capText(cap)})`)
-      }
-      throw new Error('bulk_ranks returned no rank for google.com')
+    // Straight to the endpoint, past the metrics cache: a week-old answer would prove nothing.
+    const res = await callDataForSEO<{ items?: Array<{ rank?: number }> }>(
+      '/v3/backlinks/bulk_ranks/live', { targets: ['google.com'], rank_scale: 'one_hundred' })
+    if (!res.ok) {
+      if (res.reason === 'daily_cap') throw new Error('bulk_ranks refused: DataForSEO daily spending cap reached')
+      throw new Error(`bulk_ranks failed: ${res.reason}`)
     }
-    return `google.com rank ${a.rank} (score ${a.score})`
+    const rank = res.result?.items?.[0]?.rank
+    if (!rank) throw new Error('bulk_ranks returned no rank for google.com')
+    return `google.com score ${rank}/100`
   })
 
 /** Load-bearing since the public AI Regex tool shipped: that endpoint fails closed, so no

@@ -4,11 +4,14 @@ import { useState } from 'react'
 import { Button, Card, Badge, EmptyState } from '@/components/ui'
 import { exportSerpCSV, exportSerpPDF } from '@/lib/export'
 import { UpgradeModal } from '@/components/upgrade-modal'
+import { MetricValue } from '@/components/metric-value'
+import { metricOrigin } from '@/lib/metrics/metric'
+import type { Metric } from '@/lib/metrics/types'
 
 const SEV_COLORS: Record<string, 'red' | 'amber' | 'blue' | 'green'> = { critical: 'red', high: 'amber', medium: 'blue', low: 'green' }
 const ENTITY_COLORS: Record<string, string> = { target: 'text-blue-600', competitor1: 'text-red-600', competitor2: 'text-amber-600', competitor3: 'text-purple-600' }
-const DIMS = ['domain_authority','local_signals','content_depth','eeat','backlinks','technical_health','brand_authority']
-const DIM_LABELS = ['Domain Score','Local Signals','Content Depth','E-E-A-T','Backlinks','Technical','Brand Auth']
+const DIMS = ['local_signals','content_depth','eeat','technical_health','brand_authority']
+const DIM_LABELS = ['Local Signals','Content Depth','E-E-A-T','Technical','Brand Auth']
 
 export function SerpClient() {
   const [fields, setFields] = useState({ url: '', keyword: '', position: '', biztype: '', city: '' })
@@ -40,7 +43,7 @@ export function SerpClient() {
 
   const r = result as {
     serp_overview?: { competition_level?: string; serp_features?: string[]; ymyl?: boolean }
-    competitors?: Array<{ rank: number; url: string; authority: string; page_type: string; word_count: string; eeat: string; schema: string[] }>
+    competitors?: Array<{ rank: number; url: string; rating: Metric; words: number | null; page_type: string | null; eeat: string | null }>
     root_causes?: Array<{ dimension: string; diagnosis: string; severity: string }>
     gap_scores?: Record<string, Record<string, number>>
     action_plan?: { phase1?: Array<{ task: string; why: string; effort: string; impact: string; priority: string }>; phase2?: Array<{ task: string; why: string; effort: string; impact: string; priority: string }>; phase3?: Array<{ task: string; why: string; effort: string; impact: string; priority: string }> }
@@ -104,25 +107,22 @@ export function SerpClient() {
             </div>
 
             {/* Competitors */}
-            {r.competitors?.length && (
+            {!r.competitors?.length && (
+              <Card><p className="text-sm text-slate-600">Google returned no results for this keyword, so there are no competitors to show.</p></Card>
+            )}
+            {!!r.competitors?.length && (
               <Card>
                 <h2 className="text-sm font-black mb-1">
                   Top {r.competitors.length} Competitor Breakdown
-                  {r._meta?.has_real_data ? (
-                    <span className="ml-2 text-[9px] font-bold uppercase text-green-600 bg-green-50 px-1.5 py-0.5 rounded-full align-middle">Live Competitor URLs</span>
-                  ) : (
-                    <span className="ml-2 text-[9px] font-bold uppercase text-amber-500 bg-amber-50 px-1.5 py-0.5 rounded-full align-middle">Estimated — competitors not confirmed</span>
-                  )}
+                  <span className="ml-2 text-[9px] font-bold uppercase text-green-600 bg-green-50 px-1.5 py-0.5 rounded-full align-middle">Live Competitor URLs</span>
                 </h2>
-                <p className="text-[11px] text-slate-400 mb-3">
-                  {r._meta?.has_real_data
-                    ? 'Rank and URL are from a real Google SERP lookup. Authority, Page Type, Content, and E-E-A-T are AI estimates, not measured.'
-                    : 'No real SERP data was available for this query — every column below, including competitor identity, is an AI estimate.'}
+                <p className="text-[11px] text-slate-500 mb-3">
+                  Rank and URL are from a Google lookup, and words were counted on each page. Domain Score is a 0–100 estimate ({metricOrigin(r.competitors[0].rating)}). Page Type and E-E-A-T are the AI&apos;s opinion.
                 </p>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs">
                     <thead><tr className="border-b border-slate-100">
-                      {['#','URL','Authority (Est.)','Page Type (Est.)','Content (Est.)','E-E-A-T (Est.)'].map(h => (
+                      {['#','URL','Domain Score (Est.)','Words','Page Type (AI)','E-E-A-T (AI)'].map(h => (
                         <th key={h} className="py-2 px-2 text-left font-bold text-slate-400">{h}</th>
                       ))}
                     </tr></thead>
@@ -131,10 +131,10 @@ export function SerpClient() {
                         <tr key={c.rank} className="border-b border-slate-50">
                           <td className="py-2 px-2 font-black text-slate-400">{c.rank}</td>
                           <td className="py-2 px-2 max-w-[140px] truncate font-medium" title={c.url}>{c.url}</td>
-                          <td className="py-2 px-2"><Badge variant={c.authority === 'high' ? 'green' : c.authority === 'medium' ? 'amber' : 'red'}>{c.authority}</Badge></td>
-                          <td className="py-2 px-2 text-slate-600">{c.page_type}</td>
-                          <td className="py-2 px-2 text-slate-500">{c.word_count}</td>
-                          <td className="py-2 px-2"><Badge variant={c.eeat === 'strong' ? 'green' : c.eeat === 'medium' ? 'amber' : 'gray'}>{c.eeat}</Badge></td>
+                          <td className="py-2 px-2"><MetricValue metric={c.rating} /></td>
+                          <td className="py-2 px-2 text-slate-600">{c.words?.toLocaleString('en-US') ?? 'Not available'}</td>
+                          <td className="py-2 px-2 text-slate-600">{c.page_type || 'Not available'}</td>
+                          <td className="py-2 px-2"><Badge variant={c.eeat === 'strong' ? 'green' : c.eeat === 'medium' ? 'amber' : 'gray'}>{c.eeat || 'Not available'}</Badge></td>
                         </tr>
                       ))}
                     </tbody>

@@ -6,7 +6,7 @@ import { availability } from './metric'
 import { createDataForSEO } from './providers/dataforseo'
 import { openWebNinja, seRanking } from './providers/stub'
 import type {
-  BacklinksOpts, Capability, DomainMetricField, DomainMetrics, DomainMetricsOpts, ListOpts, MetricsProvider,
+  BacklinksOpts, BulkField, BulkMetrics, Capability, DomainMetricField, DomainMetrics, DomainMetricsOpts, ListOpts, MetricsProvider,
   ProviderId, RankedKeywordsOpts,
 } from './types'
 
@@ -57,6 +57,14 @@ export function createMetrics(
     },
     getBacklinks: (domain: string, opts?: BacklinksOpts) =>
       providers[config.backlinks].getBacklinks(domain, opts),
+    /** Many domains for the price of one. `fields` limits which of the two lookups are paid for. */
+    async getBulkDomainMetrics(domains: string[], fields: BulkField[] = ['domainRating', 'referringDomains']): Promise<BulkMetrics> {
+      const providerFor = (f: BulkField) => config[CAPABILITY_OF[f]]
+      const answers = new Map(await Promise.all([...new Set((['domainRating', 'referringDomains'] as const).map(providerFor))].map(async id =>
+        [id, await providers[id].getBulkDomainMetrics(domains, fields.filter(f => providerFor(f) === id))] as const)))
+      const from = (f: BulkField, d: string) => answers.get(providerFor(f))!.get(d)![f]
+      return new Map(domains.map(d => [d, { domainRating: from('domainRating', d), referringDomains: from('referringDomains', d) }]))
+    },
     getTopPages: (domain: string, opts?: ListOpts) =>
       providers[config.traffic].getTopPages(domain, opts),
     getKeywordGaps: (domain: string, competitor: string, opts?: ListOpts) =>

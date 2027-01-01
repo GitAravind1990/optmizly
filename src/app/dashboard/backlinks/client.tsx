@@ -2,27 +2,11 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { MetricValue } from '@/components/metric-value'
+import { reportBand, scaleNote, type BacklinkReport } from '@/lib/backlink-report'
+import { metricOrigin } from '@/lib/metrics/metric'
 
 // ─── Types ──────────────────────────────────────────────────────────────────
-
-type DomainAnalysis = {
-  id: string
-  domain: string
-  backlinksTotal: number
-  dofollowLinks: number
-  nofollowLinks: number
-  referringDomains: number
-  referringIPs: number
-  spamScore: number
-  /** 0-100. Null on analyses stored before 2026-09-23, and when the vendor has no record. */
-  authorityScore: number | null
-  newBacklinks14d: number
-  lostBacklinks14d: number
-  newReferringDomains14d: number
-  lostReferringDomains14d: number
-  brokenBacklinks: number
-  createdAt: string
-}
 
 type ProjectSummary = {
   id: string
@@ -41,25 +25,11 @@ const NICHE_EXAMPLES = [
   'Marketing / SEO', 'E-commerce / Retail', 'Education / EdTech',
 ]
 
-// ─── Helpers ────────────────────────────────────────────────────────────────
-
-function fmt(n: number): string {
-  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M'
-  if (n >= 1_000) return (n / 1_000).toFixed(1) + 'K'
-  return n.toString()
-}
-
 // ─── Domain Analysis Card ───────────────────────────────────────────────────
 
-/** Bands on the 0-100 authority scale — the old 6/3 thresholds on OpenPageRank's 0-10,
- *  carried across so a domain keeps the colour it had. */
-function authorityColor(score: number) {
-  if (score >= 60) return 'text-green-600'
-  if (score >= 30) return 'text-amber-600'
-  return 'text-slate-500'
-}
+const BAND_COLOR = { high: 'text-green-600', medium: 'text-amber-600', low: 'text-slate-600' }
 
-function AnalysisCard({ a, onDelete }: { a: DomainAnalysis; onDelete: (id: string) => void }) {
+function AnalysisCard({ a, onDelete }: { a: BacklinkReport; onDelete: (id: string) => void }) {
   const [deleting, setDeleting] = useState(false)
 
   async function handleDelete() {
@@ -75,26 +45,20 @@ function AnalysisCard({ a, onDelete }: { a: DomainAnalysis; onDelete: (id: strin
           <div className="font-bold text-slate-800 text-base">{a.domain}</div>
           <div className="text-xs text-slate-400 mt-0.5">{new Date(a.createdAt).toLocaleDateString()}</div>
         </div>
-        <div className="text-right">
-          <div className="text-xs text-slate-400">Domain Score</div>
-          <div className={`text-2xl font-black ${authorityColor(a.authorityScore ?? 0)}`}>
-            {a.authorityScore != null ? a.authorityScore : '—'}<span className="text-sm font-normal text-slate-400">/100</span>
-          </div>
-        </div>
       </div>
 
       {/* Core metrics */}
       <div className="grid grid-cols-2 gap-2 mb-4">
-        <div className="bg-blue-50 rounded-lg p-3 text-center">
-          <div className="text-lg font-bold text-blue-700">
-            {a.authorityScore != null ? a.authorityScore : '—'}
+        {[
+          { label: `Est. Domain Score (${scaleNote(a.ratingScale)})`, metric: a.metrics.domainRating, digits: a.ratingScale === 'earlier-10' ? 2 : 0, color: BAND_COLOR[reportBand(a) ?? 'low'] },
+          { label: 'Referring Domains', metric: a.metrics.referringDomains, digits: 0, color: 'text-slate-700' },
+        ].map(m => (
+          <div key={m.label} className="bg-slate-50 rounded-lg p-3 text-center">
+            <div className={m.metric.value === null ? 'text-sm leading-7' : `text-lg font-bold ${m.color}`}><MetricValue metric={m.metric} digits={m.digits} /></div>
+            <div className="text-[11px] text-slate-600">{m.label}</div>
+            <div className="text-[11px] text-slate-500">{metricOrigin(m.metric)}</div>
           </div>
-          <div className="text-[10px] text-slate-500">Domain Score</div>
-        </div>
-        <div className="bg-slate-50 rounded-lg p-3 text-center">
-          <div className="text-lg font-bold text-slate-700">{fmt(a.referringDomains)}</div>
-          <div className="text-[10px] text-slate-500">Referring Domains</div>
-        </div>
+        ))}
       </div>
 
       <div className="flex gap-2">
@@ -161,7 +125,7 @@ export function BacklinksClient() {
   const [tab, setTab] = useState<'data' | 'outreach'>('data')
 
   // Real data state
-  const [analyses, setAnalyses] = useState<DomainAnalysis[]>([])
+  const [analyses, setAnalyses] = useState<BacklinkReport[]>([])
   const [loadingAnalyses, setLoadingAnalyses] = useState(true)
   const [domainInput, setDomainInput] = useState('')
   const [analyzing, setAnalyzing] = useState(false)
@@ -261,7 +225,7 @@ export function BacklinksClient() {
           Backlinks
           <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 border border-blue-200">PRO</span>
         </h1>
-        <p className="text-sm text-slate-500 mt-1">Domain authority checker · AI outreach planner with status tracking</p>
+        <p className="text-sm text-slate-500 mt-1">Domain score checker · AI outreach planner with status tracking</p>
       </div>
 
       {/* Tabs */}
@@ -281,7 +245,7 @@ export function BacklinksClient() {
         <>
           {/* Analyze form */}
           <div className="bg-white rounded-xl border border-slate-200 p-4 mb-6 shadow-sm">
-            <div className="text-sm font-semibold text-slate-700 mb-2">Check domain authority</div>
+            <div className="text-sm font-semibold text-slate-700 mb-2">Check domain score</div>
             <div className="flex gap-2">
               <input
                 value={domainInput}
@@ -296,7 +260,7 @@ export function BacklinksClient() {
               </button>
             </div>
             {analyzeError && <p className="text-xs text-red-500 mt-2">{analyzeError}</p>}
-            {analyzing && <p className="text-xs text-slate-400 mt-2">Fetching domain authority...</p>}
+            {analyzing && <p className="text-xs text-slate-400 mt-2">Fetching domain score...</p>}
           </div>
 
           {loadingAnalyses ? (

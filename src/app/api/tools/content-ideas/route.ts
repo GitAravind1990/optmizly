@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import { prisma } from '@/lib/prisma'
 import { apiError, apiSuccess } from '@/lib/api'
+import { readIdea } from '@/lib/content-idea'
 import { Plan } from '@prisma/client'
 import { AuthError, getOrCreateUser } from '@/lib/auth'
 import { captureServerException } from '@/lib/posthog-server'
@@ -55,7 +56,11 @@ export async function GET(req: NextRequest) {
       include: { _count: { select: { ideas: true } } },
     })
 
-    return apiSuccess({ ideas, projects })
+    // Sorted again after reading: an unmeasured number is stored as 0, and would come first.
+    const read = ideas.map(readIdea)
+    if (sortBy === 'difficulty') read.sort((a, b) => (a.difficulty ?? 101) - (b.difficulty ?? 101))
+    if (sortBy === 'searchVolume') read.sort((a, b) => (b.searchVolume ?? -1) - (a.searchVolume ?? -1))
+    return apiSuccess({ ideas: read, projects })
   } catch (e) {
     await captureServerException(clerkId, e, { route: '/api/tools/content-ideas' })
     return apiError(e)
@@ -88,7 +93,7 @@ export async function PATCH(req: NextRequest) {
       },
     })
 
-    return apiSuccess({ success: true, idea: updated })
+    return apiSuccess({ success: true, idea: readIdea(updated) })
   } catch (e) {
     await captureServerException(clerkId, e, { route: '/api/tools/content-ideas' })
     return apiError(e)

@@ -12,10 +12,10 @@ type Idea = {
   description: string | null
   primaryKeyword: string
   relatedKeywords: string
-  searchVolume: number
-  difficulty: number
+  /** Null when the keyword has not been measured. */
+  searchVolume: number | null
+  difficulty: number | null
   cpc: number | null
-  metricsReal: boolean
   contentType: string
   estimatedLength: number
   sections: string
@@ -23,7 +23,6 @@ type Idea = {
   lsiKeywords: string
   semanticGaps: string
   eeatScore: number
-  competitorCount: number
   opportunityScore: number
   status: string
   pinned: boolean
@@ -276,21 +275,19 @@ function IdeaModal({ idea, onClose, onUpdate }: {
               {/* Metrics */}
               <div className="grid grid-cols-3 gap-3">
                 {[
-                  { label: 'Search Volume', value: idea.searchVolume.toLocaleString(), sub: '/mo' },
-                  { label: 'Difficulty', value: idea.difficulty, sub: '/100', color: difficultyColor(idea.difficulty) },
-                  { label: 'CPC', value: idea.cpc != null ? `$${idea.cpc.toFixed(2)}` : 'N/A', sub: '' },
+                  { label: 'Search Volume', value: idea.searchVolume?.toLocaleString(), sub: '/mo' },
+                  { label: 'Difficulty', value: idea.difficulty, sub: '/100', color: difficultyColor(idea.difficulty ?? 0) },
+                  { label: 'CPC', value: idea.cpc === null ? null : `$${idea.cpc.toFixed(2)}`, sub: '' },
                 ].map(m => (
                   <div key={m.label} className="bg-slate-50 rounded-xl p-4 text-center">
-                    <div className={`text-2xl font-black ${m.color ?? 'text-slate-900'}`}>{m.value}<span className="text-sm font-normal text-slate-400">{m.sub}</span></div>
+                    {m.value == null
+                      ? <div className="text-sm leading-8 font-medium text-slate-500">Not available</div>
+                      : <div className={`text-2xl font-black ${m.color ?? 'text-slate-900'}`}>{m.value}<span className="text-sm font-normal text-slate-400">{m.sub}</span></div>}
                     <div className="text-xs text-slate-500 mt-1 font-medium">{m.label}</div>
                   </div>
                 ))}
               </div>
-              {idea.metricsReal ? (
-                <span className="text-[9px] font-bold uppercase text-green-600 bg-green-50 px-1.5 py-0.5 rounded-full">Live Data</span>
-              ) : (
-                <span className="text-[9px] font-bold uppercase text-amber-500 bg-amber-50 px-1.5 py-0.5 rounded-full">AI Estimated — no real data for this keyword</span>
-              )}
+              <p className="text-[11px] text-slate-500">Estimates from DataForSEO for Google search in the United States.</p>
 
               <div>
                 <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
@@ -648,8 +645,8 @@ export default function ContentIdeasPage() {
                       <h3 className="text-sm font-bold text-slate-900 leading-snug mb-1">{idea.title}</h3>
                       <div className="flex items-center gap-4 text-xs text-slate-500">
                         <span className="font-medium text-slate-700">{idea.primaryKeyword}</span>
-                        <span>{idea.searchVolume.toLocaleString()} vol{!idea.metricsReal && <span className="text-amber-500"> (est.)</span>}</span>
-                        <span className={`font-semibold ${difficultyColor(idea.difficulty)}`}>KD {idea.difficulty}</span>
+                        <span>{idea.searchVolume === null ? 'Volume not available' : `${idea.searchVolume.toLocaleString()} vol`}</span>
+                        {idea.difficulty !== null && <span className={`font-semibold ${difficultyColor(idea.difficulty)}`}>KD {idea.difficulty}</span>}
                         <span>{idea.estimatedLength.toLocaleString()} words</span>
                         <span className="text-slate-400">{idea.project.industry}</span>
                       </div>

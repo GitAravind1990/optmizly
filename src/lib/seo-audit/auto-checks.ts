@@ -774,18 +774,18 @@ export function runAutoChecks(ctx: AutoCheckContext): ResultMap {
   // Only scored when the authority lookup actually succeeded — a failed fetch, a domain the
   // vendor has no record of, or a pasted-HTML audit must not penalise the site.
   //
-  // Thresholds are the old OpenPageRank ones (3 and 1 on its 0-10) carried onto the 0-100
-  // scale, so a site keeps the verdict it had unless its authority itself moved.
+  // 45 and 16 are where the previous thresholds, 30 and 10, fall on DataForSEO's own 0-100
+  // scale, so a site keeps the verdict it had unless its links changed.
   //
   // `backlinks.0.1` used to auto-check global domain rank. Nothing sets it now: that was
   // OpenPageRank's global position, and DataForSEO provides no equivalent. Left unassessed
   // rather than repurposed or failed — a `fail` here would read as "we checked and your domain
   // is not ranked", which would be a claim about the site rather than about our data.
   if (ctx.authorityScore != null) {
-    r['backlinks.0.0'] = ctx.authorityScore >= 30
+    r['backlinks.0.0'] = ctx.authorityScore >= 45
       ? pass(`Domain has established authority (score: ${ctx.authorityScore}/100)`)
-      : ctx.authorityScore >= 10
-        ? warn(`Domain has low authority (score: ${ctx.authorityScore}/100 — target ≥ 30)`)
+      : ctx.authorityScore >= 16
+        ? warn(`Domain has low authority (score: ${ctx.authorityScore}/100 — target ≥ 45)`)
         : fail(`Domain has little established authority (score: ${ctx.authorityScore}/100)`)
   }
 

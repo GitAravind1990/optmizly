@@ -3,41 +3,43 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { UpgradeModal } from '@/components/upgrade-modal'
+import { MetricValue } from '@/components/metric-value'
+import { metricOrigin } from '@/lib/metrics/metric'
+import type { Metric } from '@/lib/metrics/types'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
+// Null means nobody measured it. It is shown as "Not available" and never filled in.
 type RankingResult = {
   keyword: {
-    volume: number
-    difficulty: number
-    cpc: string
-    intent: string
-    serp_features: string[]
-    trend: string
+    volume: number | null
+    difficulty: number | null
+    cpc: number | null
+    intent: string | null
+    serp_features: string[] | null
+    trend: string | null
     related: { kw: string; vol: number; diff: number }[]
     clusters: { name: string; keywords: string[] }[]
   }
   competitors: {
-    avg_da: number
-    avg_rd: number
-    avg_words: number
-    freshness: string
-    schema_types: string[]
-    eeat_level: string
-    page_speed: string
-    top: { domain: string; da: number; rd: number; words: number; position?: number; url?: string; daIsReal?: boolean; rdIsReal?: boolean; wordsIsReal?: boolean }[]
+    avg_rating: number | null
+    avg_rd: number | null
+    avg_words: number | null
+    freshness: string | null
+    schema_types: string[] | null
+    top: { domain: string; position: number; url: string; rating: Metric; referringDomains: Metric; words: number | null }[]
   }
   website: {
-    da_score: number
-    backlink_score: number
+    rating: Metric
+    referring_domains: Metric
+    backlink_score: number | null
     topical_score: number
     content_score: number
-    technical_score: number
+    technical_score: number | null
     eeat_score: number
-    gaps: { authority: number; backlinks: number; content: number; topical: number; technical: number }
+    gaps: { authority: number | null; backlinks: number | null; content: number | null; topical: number | null }
   }
   topical: {
-    published: number
     cluster_pct: number
     covered: string[]
     missing: string[]
@@ -52,7 +54,7 @@ type RankingResult = {
   score: {
     overall: number
     label: string
-    factors: Record<string, { weight: number; score: number }>
+    factors: Record<string, { weight: number; score: number | null }>
     verdict: string
     time_to_rank: string
   }
@@ -62,26 +64,6 @@ type RankingResult = {
     actions: { action: string; impact: string; effort: string; gain: number }[]
   }
   summary: string
-  // Not present on results from before this field existed — treat as all-estimated
-  // (every consumer below already falls back to `?? false`) rather than assuming real.
-  dataQuality?: {
-    keywordVolume: boolean
-    keywordDifficulty: boolean
-    keywordCpc: boolean
-    keywordTrend: boolean
-    keywordIntent: boolean
-    keywordRelated: boolean
-    serpFeatures: boolean
-    serpTop: boolean
-    userAuthority: boolean
-    userReferringDomains: boolean
-    competitorAuthority: boolean
-    competitorReferringDomains: boolean
-    competitorWords: boolean
-    competitorSchemaTypes: boolean
-    competitorFreshness: boolean
-    technicalScore: boolean
-  }
 }
 
 type FormState = { keyword: string; domain: string; country: string; goal: string }
@@ -107,10 +89,18 @@ const GAP_LABELS: Record<string, string> = {
   backlinks: 'Backlinks',
   content: 'Content Quality',
   topical: 'Topical Coverage',
-  technical: 'Technical SEO',
 }
 
+/** Scored by the AI from what it knows of the site. The other factors are measured. */
+const AI_SCORED = new Set(['content_depth', 'topical_authority', 'eeat', 'content', 'topical'])
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+
+const NA = <span className="font-medium text-slate-500">Not available</span>
+
+function AiTag() {
+  return <span className="ml-1.5 text-[10px] font-semibold text-amber-700 align-middle">AI opinion</span>
+}
 
 function fmt(n: number): string {
   if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M'
@@ -168,6 +158,7 @@ function ScoreGauge({ score }: { score: number }) {
 
 function OverviewTab({ result }: { result: RankingResult }) {
   const { score, keyword } = result
+  const unscored = Object.entries(score.factors).filter(([, f]) => f.score === null).map(([key]) => FACTOR_LABELS[key] ?? key)
   const verdictChip =
     score.verdict === 'Highly Likely'
       ? 'bg-green-100 text-green-700'
@@ -192,6 +183,9 @@ function OverviewTab({ result }: { result: RankingResult }) {
               </span>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed">{result.summary}</p>
+            {unscored.length > 0 && (
+              <p className="text-xs text-slate-500">Not available, so left out of the score: {unscored.join(', ')}.</p>
+            )}
           </div>
         </div>
       </div>
@@ -202,25 +196,23 @@ function OverviewTab({ result }: { result: RankingResult }) {
           <h3 className="text-sm font-bold text-slate-800 mb-3">Keyword Metrics</h3>
           <div className="space-y-2">
             {([
-              ['Monthly Volume', fmt(keyword.volume), !!result.dataQuality?.keywordVolume],
-              ['Difficulty', `${keyword.difficulty}/100`, !!result.dataQuality?.keywordDifficulty],
-              ['CPC', keyword.cpc || '—', !!result.dataQuality?.keywordCpc],
-              ['Search Intent', keyword.intent, !!result.dataQuality?.keywordIntent],
-              ['Trend', keyword.trend, !!result.dataQuality?.keywordTrend],
-            ] as [string, string, boolean][]).map(([label, value, isReal]) => (
+              ['Monthly Volume', keyword.volume === null ? null : fmt(keyword.volume)],
+              ['Difficulty', keyword.difficulty === null ? null : `${keyword.difficulty}/100`],
+              ['CPC', keyword.cpc === null ? null : `$${keyword.cpc.toFixed(2)}`],
+              ['Search Intent', keyword.intent],
+              ['Trend', keyword.trend],
+            ] as [string, string | null][]).map(([label, value]) => (
               <div key={label} className="flex justify-between text-sm">
                 <span className="text-slate-500">{label}</span>
-                <span className="font-medium text-slate-800">
-                  {value}
-                  {!isReal && <span className="ml-1.5 text-[9px] font-semibold text-amber-500 uppercase align-middle">Est.</span>}
-                </span>
+                <span className="font-medium text-slate-800">{value ?? NA}</span>
               </div>
             ))}
           </div>
-          {keyword.serp_features?.length > 0 && (
+          <p className="text-[11px] text-slate-500 mt-2">Estimates from DataForSEO.</p>
+          {!!keyword.serp_features?.length && (
             <div className="mt-3 pt-3 border-t border-slate-50">
               <div className="text-xs text-slate-400 mb-2">
-                SERP Features{!result.dataQuality?.serpFeatures && <span className="ml-1.5 text-[9px] font-semibold text-amber-500 uppercase align-middle">Est.</span>}
+                SERP Features
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {keyword.serp_features.map(f => (
@@ -234,33 +226,25 @@ function OverviewTab({ result }: { result: RankingResult }) {
         <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
           <h3 className="text-sm font-bold text-slate-800 mb-3">Ranking Factors</h3>
           <div className="space-y-3">
-            {Object.entries(score.factors).map(([key, f]) => {
-              const isReal = key === 'domain_authority' ? result.dataQuality?.userAuthority
-                : key === 'technical_seo' ? result.dataQuality?.technicalScore
-                : key === 'backlinks' ? result.dataQuality?.userReferringDomains
-                : undefined
-              return (
+            {Object.entries(score.factors).map(([key, f]) => (
               <div key={key}>
                 <div className="flex justify-between text-xs mb-1">
                   <span className="text-slate-500">
                     {FACTOR_LABELS[key] ?? key}{' '}
-                    <span className="text-slate-300">({f.weight}%)</span>
+                    <span className="text-slate-500">({f.weight}%)</span>
+                    {AI_SCORED.has(key) && <AiTag />}
                   </span>
-                  <span className="font-semibold text-slate-700">
-                    {f.score}/100
-                    {isReal === true && <span className="ml-1.5 text-[9px] font-semibold text-green-600 uppercase align-middle">Live</span>}
-                    {isReal === false && <span className="ml-1.5 text-[9px] font-semibold text-amber-500 uppercase align-middle">Est.</span>}
-                  </span>
+                  <span className="font-semibold text-slate-700">{f.score === null ? NA : `${f.score}/100`}</span>
                 </div>
                 <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all"
-                    style={{ width: `${f.score}%`, backgroundColor: '#0000FF' }}
-                  />
+                  <div className="h-full rounded-full transition-all" style={{ width: `${f.score ?? 0}%`, backgroundColor: '#0000FF' }} />
                 </div>
               </div>
-            )})}
+            ))}
           </div>
+          <p className="text-[11px] text-slate-500 mt-3">
+            Domain Score: {metricOrigin(result.website.rating)}. Backlinks is scored from referring domains ({metricOrigin(result.website.referring_domains)}).
+          </p>
         </div>
       </div>
 
@@ -269,11 +253,6 @@ function OverviewTab({ result }: { result: RankingResult }) {
         <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
           <h3 className="text-sm font-bold text-slate-800 mb-3">
             Related Keywords
-            {result.dataQuality?.keywordRelated ? (
-              <span className="ml-2 text-[9px] font-bold uppercase text-green-600 bg-green-50 px-1.5 py-0.5 rounded-full align-middle">Live Data</span>
-            ) : (
-              <span className="ml-2 text-[9px] font-bold uppercase text-amber-500 bg-amber-50 px-1.5 py-0.5 rounded-full align-middle">Estimated</span>
-            )}
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -332,34 +311,37 @@ function SERPTab({ result }: { result: RankingResult }) {
         <h3 className="text-sm font-bold text-slate-800 mb-4">Competitor Averages</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {([
-            [`Avg Domain Score${result.dataQuality?.competitorAuthority ? ' (Mixed*)' : ' (Est.)'}`, String(competitors.avg_da)],
-            [`Avg Referring Domains${result.dataQuality?.competitorReferringDomains ? ' (Mixed*)' : ' (Est.)'}`, fmt(competitors.avg_rd)],
-            [`Avg Word Count${result.dataQuality?.competitorWords ? ' (Mixed*)' : ' (Est.)'}`, fmt(competitors.avg_words)],
-            [`Content Freshness${result.dataQuality?.competitorFreshness ? '' : ' (Est.)'}`, competitors.freshness],
-          ] as [string, string][]).map(([label, value]) => (
+            ['Avg Domain Score (Est.)', competitors.avg_rating],
+            ['Avg Referring Domains', competitors.avg_rd === null ? null : fmt(competitors.avg_rd)],
+            ['Avg Word Count', competitors.avg_words === null ? null : fmt(competitors.avg_words)],
+            ['Content Freshness', competitors.freshness],
+          ] as [string, string | number | null][]).map(([label, value]) => (
             <div key={label} className="bg-slate-50 rounded-lg p-3 text-center">
-              <div className="text-xl font-black text-slate-800">{value}</div>
-              <div className="text-xs text-slate-400 mt-0.5">{label}</div>
+              <div className={value === null ? 'text-sm leading-7' : 'text-xl font-black text-slate-800'}>{value ?? NA}</div>
+              <div className="text-xs text-slate-500 mt-0.5">{label}</div>
             </div>
           ))}
         </div>
+        <p className="text-[11px] text-slate-500 mt-3">Averages cover only the competitors with a measured figure.</p>
       </div>
 
-      {competitors.top?.length > 0 && (
+      {competitors.top.length === 0 && (
+        <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-5 text-sm text-slate-600">
+          The Google results for this keyword are not available, so there are no competitors to show.
+        </div>
+      )}
+      {competitors.top.length > 0 && (
         <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
           <h3 className="text-sm font-bold text-slate-800 mb-3">
             Top Competitors
-            {result.dataQuality?.serpTop ? (
-              <span className="ml-2 text-[9px] font-bold uppercase text-green-600 bg-green-50 px-1.5 py-0.5 rounded-full align-middle">Live SERP</span>
-            ) : (
-              <span className="ml-2 text-[9px] font-bold uppercase text-amber-500 bg-amber-50 px-1.5 py-0.5 rounded-full align-middle">Estimated</span>
-            )}
+            <span className="ml-2 text-[9px] font-bold uppercase text-green-600 bg-green-50 px-1.5 py-0.5 rounded-full align-middle">Live SERP</span>
           </h3>
+          <p className="text-[11px] text-slate-500 mb-3">Estimated Domain Score (DS, 0–100) and referring domains: {metricOrigin(competitors.top[0].rating)}. Words were counted on each page.</p>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-xs text-slate-400 border-b border-slate-100">
-                  {result.dataQuality?.serpTop && <th className="text-left pb-2">#</th>}
+                  <th className="text-left pb-2">#</th>
                   <th className="text-left pb-2">Domain</th>
                   <th className="text-right pb-2">DS</th>
                   <th className="text-right pb-2">Ref. Domains</th>
@@ -369,12 +351,11 @@ function SERPTab({ result }: { result: RankingResult }) {
               </thead>
               <tbody>
                 {competitors.top.map((c, i) => {
-                  const diff = c.da - result.website.da_score
+                  const mine = result.website.rating.value
+                  const diff = c.rating.value === null || mine === null ? null : c.rating.value - mine
                   return (
                     <tr key={i} className="border-b border-slate-50 last:border-0">
-                      {result.dataQuality?.serpTop && (
-                        <td className="py-2 text-slate-400 font-mono text-xs">{c.position ?? '—'}</td>
-                      )}
+                      <td className="py-2 text-slate-400 font-mono text-xs">{c.position}</td>
                       <td className="py-2 font-medium text-slate-700">
                         {c.url ? (
                           <a href={c.url} target="_blank" rel="noopener noreferrer" className="hover:underline hover:text-blue-600" title={c.url}>
@@ -383,20 +364,13 @@ function SERPTab({ result }: { result: RankingResult }) {
                         ) : c.domain}
                       </td>
                       <td className="py-2 text-right text-slate-600">
-                        {c.da}
-                        {!c.daIsReal && <span className="ml-1 text-[9px] font-semibold text-amber-500 uppercase align-middle">Est.</span>}
+                        <MetricValue metric={c.rating} />
                       </td>
-                      <td className="py-2 text-right text-slate-600">
-                        {fmt(c.rd)}
-                        {!c.rdIsReal && <span className="ml-1 text-[9px] font-semibold text-amber-500 uppercase align-middle">Est.</span>}
-                      </td>
-                      <td className="py-2 text-right text-slate-600">
-                        {fmt(c.words)}
-                        {!c.wordsIsReal && <span className="ml-1 text-[9px] font-semibold text-amber-500 uppercase align-middle">Est.</span>}
-                      </td>
+                      <td className="py-2 text-right text-slate-600"><MetricValue metric={c.referringDomains} /></td>
+                      <td className="py-2 text-right text-slate-600">{c.words === null ? NA : fmt(c.words)}</td>
                       <td className="py-2 text-right">
-                        <span className={`font-semibold text-xs ${diff > 0 ? 'text-red-500' : 'text-green-600'}`}>
-                          {diff > 0 ? `+${diff}` : diff}
+                        <span className={`font-semibold text-xs ${diff === null ? 'text-slate-500' : diff > 0 ? 'text-red-500' : 'text-green-600'}`}>
+                          {diff === null ? '—' : diff > 0 ? `+${diff}` : diff}
                         </span>
                       </td>
                     </tr>
@@ -408,28 +382,13 @@ function SERPTab({ result }: { result: RankingResult }) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
-          <h3 className="text-sm font-bold text-slate-800 mb-3">
-            Schema Types Used
-            {result.dataQuality?.competitorSchemaTypes ? (
-              <span className="ml-2 text-[9px] font-bold uppercase text-green-600 bg-green-50 px-1.5 py-0.5 rounded-full align-middle">Live Data</span>
-            ) : (
-              <span className="ml-2 text-[9px] font-bold uppercase text-amber-500 bg-amber-50 px-1.5 py-0.5 rounded-full align-middle">Estimated</span>
-            )}
-          </h3>
-          <div className="flex flex-wrap gap-1.5">
-            {competitors.schema_types?.length > 0
-              ? competitors.schema_types.map(s => (
-                  <span key={s} className="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full">{s}</span>
-                ))
-              : <span className="text-xs text-slate-400">None detected</span>}
-          </div>
-        </div>
-        <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
-          <h3 className="text-sm font-bold text-slate-800 mb-2">E-E-A-T Level</h3>
-          <div className="text-2xl font-black text-slate-800">{competitors.eeat_level}</div>
-          <div className="text-xs text-slate-400 mt-1.5">Page Speed Benchmark: {competitors.page_speed}</div>
+      <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+        <h3 className="text-sm font-bold text-slate-800 mb-3">Schema Types Used</h3>
+        <div className="flex flex-wrap gap-1.5 text-xs">
+          {competitors.schema_types === null ? NA
+            : competitors.schema_types.length > 0
+              ? competitors.schema_types.map(s => <span key={s} className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full">{s}</span>)
+              : <span className="text-slate-500">None found on the pages checked</span>}
         </div>
       </div>
     </div>
@@ -438,26 +397,20 @@ function SERPTab({ result }: { result: RankingResult }) {
 
 function GapsTab({ result }: { result: RankingResult }) {
   const { website, competitors } = result
-  const gapEntries = Object.entries(website.gaps) as [string, number][]
+  const minus = (score: number | null, gap: number | null) =>
+    score === null || gap === null ? null : Math.min(100, Math.max(0, score - gap))
 
-  const userScoreFor: Record<string, number> = {
-    authority: website.da_score,
-    backlinks: website.backlink_score,
-    content: website.content_score,
-    topical: website.topical_score,
-    technical: website.technical_score,
-  }
-
-  // Derive competitor 0-100 scores from the gap values.
-  // authority/content/topical/technical gaps are in the same 0-100 scale as the user scores.
-  // backlinks gap is raw referring-domain count, so use a log scale against avg_rd instead.
-  const compScoreFor: Record<string, number> = {
-    authority: Math.min(100, Math.max(0, website.da_score - website.gaps.authority)),
-    backlinks: Math.min(100, Math.round(Math.log10(Math.max(2, competitors.avg_rd)) * 26)),
-    content:   Math.min(100, Math.max(0, website.content_score   - website.gaps.content)),
-    topical:   Math.min(100, Math.max(0, website.topical_score   - website.gaps.topical)),
-    technical: Math.min(100, Math.max(0, website.technical_score - website.gaps.technical)),
-  }
+  // Yours, theirs, and the gap between them. Backlinks compares referring domains, so both bars
+  // use the same log scale while the badge shows the difference in domains.
+  const rows: { key: string; gap: number | null; yours: number | null; theirs: number | null }[] = [
+    { key: 'authority', gap: website.gaps.authority, yours: website.rating.value, theirs: competitors.avg_rating },
+    {
+      key: 'backlinks', gap: website.gaps.backlinks, yours: website.backlink_score,
+      theirs: competitors.avg_rd === null ? null : Math.min(100, Math.round(Math.log10(Math.max(2, competitors.avg_rd)) * 26)),
+    },
+    { key: 'content', gap: website.gaps.content, yours: website.content_score, theirs: minus(website.content_score, website.gaps.content) },
+    { key: 'topical', gap: website.gaps.topical, yours: website.topical_score, theirs: minus(website.topical_score, website.gaps.topical) },
+  ]
 
   function gapBadge(key: string, gap: number): string {
     if (key === 'backlinks') return gap < 0 ? `-${fmt(Math.abs(gap))} RDs` : `+${fmt(gap)} RDs`
@@ -469,58 +422,29 @@ function GapsTab({ result }: { result: RankingResult }) {
       <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
         <h3 className="text-sm font-bold text-slate-800 mb-4">Competitive Gap Analysis</h3>
         <div className="space-y-5">
-          {gapEntries.map(([key, gap]) => {
-            const userScore = userScoreFor[key] ?? 0
-            const compScore = compScoreFor[key] ?? 0
-            const isDeficit = gap < 0
-            return (
-              <div key={key}>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-slate-700">
-                    {GAP_LABELS[key] ?? key}
-                    {key === 'authority' && (result.dataQuality?.userAuthority
-                      ? <span className="ml-1.5 text-[9px] font-semibold text-green-600 uppercase align-middle">Live</span>
-                      : <span className="ml-1.5 text-[9px] font-semibold text-amber-500 uppercase align-middle">Est.</span>)}
-                    {key === 'backlinks' && (result.dataQuality?.userReferringDomains
-                      ? <span className="ml-1.5 text-[9px] font-semibold text-green-600 uppercase align-middle">Live</span>
-                      : <span className="ml-1.5 text-[9px] font-semibold text-amber-500 uppercase align-middle">Est.</span>)}
-                    {key === 'technical' && (result.dataQuality?.technicalScore
-                      ? <span className="ml-1.5 text-[9px] font-semibold text-green-600 uppercase align-middle">Live</span>
-                      : <span className="ml-1.5 text-[9px] font-semibold text-amber-500 uppercase align-middle">Est.</span>)}
-                  </span>
-                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${isDeficit ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}`}>
-                    {gapBadge(key, gap)}
-                  </span>
-                </div>
-                <div className="space-y-1.5">
-                  <div>
-                    <div className="flex justify-between text-xs text-slate-400 mb-0.5">
-                      <span>Your score</span>
-                      <span>{Math.round(userScore)}</span>
-                    </div>
-                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{ width: `${Math.min(100, Math.max(0, userScore))}%`, backgroundColor: '#0000FF' }}
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-xs text-slate-400 mb-0.5">
-                      <span>Competitor avg</span>
-                      <span>{Math.round(compScore)}</span>
-                    </div>
-                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-slate-300 transition-all"
-                        style={{ width: `${Math.min(100, Math.max(0, compScore))}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
+          {rows.map(({ key, gap, yours, theirs }) => (
+            <div key={key}>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium text-slate-700">{GAP_LABELS[key]}{AI_SCORED.has(key) && <AiTag />}</span>
+                <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${gap === null ? 'bg-slate-100 text-slate-500' : gap < 0 ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-700'}`}>
+                  {gap === null ? 'Not available' : gapBadge(key, gap)}
+                </span>
               </div>
-            )
-          })}
+              <div className="space-y-1.5">
+                {([['Your score', yours, 'bg-[#0000FF]'], ['Competitor avg', theirs, 'bg-slate-300']] as const).map(([label, value, bar]) => (
+                  <div key={label}>
+                    <div className="flex justify-between text-xs text-slate-500 mb-0.5">
+                      <span>{label}</span>
+                      <span>{value === null ? 'Not available' : Math.round(value)}</span>
+                    </div>
+                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                      <div className={`h-full rounded-full transition-all ${bar}`} style={{ width: `${Math.min(100, Math.max(0, value ?? 0))}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -528,16 +452,16 @@ function GapsTab({ result }: { result: RankingResult }) {
         <h3 className="text-sm font-bold text-slate-800 mb-3">Your Website Scores</h3>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           {([
-            [`Domain Score${result.dataQuality?.userAuthority ? '' : ' (Est.)'}`, website.da_score],
-            [`Backlinks${result.dataQuality?.userReferringDomains ? ' (Live)' : ' (Est.)'}`, website.backlink_score],
-            ['Content', website.content_score],
-            ['Topical', website.topical_score],
-            [`Technical SEO${result.dataQuality?.technicalScore ? ' (PSI)' : ' (Est.)'}`, website.technical_score],
-            ['E-E-A-T', website.eeat_score],
-          ] as [string, number][]).map(([label, val]) => (
+            ['Domain Score (Est.)', website.rating.value],
+            ['Backlinks', website.backlink_score],
+            ['Content (AI opinion)', website.content_score],
+            ['Topical (AI opinion)', website.topical_score],
+            ['Technical SEO (PageSpeed)', website.technical_score],
+            ['E-E-A-T (AI opinion)', website.eeat_score],
+          ] as [string, number | null][]).map(([label, val]) => (
             <div key={label} className="bg-slate-50 rounded-lg p-3 text-center">
-              <div className={`text-xl font-black ${scoreColor(val)}`}>{val}</div>
-              <div className="text-xs text-slate-400 mt-0.5">{label}</div>
+              <div className={val === null ? 'text-sm leading-7' : `text-xl font-black ${scoreColor(val)}`}>{val ?? NA}</div>
+              <div className="text-xs text-slate-500 mt-0.5">{label}</div>
             </div>
           ))}
         </div>
@@ -554,13 +478,9 @@ function TopicalTab({ result }: { result: RankingResult }) {
         <div className="flex items-center gap-6">
           <div className="text-center flex-shrink-0">
             <div className={`text-5xl font-black ${scoreColor(topical.cluster_pct)}`}>{topical.cluster_pct}%</div>
-            <div className="text-xs text-slate-400 mt-1">Cluster Completeness</div>
+            <div className="text-xs text-slate-400 mt-1">Cluster Completeness (AI opinion)</div>
           </div>
           <div className="flex-1 space-y-2">
-            <div className="flex justify-between text-xs text-slate-500">
-              <span>Published articles</span>
-              <span className="font-semibold text-slate-700">{topical.published}</span>
-            </div>
             <div className="flex justify-between text-xs text-slate-500">
               <span>Semantic score</span>
               <span className="font-semibold text-slate-700">{topical.semantic_score}/100</span>
@@ -638,7 +558,7 @@ function ForecastTab({ result }: { result: RankingResult }) {
             style={{ width: `${score.overall}%`, backgroundColor: probColor(score.overall) }}
           />
         </div>
-        <p className="text-xs text-slate-400 mt-2">Baseline probability of achieving &quot;{score.label}&quot;</p>
+        <p className="text-xs text-slate-500 mt-2">The scenarios below are the AI&apos;s opinion, not a forecast from ranking data. Baseline probability of achieving &quot;{score.label}&quot;</p>
       </div>
 
       <div className="space-y-3">

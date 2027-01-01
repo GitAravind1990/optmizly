@@ -5,6 +5,7 @@ import { apiError, apiSuccess } from '@/lib/api'
 import { AuthError, getOrCreateUser } from '@/lib/auth'
 import { canUseTool } from '@/lib/plans'
 import { captureServerException } from '@/lib/posthog-server'
+import { readBacklinks } from '@/lib/backlink-report'
 
 export const runtime = 'nodejs'
 
@@ -29,17 +30,7 @@ export async function GET(
     const analysis = await prisma.backlinkDomainAnalysis.findUnique({ where: { id } })
     if (!analysis || analysis.userId !== user.id) throw new AuthError(404, 'Analysis not found')
 
-    return apiSuccess({
-      ...analysis,
-      // backlinksTotal/dofollowLinks/nofollowLinks are BigInt columns (real backlink
-      // counts can exceed Postgres INT4) — JSON.stringify can't serialize BigInt
-      // directly, so convert to Number (safe at these magnitudes) before returning.
-      backlinksTotal: Number(analysis.backlinksTotal),
-      dofollowLinks: Number(analysis.dofollowLinks),
-      nofollowLinks: Number(analysis.nofollowLinks),
-      topBacklinks: (() => { try { return JSON.parse(analysis.topBacklinks) } catch { return [] } })(),
-      topReferringDomains: (() => { try { return JSON.parse(analysis.topReferringDomains) } catch { return [] } })(),
-    })
+    return apiSuccess(readBacklinks(analysis))
   } catch (e) {
     await captureServerException(clerkId, e, { route: '/api/tools/backlinks/domain-analysis/[id]' })
     return apiError(e)

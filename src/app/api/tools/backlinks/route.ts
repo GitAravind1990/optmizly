@@ -6,18 +6,12 @@ import { apiError, apiSuccess } from '@/lib/api'
 import { AuthError, getOrCreateUser, requireAuth, refundUsage } from '@/lib/auth'
 import { canUseTool } from '@/lib/plans'
 import { captureServerException } from '@/lib/posthog-server'
-import { getDomainAuthorities } from '@/lib/domain-authority'
+import { metrics } from '@/lib/metrics'
+import { reasonText } from '@/lib/metrics/metric'
+import { ratingBand } from '@/lib/backlink-report'
 
 function extractDomain(input: string): string {
   return input.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '').toLowerCase().split('/')[0]
-}
-
-/** Authority band for a 0-100 score. The thresholds are the old OpenPageRank ones (6 and 3
- *  on its 0-10 scale) carried across unchanged, so a site keeps the label it had unless its
- *  authority itself moved. The underlying numbers are not comparable across the 2026-09-23
- *  vendor switch, but these three buckets are coarse enough to survive it. */
-function daBand(score: number): string {
-  return score >= 60 ? 'high' : score >= 30 ? 'medium' : 'low'
 }
 
 export const runtime = 'nodejs'
@@ -41,14 +35,12 @@ Return ONLY valid JSON in this exact format:
     {
       "site_name": "Exact publication name (e.g. Search Engine Journal, Healthline, Forbes)",
       "site_url": "actual-domain.com",
-      "domain_authority": "high|medium|low",
       "link_type": "guest_post|resource_page|journalist_pitch|directory|podcast|broken_link|partnership|interview|roundup",
       "angle": "Specific pitch angle tailored to this site and the target domain",
       "why_relevant": "Why this site's audience would care about this content",
       "contact_approach": "Specific outreach strategy (editor name format, section to target, etc.)",
       "difficulty": "easy|medium|hard",
-      "impact": "high|medium|low",
-      "estimated_da": 45
+      "impact": "high|medium|low"
     }
   ]
 }
@@ -56,10 +48,10 @@ Return ONLY valid JSON in this exact format:
 Rules:
 - Generate exactly 12 opportunities
 - Use REAL, specific websites (not made-up ones)
-- Mix DA levels: 3 high-DA (50+), 5 medium-DA (30-50), 4 niche-relevant blogs
+- Mix 3 major publications, 5 mid-sized sites and 4 niche blogs
 - Mix link types across the 12 opportunities
 - Be hyper-specific to the niche — no generic opportunities
-- estimated_da should be a realistic number 10-95`
+- Never state a domain authority, traffic or backlink figure. They are measured separately`
 
 export async function GET() {
   let clerkId: string | null = null
@@ -99,7 +91,7 @@ export async function POST(req: NextRequest) {
   let clerkId: string | null = null
   try {
     // Was getProUser() (tier check only, no quota) — this fires a real model call
-    // plus an OpenPageRank batch lookup per request, so it belongs behind the same
+    // plus a batch rating lookup per request, so it belongs behind the same
     // monthly-quota enforcement every other billable analysis in this codebase uses.
     const user = await requireAuth('backlinks')
     clerkId = user.clerkId
@@ -128,38 +120,30 @@ Generate highly specific opportunities. Research real publications in the ${nich
       opportunities: Array<{
         site_name: string
         site_url: string
-        domain_authority: string
         link_type: string
         angle: string
         why_relevant: string
         contact_approach: string
         difficulty: string
         impact: string
-        estimated_da: number
       }>
     }>(raw)
 
-    let opportunities = (parsed.opportunities ?? []).slice(0, 12)
+    const suggested = (parsed.opportunities ?? []).slice(0, 12)
 
-    // The model names real-sounding publications from training data with no guarantee
-    // they exist — cross-check each against OpenPageRank and drop any that don't
-    // resolve to a real, indexed domain, rather than let a hallucinated site reach
-    // a user's outreach list. If the OPR call itself fails (outage/misconfigured),
-    // fail open and keep the AI's own opportunities unverified rather than discard
-    // real suggestions over an infrastructure hiccup.
-    try {
-      const candidateDomains = opportunities.map(op => extractDomain(op.site_url ?? ''))
-      const authorities = await getDomainAuthorities(candidateDomains)
-      opportunities = opportunities
-        // An unknown domain is dropped rather than shown with a 0 — the point of this pass is
-        // to keep only suggestions a real vendor can vouch for.
-        .filter((op, i) => authorities.get(candidateDomains[i])?.known === true)
-        .map(op => {
-          const authority = authorities.get(extractDomain(op.site_url ?? ''))!
-          return { ...op, domain_authority: daBand(authority.score) }
-        })
-    } catch (authErr) {
-      console.error('Authority verification failed, keeping unverified opportunities:', authErr)
+    // The model names real-sounding publications from training data with no guarantee they
+    // exist, so only a site with a measured rating is kept. Without the ratings we cannot tell
+    // the real ones apart, and an invented site in an outreach list is worse than no list.
+    const domainOf = (op: { site_url: string }) => extractDomain(op.site_url ?? '')
+    const ratings = await metrics.getBulkDomainMetrics(suggested.map(domainOf), ['domainRating'])
+    const opportunities = suggested.flatMap(op => {
+      const rating = ratings.get(domainOf(op))!.domainRating
+      return rating.value === null ? [] : [{ ...op, band: ratingBand(rating.value) }]
+    })
+    const failure = [...ratings.values()].map(r => r.domainRating.reason)
+      .find(r => r && r !== 'no_data' && r !== 'invalid_domain')
+    if (failure) {
+      throw new AuthError(503, `We could not check the suggested sites: ${reasonText(failure)}. You have not been charged for this run.`)
     }
 
     if (!opportunities.length) {
@@ -179,7 +163,7 @@ Generate highly specific opportunities. Research real publications in the ${nich
           create: opportunities.map(op => ({
             siteName: op.site_name ?? '',
             siteUrl: op.site_url ?? '',
-            domainAuthority: op.domain_authority ?? 'medium',
+            domainAuthority: op.band,
             linkType: op.link_type ?? 'guest_post',
             angle: op.angle ?? '',
             whyRelevant: op.why_relevant ?? '',

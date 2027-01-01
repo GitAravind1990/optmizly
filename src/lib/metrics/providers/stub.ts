@@ -21,9 +21,13 @@ function stubProvider(p: Pick<MetricsProvider, 'id' | 'source' | 'trafficScope'>
     async getBacklinks(domain) {
       const metrics = links()
       return {
-        ...envelope(domain), metrics, topReferringDomains: null, topReason: 'not_implemented',
+        ...envelope(domain), metrics, topReferringDomains: null,
+        profile: { nofollowLinks: none(false), referringIPs: none(false), brokenBacklinks: none(false), spamScore: none(true) }, topReason: 'not_implemented',
         available: { ...availability(metrics), topReferringDomains: false },
       }
+    },
+    async getBulkDomainMetrics(domains) {
+      return new Map(domains.map(d => [d, { domainRating: none(true), referringDomains: none(false) }]))
     },
     async getTopPages(domain) {
       return { ...envelope(domain), rows: null, reason: 'not_implemented', available: false }

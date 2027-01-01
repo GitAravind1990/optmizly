@@ -5,6 +5,7 @@ import { apiError, apiSuccess } from '@/lib/api'
 import { AuthError, getOrCreateUser } from '@/lib/auth'
 import { computeAuditScores, type CheckStatus } from '@/lib/seo-audit/framework'
 import { captureServerException } from '@/lib/posthog-server'
+import type { AuditBacklinkData } from '@/lib/seo-audit/rating'
 
 export const runtime = 'nodejs'
 
@@ -45,10 +46,8 @@ export async function GET(req: NextRequest) {
           autoResults: parse<Record<string, { status: CheckStatus; detail: string }>>(a.autoResults, {}),
           aiResults: parse<Record<string, { score: number; issues: string[]; fixes: string[] }>>(a.aiResults, {}),
           checklistState: parse<Record<string, CheckStatus>>(a.checklistState, {}),
-          // Both shapes are read: rows stored before 2026-09-23 carry `oprScore` (0-10) and
-          // `domainRank`, newer ones carry `authorityScore` (0-100). Old rows keep rendering on
-          // their own basis rather than being silently rescaled into the new one.
-          backlinkData: parse<{ authorityScore?: number | null; oprScore?: number | null; domainRank?: number | null }>(a.backlinkData ?? '{}', { authorityScore: null }),
+          // Older rows hold scores on earlier scales; auditRating() prints each on its own.
+          backlinkData: parse<AuditBacklinkData>(a.backlinkData ?? '{}', {}),
           createdAt: a.createdAt,
         },
       })

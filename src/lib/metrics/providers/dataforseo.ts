@@ -2,7 +2,7 @@ import { callDataForSEO, organicMarket, isDataForSEOConfigured, type DfsAnswer }
 import { createCache, type Answer } from '../cache'
 import { availability, metric, normalizeDomain, unavailable } from '../metric'
 import type {
-  BacklinkField, DomainMetricField, Metric, MetricList, MetricsProvider, MetricScope, UnavailableReason,
+  BacklinkField, DomainMetricField, LinkProfileField, Metric, MetricList, MetricsProvider, MetricScope, UnavailableReason,
 } from '../types'
 
 /**
@@ -11,6 +11,8 @@ import type {
  *   traffic, keyword count   /dataforseo_labs/google/domain_rank_overview/live    $0.0121
  *   keyword list             /dataforseo_labs/google/ranked_keywords/live         $0.012 + $0.00012 a row
  *   links, domains, rating   /backlinks/summary/live                              $0.0240
+ *   rating, many domains     /backlinks/bulk_ranks/live                           $0.0243 for up to 1000
+ *   ref. domains, many       /backlinks/bulk_referring_domains/live               $0.0243 for up to 1000
  *   top referring domains    /backlinks/referring_domains/live                    $0.024 + $0.000036 a row
  *   top pages                /dataforseo_labs/google/relevant_pages/live          $0.012 + $0.00012 a row
  *   keyword gaps             /dataforseo_labs/google/domain_intersection/live     $0.012 + $0.00012 a row
@@ -35,7 +37,12 @@ type Summary = {
   rank?: number | null
   backlinks?: number | null
   referring_domains?: number | null
+  referring_ips?: number | null
+  broken_backlinks?: number | null
+  backlinks_spam_score?: number | null
+  referring_links_attributes?: { nofollow?: number | null } | null
 }
+type Bulk = { items?: Array<{ target?: string; rank?: number | null; referring_domains?: number | null }> | null }
 type Referrers = { items?: Array<{ domain?: string; backlinks?: number | null; rank?: number | null }> | null }
 type Pages = { items?: Array<{ page_address?: string; metrics?: { organic?: { etv?: number | null } | null } }> | null }
 type Intersection = {
@@ -52,7 +59,11 @@ type Status = { google?: { date_update?: string } }
 
 /** What we keep: small, and already free of the provider's field names. */
 type Traffic = { traffic: number | null; count: number | null; asOf: string | null }
-type Links = { backlinks: number | null; referringDomains: number | null; rating: number | null; asOf: string }
+type Links = {
+  backlinks: number | null; referringDomains: number | null; rating: number | null; asOf: string
+  profile: Record<LinkProfileField, number | null>
+}
+type BulkValues = { values: Record<string, number>; asOf: string }
 type KeywordList = {
   total: number | null
   rows: Array<{ keyword: string; position: number | null; volume: number | null; traffic: number | null }>
@@ -72,6 +83,9 @@ const META: Record<DomainMetricField, ReturnType<typeof meta>> = {
   referringDomains: meta(false),
   // A score DataForSEO works out from its link graph, not something it counted.
   domainRating: meta(true),
+}
+const PROFILE_META: Record<LinkProfileField, ReturnType<typeof meta>> = {
+  nofollowLinks: meta(false), referringIPs: meta(false), brokenBacklinks: meta(false), spamScore: meta(true),
 }
 
 export function createDataForSEO(
@@ -122,7 +136,14 @@ export function createDataForSEO(
         const refs = num(raw.referring_domains)
         // A domain they have never seen and one nobody links to both come back as all zeros.
         if (!refs && !num(raw.backlinks) && !num(raw.rank)) return null
-        return { backlinks: num(raw.backlinks), referringDomains: refs, rating: num(raw.rank), asOf: now().slice(0, 10) }
+        return {
+          backlinks: num(raw.backlinks), referringDomains: refs, rating: num(raw.rank), asOf: now().slice(0, 10),
+          // There is no dofollow count in the answer. Total minus nofollow is our sum, not theirs.
+          profile: {
+            nofollowLinks: num(raw.referring_links_attributes?.nofollow), referringIPs: num(raw.referring_ips),
+            brokenBacklinks: num(raw.broken_backlinks), spamScore: num(raw.backlinks_spam_score),
+          },
+        }
       })
 
   const fromLinks = (a: Answer<Links>): Record<BacklinkField, Metric> => ({
@@ -130,6 +151,20 @@ export function createDataForSEO(
     referringDomains: a.ok ? metric(META.referringDomains, a.data.referringDomains, a.data.asOf) : unavailable(META.referringDomains, a.reason),
     domainRating: a.ok ? metric(META.domainRating, a.data.rating, a.data.asOf) : unavailable(META.domainRating, a.reason),
   })
+
+  const profileFrom = (a: Answer<Links>) => Object.fromEntries(Object.entries(PROFILE_META).map(([f, m]) => [
+    f, a.ok ? metric(m, a.data.profile[f as LinkProfileField], a.data.asOf) : unavailable(m, a.reason),
+  ])) as Record<LinkProfileField, Metric>
+
+  /** One number for each of many domains. Both endpoints answer 0 for a domain they have never
+   *  seen, which cannot be told from a real 0, so a 0 is left out. */
+  const bulk = (key: string, path: string, targets: string[], body: object, read: (i: NonNullable<Bulk['items']>[number]) => unknown) =>
+    targets.length
+      ? ask<Bulk, BulkValues>(key, path, { targets, ...body }, raw => ({
+          values: Object.fromEntries((raw.items ?? []).flatMap(i => i.target && num(read(i)) ? [[i.target, num(read(i))!]] : [])),
+          asOf: now().slice(0, 10),
+        }))
+      : Promise.resolve<Answer<BulkValues>>(refuse('invalid_domain'))
 
   /** The oldest answer used, so a half-cached result does not claim to be fresh. */
   const envelope = (domain: string, answers: Answer<unknown>[]) => ({
@@ -201,10 +236,29 @@ export function createDataForSEO(
       return {
         ...envelope(domain ?? input, top ? [l, top] : [l]),
         metrics,
+        profile: profileFrom(l),
         topReferringDomains: rows,
         ...(top && !top.ok ? { topReason: top.reason } : {}),
         available: { ...availability(metrics), topReferringDomains: rows !== null },
       }
+    },
+
+    async getBulkDomainMetrics(inputs, fields = ['domainRating', 'referringDomains']) {
+      const domains = new Map(inputs.map(i => [i, normalizeDomain(i)]))
+      // Sorted, so the same set in another order is the same cached answer.
+      const targets = [...new Set([...domains.values()].filter(d => d !== null))].sort().slice(0, 1000)
+      const skipped = Promise.resolve<Answer<BulkValues>>(refuse('not_requested'))
+      const [rating, refs] = await Promise.all([
+        fields.includes('domainRating')
+          ? bulk('dfs:bulk-rank', '/v3/backlinks/bulk_ranks/live', targets, { rank_scale: 'one_hundred' }, i => i.rank) : skipped,
+        fields.includes('referringDomains')
+          ? bulk('dfs:bulk-refs', '/v3/backlinks/bulk_referring_domains/live', targets, {}, i => i.referring_domains) : skipped,
+      ])
+      const pick = (a: Answer<BulkValues>, f: 'domainRating' | 'referringDomains', d: string | null) =>
+        !d ? unavailable(META[f], 'invalid_domain')
+          : a.ok ? metric(META[f], a.data.values[d] ?? null, a.data.asOf) : unavailable(META[f], a.reason)
+      return new Map([...domains].map(([input, d]) =>
+        [input, { domainRating: pick(rating, 'domainRating', d), referringDomains: pick(refs, 'referringDomains', d) }]))
     },
 
     async getTopPages(input, opts = {}) {

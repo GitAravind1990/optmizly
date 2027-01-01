@@ -3,8 +3,9 @@ import { prisma } from '@/lib/prisma'
 import { callLLM } from '@/lib/llm'
 import { apiError, apiSuccess } from '@/lib/api'
 import { AuthError, requireAuth, refundUsage } from '@/lib/auth'
-import { authorityFromSummary } from '@/lib/domain-authority'
-import { getBacklinksSummary, getOrganicRank, getTrafficEstimate, isDataForSEOConfigured, settledOrNull } from '@/lib/dataforseo'
+import { getOrganicRank, isDataForSEOConfigured, settledOrNull } from '@/lib/dataforseo'
+import { metrics, type Metric } from '@/lib/metrics'
+import { metricOrigin } from '@/lib/metrics/metric'
 import { captureServerException } from '@/lib/posthog-server'
 
 export const runtime = 'nodejs'
@@ -58,8 +59,10 @@ function generateReportHtml(data: {
   backlinksAdded: number | null
   aiSummary: string
   domainAuthority: number | null
+  sources: Record<'traffic' | 'backlinks' | 'domainRating', Metric>
 }): string {
-  const { client, month, year, avgPosition, topKeywords, trackedCount, uncheckedCount, trafficCurrent, trafficChange, backlinksTotal, backlinksAdded, aiSummary, domainAuthority } = data
+  const { client, month, year, avgPosition, topKeywords, trackedCount, uncheckedCount, trafficCurrent, trafficChange, backlinksTotal, backlinksAdded, aiSummary, domainAuthority, sources } = data
+  const origin = (m: Metric) => `<div style="font-size:11px;color:#64748b;margin-top:2px">${escapeHtml(metricOrigin(m))}</div>`
   const monthName = MONTH_NAMES[month - 1]
   // This template gets rendered on a public, unauthenticated page via
   // dangerouslySetInnerHTML — every one of these is agency-user-supplied at client
@@ -127,11 +130,12 @@ function generateReportHtml(data: {
       </div>
       <div style="background:#fff;padding:24px;text-align:center">
         <div style="font-size:32px;font-weight:800;color:${brand}">${backlinksAddedText}</div>
-        <div style="font-size:12px;color:#64748b;margin-top:4px;font-weight:600">New Backlinks</div>
+        <div style="font-size:12px;color:#64748b;margin-top:4px;font-weight:600">Change in Backlinks</div>
       </div>
       <div style="background:#fff;padding:24px;text-align:center">
         <div style="font-size:32px;font-weight:800;color:${brand}">${domainAuthority ?? '—'}</div>
-        <div style="font-size:12px;color:#64748b;margin-top:4px;font-weight:600">Domain Score</div>
+        <div style="font-size:12px;color:#64748b;margin-top:4px;font-weight:600">Est. Domain Score (0–100)</div>
+        ${origin(sources.domainRating)}
       </div>
     </div>
 
@@ -160,7 +164,8 @@ function generateReportHtml(data: {
           <div style="display:flex;justify-content:space-between;align-items:center">
             <div>
               <div style="font-size:28px;font-weight:800;color:#1e293b">${trafficCurrent !== null ? trafficCurrent.toLocaleString() : '—'}</div>
-              <div style="font-size:13px;color:#64748b">Est. monthly visits</div>
+              <div style="font-size:13px;color:#64748b">Est. organic visits a month (Google, US)</div>
+              ${origin(sources.traffic)}
             </div>
             <div style="text-align:right">
               <div style="font-size:20px;font-weight:700;color:${trafficColor}">${trafficChangeText}</div>
@@ -174,9 +179,10 @@ function generateReportHtml(data: {
             <div>
               <div style="font-size:28px;font-weight:800;color:#1e293b">${backlinksTotal !== null ? backlinksTotal.toLocaleString() : '—'}</div>
               <div style="font-size:13px;color:#64748b">Total backlinks</div>
+              ${origin(sources.backlinks)}
             </div>
             <div style="text-align:right">
-              <div style="font-size:20px;font-weight:700;color:#22c55e">${backlinksAddedText}</div>
+              <div style="font-size:20px;font-weight:700;color:${backlinksAdded === null ? '#64748b' : backlinksAdded >= 0 ? '#22c55e' : '#ef4444'}">${backlinksAddedText}</div>
               <div style="font-size:13px;color:#64748b">${changeNote(backlinksTotal, backlinksAdded)}</div>
             </div>
           </div>
@@ -222,10 +228,9 @@ export async function POST(req: NextRequest) {
 
     // Real per-keyword rank, backlinks and traffic. None depends on another, and together they
     // leave time for the summary inside maxDuration even when the rank lookups are slow.
-    const [rankResults, backlinksSummary, trafficCurrent] = await Promise.all([
+    const [rankResults, { metrics: measured }] = await Promise.all([
       Promise.allSettled(keywords.map(kw => getOrganicRank(kw, domain, 'US', 'desktop'))),
-      getBacklinksSummary(domain),
-      getTrafficEstimate(domain),
+      metrics.getDomainMetrics(domain, { fields: ['traffic', 'backlinks', 'domainRating'] }),
     ])
 
     const uncheckedCount = rankResults.filter(r => settledOrNull(r) === null).length
@@ -243,18 +248,10 @@ export async function POST(req: NextRequest) {
       : null
     const topKeywords = rankedEntries.slice(0, 5).map(([keyword, position]) => ({ keyword, position }))
 
-    const backlinksTotal = backlinksSummary?.totalBacklinks ?? null
-
-    // Real domain/page authority, read out of the summary already fetched above rather than
-    // from a second vendor. It scores at domain granularity only, so both fields get the same
-    // value (same approach as Competitor Spy).
-    //
-    // Null, never 0, when the vendor has no record: a client report showing "Domain Score 0"
-    // reads as a measured verdict on the client's site, and these reports go to the agency's
-    // customers. `authorityFromSummary` resolves that ambiguity; see domain-authority.ts.
-    const authority = authorityFromSummary(domain, backlinksSummary)
-    const domainAuthority = authority.known ? authority.score : null
-    const pageAuthority = domainAuthority
+    // Null, never 0, when there is no measurement: these reports go to the agency's customers.
+    const trafficCurrent = measured.traffic.value === null ? null : Math.round(measured.traffic.value)
+    const backlinksTotal = measured.backlinks.value
+    const domainAuthority = measured.domainRating.value
 
     // Month-over-month deltas against this client's own most recent prior report —
     // null (shown as "first report") when there's nothing real to compare against yet.
@@ -278,7 +275,7 @@ Data:
 - Top keywords: ${topKeywords.length ? topKeywords.map(k => `"${k.keyword}" at #${k.position}`).join(', ') : noRankingsText(keywords.length, uncheckedCount)}${topKeywords.length && uncheckedCount ? ` (${uncheckedCount} of ${keywords.length} tracked keywords could not be checked)` : ''}
 - Estimated organic traffic: ${trafficCurrent !== null ? `${trafficCurrent.toLocaleString()} visits/month` : 'not available this month'}${trafficChange !== null ? ` (${trafficChange >= 0 ? '+' : ''}${trafficChange}% vs last month)` : ''}
 - Backlinks: ${backlinksTotal !== null ? backlinksTotal.toLocaleString() : 'not available this month'}${backlinksAdded !== null ? ` (${backlinksAdded >= 0 ? '+' : ''}${backlinksAdded} vs last month)` : ''}
-- Domain authority: ${domainAuthority ?? 'not available this month'}
+- Domain score (0-100, estimated): ${domainAuthority ?? 'not available this month'}
 
 Write a professional summary highlighting wins, opportunities, and next steps.`,
       500,
@@ -299,6 +296,7 @@ Write a professional summary highlighting wins, opportunities, and next steps.`,
       backlinksAdded,
       aiSummary,
       domainAuthority,
+      sources: measured,
     })
 
     const report = await prisma.clientReport.create({
@@ -312,8 +310,8 @@ Write a professional summary highlighting wins, opportunities, and next steps.`,
         backlinksAdded,
         topPerformers: JSON.stringify(topKeywords),
         domainAuthority,
-        pageAuthority,
-        backlinksTotal,
+        // The column is a 32-bit integer and some sites have billions. The report shows the real one.
+        backlinksTotal: backlinksTotal !== null && backlinksTotal <= 2_147_483_647 ? backlinksTotal : null,
         reportHtml,
       },
     })

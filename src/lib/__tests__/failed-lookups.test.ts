@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 
 const vendor = vi.hoisted(() => ({
   getOrganicRank: vi.fn(), getLocalPackRank: vi.fn(), getTopSerpResults: vi.fn(),
-  getBacklinksSummary: vi.fn(), getTrafficEstimate: vi.fn(), resolveBusinessCoordinates: vi.fn(),
+  resolveBusinessCoordinates: vi.fn(),
 }))
 const prisma = vi.hoisted(() => ({
   client: { findUnique: vi.fn() },
@@ -27,7 +27,10 @@ vi.mock('@/lib/dataforseo', () => ({
 vi.mock('@/lib/prisma', () => ({ prisma }))
 vi.mock('@/lib/llm', () => ({ callLLM: llm, extractJSON: JSON.parse }))
 vi.mock('@/lib/rank-history', () => ({ rankNDaysAgo: async () => null }))
-vi.mock('@/lib/domain-authority', () => ({ authorityFromSummary: () => ({ known: false }) }))
+vi.mock('@/lib/metrics', async () => {
+  const { openWebNinja } = await import('@/lib/metrics/providers/stub')
+  return { metrics: openWebNinja } // answers "not available" to everything
+})
 vi.mock('@/lib/posthog-server', () => ({ captureServerException: async () => {} }))
 vi.mock('@/lib/auth', () => {
   const user = { userId: 'u', clerkId: 'c', plan: 'AGENCY' }

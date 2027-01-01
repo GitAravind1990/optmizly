@@ -2,76 +2,22 @@
 
 import { useState, useEffect, use } from 'react'
 import Link from 'next/link'
-
-type BacklinkItem = {
-  url_from: string
-  domain_from: string
-  url_to: string
-  anchor: string
-  dofollow: boolean
-  domain_from_rank: number
-  first_seen: string
-  last_seen: string
-  is_new: boolean
-  is_lost: boolean
-  attributes: string[]
-  item_type: string
-}
-
-type ReferringDomain = {
-  domain: string
-  rank: number
-  backlinks: number
-  dofollow: number
-  nofollow: number
-  is_new: boolean
-  is_lost: boolean
-  first_seen: string
-  last_seen: string
-  spam_score?: number
-}
-
-type Analysis = {
-  id: string
-  domain: string
-  backlinksTotal: number
-  dofollowLinks: number
-  nofollowLinks: number
-  referringDomains: number
-  referringIPs: number
-  spamScore: number
-  /** 0-100. Null on analyses stored before 2026-09-23, and when the vendor has no record. */
-  authorityScore: number | null
-  /** Legacy 0-10 score from the previous vendor; present only on older rows. */
-  oprScore: number
-  newBacklinks14d: number
-  lostBacklinks14d: number
-  newReferringDomains14d: number
-  lostReferringDomains14d: number
-  brokenBacklinks: number
-  topBacklinks: BacklinkItem[]
-  topReferringDomains: ReferringDomain[]
-  createdAt: string
-}
-
-function fmt(n: number): string {
-  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M'
-  if (n >= 1_000) return (n / 1_000).toFixed(1) + 'K'
-  return n.toString()
-}
+import { MetricValue } from '@/components/metric-value'
+import { reportBand, scaleNote, type BacklinkReport } from '@/lib/backlink-report'
+import { metricOrigin } from '@/lib/metrics/metric'
 
 const TABS = ['Overview', 'Backlinks', 'Referring Domains'] as const
 type Tab = typeof TABS[number]
 
 export default function BacklinkAnalysisPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
-  const [analysis, setAnalysis] = useState<Analysis | null>(null)
+  const [analysis, setAnalysis] = useState<BacklinkReport | null>(null)
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState<Tab>('Overview')
 
   useEffect(() => {
     fetch(`/api/tools/backlinks/domain-analysis/${id}`)
-      .then(r => r.json())
+      .then(r => r.ok ? r.json() : null)
       .then(d => { setAnalysis(d); setLoading(false) })
   }, [id])
 
@@ -117,90 +63,71 @@ export default function BacklinkAnalysisPage({ params }: { params: Promise<{ id:
         {/* ── OVERVIEW TAB ── */}
         {tab === 'Overview' && (
           <>
-            {/* Domain Score hero.
-
-                Rows stored before 2026-09-23 carry a 0-10 score from the previous vendor and
-                render on that scale, labelled as such — the two numbers measure the same idea
-                differently, and converting one into the other would invent precision.
-
-                The second tile was Global Rank, an OpenPageRank global position with no
-                equivalent from the current vendor. Referring domains takes its place: a real
-                measured number already in this row, rather than an empty tile. */}
             {(() => {
-              const legacy = analysis.authorityScore == null && analysis.oprScore > 0
-              const shown = legacy ? analysis.oprScore : analysis.authorityScore
-              const pct = legacy ? (analysis.oprScore / 10) * 100 : (analysis.authorityScore ?? 0)
-              const band = pct >= 60 ? 'green' : pct >= 30 ? 'amber' : 'slate'
+              const rating = analysis.metrics.domainRating
+              const band = reportBand(analysis)
+              const width = (rating.value ?? 0) * (analysis.ratingScale === 'earlier-10' ? 10 : 1)
               return (
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-white rounded-xl border border-slate-200 p-6 text-center">
-                    <div className={`text-5xl font-black ${band === 'green' ? 'text-green-600' : band === 'amber' ? 'text-amber-600' : 'text-slate-500'}`}>
-                      {shown != null ? (legacy ? analysis.oprScore.toFixed(2) : shown) : '—'}
+                    <div className={rating.value === null ? 'text-lg leading-[48px]' : `text-5xl font-black ${band === 'high' ? 'text-green-600' : band === 'medium' ? 'text-amber-600' : 'text-slate-600'}`}>
+                      <MetricValue metric={rating} digits={analysis.ratingScale === 'earlier-10' ? 2 : 0} />
                     </div>
-                    <div className="text-sm font-semibold text-slate-600 mt-1">Domain Score</div>
-                    <div className="text-[10px] text-slate-400">{legacy ? 'Scale of 0–10 (earlier scale)' : 'Scale of 0–100'}</div>
+                    <div className="text-sm font-semibold text-slate-600 mt-1">Estimated Domain Score</div>
+                    <div className="text-[11px] text-slate-500">{scaleNote(analysis.ratingScale)} · {metricOrigin(rating)}</div>
                     <div className="mt-3 h-2 rounded-full bg-slate-100 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${band === 'green' ? 'bg-green-500' : band === 'amber' ? 'bg-amber-500' : 'bg-slate-400'}`}
-                        style={{ width: `${Math.min(pct, 100)}%` }}
-                      />
+                      <div className={`h-full rounded-full ${band === 'high' ? 'bg-green-500' : band === 'medium' ? 'bg-amber-500' : 'bg-slate-400'}`} style={{ width: `${Math.min(width, 100)}%` }} />
                     </div>
                   </div>
                   <div className="bg-white rounded-xl border border-slate-200 p-6 text-center">
-                    <div className="text-5xl font-black text-purple-700">{fmt(analysis.referringDomains)}</div>
+                    <div className={analysis.metrics.referringDomains.value === null ? 'text-lg leading-[48px]' : 'text-5xl font-black text-purple-700'}>
+                      <MetricValue metric={analysis.metrics.referringDomains} />
+                    </div>
                     <div className="text-sm font-semibold text-slate-600 mt-1">Referring Domains</div>
-                    <div className="text-[10px] text-slate-400">unique linking domains</div>
+                    <div className="text-[11px] text-slate-500">{metricOrigin(analysis.metrics.referringDomains)}</div>
                   </div>
                 </div>
               )
             })()}
 
-            {/* Score interpretation */}
             <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
               <div className="text-sm font-semibold text-blue-800 mb-2">About Domain Score</div>
               <p className="text-xs text-blue-700">
-                Domain Score (0–10) measures a domain&apos;s overall link authority based on the quality and quantity of inbound links.
-                Higher scores indicate more authoritative domains with stronger link profiles.
+                DataForSEO&apos;s 0–100 estimate of how strong a site&apos;s backlinks are. It is a different metric and scale from Moz Domain Authority.
+                {analysis.ratingScale !== 'current' && ' This analysis used an earlier scale, so do not compare it with newer ones.'}
               </p>
-              <div className="grid grid-cols-3 gap-2 mt-3 text-center text-[10px]">
-                {[
-                  { range: '0–2', label: 'Low', color: 'bg-slate-100 text-slate-600' },
-                  { range: '3–5', label: 'Moderate', color: 'bg-amber-100 text-amber-700' },
-                  { range: '6–10', label: 'High', color: 'bg-green-100 text-green-700' },
-                ].map(b => (
-                  <div key={b.range} className={`rounded-lg px-2 py-1.5 font-semibold ${b.color}`}>
-                    {b.range}: {b.label}
-                  </div>
-                ))}
-              </div>
+              {analysis.ratingScale === 'current' && (
+                <div className="grid grid-cols-3 gap-2 mt-3 text-center text-[11px]">
+                  {[
+                    { range: '0–44', label: 'Low', color: 'bg-slate-100 text-slate-600' },
+                    { range: '45–80', label: 'Moderate', color: 'bg-amber-100 text-amber-800' },
+                    { range: '81–100', label: 'High', color: 'bg-green-100 text-green-800' },
+                  ].map(b => (
+                    <div key={b.range} className={`rounded-lg px-2 py-1.5 font-semibold ${b.color}`}>{b.range}: {b.label}</div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Backlink profile */}
             <div className="bg-white rounded-xl border border-slate-200 p-5">
-              <div className="text-sm font-semibold text-slate-700 mb-3">Backlink Profile</div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="text-sm font-semibold text-slate-700">Backlink Profile</div>
+              <p className="text-[11px] text-slate-500 mb-3">{metricOrigin(analysis.metrics.backlinks)}</p>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {[
-                  { label: 'Total Backlinks', value: analysis.backlinksTotal },
-                  { label: 'Referring Domains', value: analysis.referringDomains },
-                  { label: 'Referring IPs', value: analysis.referringIPs },
-                  { label: 'Broken Backlinks', value: analysis.brokenBacklinks },
-                  { label: 'Dofollow', value: analysis.dofollowLinks },
-                  { label: 'Nofollow', value: analysis.nofollowLinks },
-                  { label: 'Spam Score', value: analysis.spamScore, suffix: '/100' },
+                  { label: 'Total Backlinks', metric: analysis.metrics.backlinks },
+                  { label: 'Referring Domains', metric: analysis.metrics.referringDomains },
+                  { label: 'Referring IPs', metric: analysis.profile.referringIPs },
+                  { label: 'Broken Backlinks', metric: analysis.profile.brokenBacklinks },
+                  { label: 'Nofollow Links', metric: analysis.profile.nofollowLinks },
+                  { label: 'Spam Score (Est.)', metric: analysis.profile.spamScore, suffix: '/100' },
                 ].map(m => (
                   <div key={m.label} className="bg-slate-50 rounded-lg p-3 text-center">
-                    <div className="text-lg font-bold text-slate-700">
-                      {m.value > 0 ? fmt(m.value) : '—'}{m.value > 0 ? m.suffix ?? '' : ''}
-                    </div>
-                    <div className="text-[10px] text-slate-500">{m.label}</div>
+                    <div className={m.metric.value === null ? 'text-sm leading-7' : 'text-lg font-bold text-slate-700'}><MetricValue metric={m.metric} suffix={m.suffix} /></div>
+                    <div className="text-[11px] text-slate-600">{m.label}</div>
                   </div>
                 ))}
               </div>
-              {analysis.backlinksTotal === 0 && (
-                <p className="text-[11px] text-slate-400 mt-3">
-                  No backlink data available for this domain yet — could be a very new/low-authority domain, or the lookup couldn&apos;t complete.
-                </p>
-              )}
             </div>
           </>
         )}

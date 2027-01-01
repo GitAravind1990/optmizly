@@ -67,10 +67,19 @@ export type DomainMetrics<F extends DomainMetricField = DomainMetricField> = Env
 
 export type BacklinkField = 'backlinks' | 'referringDomains' | 'domainRating'
 
+/** The rest of a domain's link profile, from the same answer. */
+export type LinkProfileField = 'nofollowLinks' | 'referringIPs' | 'brokenBacklinks' | 'spamScore'
+
+/** What can be looked up for a whole list of domains at the price of one. */
+export type BulkField = 'domainRating' | 'referringDomains'
+/** Keyed by the domains exactly as they were passed in. */
+export type BulkMetrics = Map<string, Record<BulkField, Metric>>
+
 export type ReferringDomainRow = { domain: string; backlinks: Metric; domainRating: Metric }
 
 export type BacklinkMetrics = Envelope & {
   metrics: Record<BacklinkField, Metric>
+  profile: Record<LinkProfileField, Metric>
   /** Null when not asked for, or when the lookup failed; `topReason` says which failure. */
   topReferringDomains: ReferringDomainRow[] | null
   topReason?: UnavailableReason
@@ -117,6 +126,8 @@ export interface MetricsProvider {
   getDomainMetrics(domain: string, opts?: DomainMetricsOpts): Promise<DomainMetrics>
   getBacklinks(domain: string, opts?: BacklinksOpts): Promise<BacklinkMetrics>
   getRankedKeywords(domain: string, opts?: RankedKeywordsOpts): Promise<RankedKeywords>
+  /** A field left out of `fields` is not looked up, and comes back as `not_requested`. */
+  getBulkDomainMetrics(domains: string[], fields?: BulkField[]): Promise<BulkMetrics>
   /** Pages bringing the domain the most traffic. */
   getTopPages(domain: string, opts?: ListOpts): Promise<MetricList<TopPageRow>>
   /** Keywords `competitor` ranks for and `domain` does not. */
