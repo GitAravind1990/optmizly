@@ -42,8 +42,8 @@ afterEach(() => {
 
 describe('what counts as a code', () => {
   it('accepts the codes this product actually issues', () => {
-    expect(isPlausibleCode('PRODUCTHUNT')).toBe(true)
-    expect(isPlausibleCode('FOUNDING50')).toBe(true)
+    expect(isPlausibleCode('LAUNCH50')).toBe(true)
+    expect(isPlausibleCode('SPRING20')).toBe(true)
     expect(isPlausibleCode('LAUNCH_24')).toBe(true)
     expect(isPlausibleCode('A-B-C')).toBe(true)
   })
@@ -67,8 +67,15 @@ describe('what counts as a code', () => {
 
 describe('carrying a code across signup', () => {
   it('stores and returns a real code', () => {
+    savePendingCode('LAUNCH50')
+    expect(readPendingCode()).toBe('LAUNCH50')
+  })
+
+  it('ignores a retired code from an old link or an earlier visit', () => {
     savePendingCode('PRODUCTHUNT')
-    expect(readPendingCode()).toBe('PRODUCTHUNT')
+    expect(readPendingCode()).toBeNull()
+    window.localStorage.setItem('optmizly_pending_code', JSON.stringify({ code: 'PRODUCTHUNT', at: Date.now() }))
+    expect(readPendingCode()).toBeNull()
   })
 
   it('refuses to store a malformed one', () => {
@@ -80,8 +87,8 @@ describe('carrying a code across signup', () => {
   it('forgets a code once the window has passed', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-10-05T00:00:00Z'))
-    savePendingCode('PRODUCTHUNT')
-    expect(readPendingCode()).toBe('PRODUCTHUNT')
+    savePendingCode('LAUNCH50')
+    expect(readPendingCode()).toBe('LAUNCH50')
 
     vi.setSystemTime(new Date(Date.now() + (PENDING_CODE_WINDOW_HOURS + 1) * 60 * 60 * 1000))
     expect(readPendingCode()).toBeNull()
@@ -96,12 +103,12 @@ describe('carrying a code across signup', () => {
     store.map.set('optmizly_pending_code', 'not json at all')
     expect(readPendingCode()).toBeNull()
 
-    store.map.set('optmizly_pending_code', JSON.stringify({ code: 'PRODUCTHUNT' }))
+    store.map.set('optmizly_pending_code', JSON.stringify({ code: 'LAUNCH50' }))
     expect(readPendingCode()).toBeNull()   // no timestamp: cannot age it, so do not trust it
   })
 
   it('clears on request', () => {
-    savePendingCode('PRODUCTHUNT')
+    savePendingCode('LAUNCH50')
     clearPendingCode()
     expect(readPendingCode()).toBeNull()
   })
@@ -118,7 +125,7 @@ describe('carrying a code across signup', () => {
         removeItem: () => { throw new Error('denied') },
       },
     })
-    expect(() => savePendingCode('PRODUCTHUNT')).not.toThrow()
+    expect(() => savePendingCode('LAUNCH50')).not.toThrow()
     expect(readPendingCode()).toBeNull()
     expect(() => clearPendingCode()).not.toThrow()
   })

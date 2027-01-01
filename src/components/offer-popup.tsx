@@ -13,7 +13,7 @@
  *    better than its competitors.
  * 2. **Signed-out only.** A customer does not need selling to, and a signed-in free user is
  *    better reached by the upgrade surfaces that already know their plan.
- * 3. **It states what the offer actually applies to**, and names the code. PRODUCTHUNT is
+ * 3. **It states what the offer actually applies to**, and names the code. It is
  *    accepted on every paid plan, which is what `isCouponEligibleProduct` enforces. A modal
  *    that advertises a discount without saying what to type is not an offer.
  * 4. **It never invents a number.** Places remaining *and the discount rate* come from
@@ -36,7 +36,6 @@ import Link from 'next/link'
 import posthog from 'posthog-js'
 import { T } from './marketing/tokens'
 import { AUDIT_COMPLETE_EVENT, OFFER_APPLIED_EVENT } from '@/lib/events'
-import { OFFER_CODE } from '@/lib/offers'
 import { savePendingCode } from '@/lib/pending-code'
 
 /** Renamed with the offer: a visitor who dismissed the old Founding Member modal has not
@@ -99,7 +98,7 @@ type Spots = {
   percentOff: number | null
 }
 
-export function OfferPopup({ location = 'homepage' }: { location?: string }) {
+export function OfferPopup({ code, location = 'homepage' }: { code: string; location?: string }) {
   /** On /pricing the CTA has to behave differently; see the button below. */
   const onPricing = location === 'pricing'
   const [spots, setSpots] = useState<Spots | null>(null)
@@ -271,7 +270,7 @@ export function OfferPopup({ location = 'homepage' }: { location?: string }) {
         </h2>
 
         <p style={{ fontSize: 15, lineHeight: 1.55, color: T.body, margin: '0 0 8px' }}>
-          Our Product&nbsp;Hunt launch offer: <strong>{rate}% off any plan</strong>, monthly or
+          Our launch offer: <strong>{rate}% off any plan</strong>, monthly or
           annual, for your first three months.
         </p>
         <p style={{ fontSize: 13.5, lineHeight: 1.55, color: T.body, margin: '0 0 20px' }}>
@@ -293,12 +292,12 @@ export function OfferPopup({ location = 'homepage' }: { location?: string }) {
             flex: 1, fontFamily: T.mono, fontSize: 16, fontWeight: 700,
             letterSpacing: 1.4, color: T.blue,
           }}>
-            {OFFER_CODE}
+            {code}
           </code>
           <button
             onClick={async () => {
               try {
-                await navigator.clipboard.writeText(OFFER_CODE)
+                await navigator.clipboard.writeText(code)
                 setCopied(true)
                 posthog.capture('offer_popup_code_copied', { location })
                 window.setTimeout(() => setCopied(false), 2000)
@@ -323,8 +322,8 @@ export function OfferPopup({ location = 'homepage' }: { location?: string }) {
              code would be announced and then quietly ignored. Apply it instead. */
           <button
             onClick={() => {
-              savePendingCode(OFFER_CODE)
-              window.dispatchEvent(new CustomEvent(OFFER_APPLIED_EVENT, { detail: OFFER_CODE }))
+              savePendingCode(code)
+              window.dispatchEvent(new CustomEvent(OFFER_APPLIED_EVENT, { detail: code }))
               posthog.capture('offer_popup_cta', { location, remaining: spots.remaining })
               close('applied')
             }}
@@ -340,7 +339,7 @@ export function OfferPopup({ location = 'homepage' }: { location?: string }) {
           <Link
             /* Carries the code, so the pricing page applies it rather than asking the visitor
                to remember the word they were just shown. */
-            href={`/pricing?code=${OFFER_CODE}`}
+            href={`/pricing?code=${code}`}
             onClick={() => posthog.capture('offer_popup_cta', { location, remaining: spots.remaining })}
             style={{
               display: 'block', textAlign: 'center', background: T.blue, color: '#fff',

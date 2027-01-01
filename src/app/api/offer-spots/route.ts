@@ -25,6 +25,7 @@ let cache: Cached | null = null
 const TTL_MS = 60_000
 
 export async function GET() {
+  if (!OFFER_CODE) return apiSuccess({ configured: false, used: null, limit: null, remaining: null, soldOut: false })
   if (cache && Date.now() - cache.at < TTL_MS) return apiSuccess(cache.body)
 
   let body: Record<string, unknown>

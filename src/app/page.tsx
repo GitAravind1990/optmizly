@@ -6,6 +6,7 @@ import { PagePricing } from '@/components/page-pricing'
 import { HomeEmailCapture } from '@/components/home-email-capture'
 import { FreeToolsSection } from '@/components/free-tools-section'
 import { OfferPopup } from '@/components/offer-popup'
+import { OFFER_CODE } from '@/lib/offers'
 import { SignedOut } from '@/components/clerk-provider'
 import { T } from '@/components/marketing/tokens'
 import {
@@ -120,9 +121,11 @@ export default function HomePage() {
       {/* The only interruption on the page, and it waits: it opens after the free audit has
           returned a report, or 30 seconds in for someone who never runs one. Signed-out only,
           and it does not render at all unless Dodo says places remain. */}
-      <SignedOut>
-        <OfferPopup location="homepage" />
-      </SignedOut>
+      {OFFER_CODE && (
+        <SignedOut>
+          <OfferPopup code={OFFER_CODE} location="homepage" />
+        </SignedOut>
+      )}
 
       {/* Understanding: what the three letters mean, then how the product joins them up. */}
       <PillarsSection />

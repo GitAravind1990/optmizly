@@ -10,6 +10,7 @@ import { PRICING_FAQ, PRICING_UPDATED } from '@/lib/pricing-faq'
 import { isCouponEligibleProduct, isOfferProduct } from '@/lib/dodo-products'
 import { isPlausibleCode, readPendingCode, savePendingCode } from '@/lib/pending-code'
 import { OFFER_APPLIED_EVENT } from '@/lib/events'
+import { OFFER_CODE } from '@/lib/offers'
 
 const T = {
   sans: "'Switzer', -apple-system, BlinkMacSystemFont, system-ui, sans-serif",
@@ -365,7 +366,7 @@ export function PagePricing({
   const [annualBilling, setAnnualBilling] = useState(false)
 
   /**
-   * A discount code arriving in the URL — /pricing?code=PRODUCTHUNT — which is how a launch
+   * A discount code arriving in the URL — /pricing?code=LAUNCH — which is how a launch
    * link, the offer modal and the emails all hand one over.
    *
    * Remembered as well as used, because the only field that accepts it lives inside the
@@ -409,6 +410,7 @@ export function PagePricing({
     remaining: number | null; limit: number | null; soldOut: boolean; percentOff: number | null
   } | null>(null)
   useEffect(() => {
+    if (!OFFER_CODE) return
     fetch('/api/offer-spots')
       .then(r => r.json())
       .then(d => { if (d?.configured && typeof d.remaining === 'number') setSpots(d) })

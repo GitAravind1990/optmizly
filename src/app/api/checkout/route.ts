@@ -6,6 +6,7 @@ import { apiError, apiSuccess } from '@/lib/api'
 import { captureServerEvent } from '@/lib/posthog-server'
 import { sanitizeRef } from '@/lib/referral'
 import { AuthError } from '@/lib/auth'
+import { isRetiredCode } from '@/lib/offers'
 
 export const runtime = 'nodejs'
 
@@ -31,6 +32,8 @@ export async function POST(req: NextRequest) {
     // exist. Dodo owns the discount and its own redemption limit. Our only job is refusing to
     // carry a code to a product it was not meant for.
     const code = typeof couponCode === 'string' ? couponCode.trim().toUpperCase().slice(0, 40) : ''
+    // Said out loud rather than dropped: someone who typed it expects the lower price.
+    if (isRetiredCode(code)) throw new AuthError(400, 'That code has expired. Remove it to continue at the regular price.')
     if (code && !isCouponEligibleProduct(productId)) {
       return apiError({
         // Says what is wrong without naming which plans qualify: that list changes with every

@@ -35,7 +35,7 @@ export const DODO_PRODUCT_IDS = {
 /**
  * The products a discount code may be applied to: every paid plan, monthly and annual.
  *
- * One offer now — PRODUCTHUNT — where there used to be FOUNDING50 restricted to the two annual
+ * Every plan since PRODUCTHUNT (now retired) replaced FOUNDING50, which covered only the two annual
  * agency plans. That restriction made it useless to the people a launch actually reaches: a
  * visitor who has just run a free audit is not deciding about a $490 annual commitment. It had
  * zero redemptions when it was retired, so nothing was stranded.
@@ -78,7 +78,7 @@ export function isCouponEligibleProduct(productId: string | undefined | null): b
 }
 
 /**
- * Whether the current offer applies to this product — which, for PRODUCTHUNT, is all of them.
+ * Whether the current offer applies to this product. Today that would be all of them.
  *
  * Kept as its own function rather than collapsed into isCouponEligibleProduct, even though the
  * two lists are identical today. They answer different questions: *may a code be typed here*
