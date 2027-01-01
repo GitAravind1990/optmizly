@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { apiError, apiSuccess } from '@/lib/api'
 import { captureServerEvent } from '@/lib/posthog-server'
 import { sanitizeRef } from '@/lib/referral'
+import { AFFONSO_KEY, sanitizeAffonsoReferral } from '@/lib/affonso'
 import { AuthError } from '@/lib/auth'
 import { isRetiredCode } from '@/lib/offers'
 
@@ -15,7 +16,7 @@ export async function POST(req: NextRequest) {
     const { userId: clerkId } = await auth()
     if (!clerkId) return apiError({ message: 'Not authenticated', status: 401, name: 'AuthError' })
 
-    const { productId, couponCode, ref } = await req.json()
+    const { productId, couponCode, ref, affonsoReferral } = await req.json()
     if (!productId) return apiError({ message: 'productId is required', status: 400, name: 'ValidationError' })
 
     // Re-sanitised here even though the client already did: this value is attacker-controlled,
@@ -23,6 +24,7 @@ export async function POST(req: NextRequest) {
     // unusable ref is dropped rather than rejected — a referral must never cost someone their
     // purchase.
     const referrer = sanitizeRef(ref)
+    const affonsoId = sanitizeAffonsoReferral(affonsoReferral)
 
     // Plan restriction enforced here, not just in the browser. The client shows the field only
     // where isCouponEligibleProduct allows it; this is what makes that a rule rather than a
@@ -59,7 +61,12 @@ export async function POST(req: NextRequest) {
       // Dodo carries metadata through to the subscription object, which is how the webhook
       // learns the referrer without a second lookup. Omitted entirely when absent, so
       // unreferred subscriptions carry no empty key.
-      metadata: { userId: user.id, clerkId, ...(referrer ? { ref: referrer } : {}) },
+      metadata: {
+        userId: user.id,
+        clerkId,
+        ...(referrer ? { ref: referrer } : {}),
+        ...(affonsoId ? { [AFFONSO_KEY]: affonsoId } : {}),
+      },
       return_url: `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://Optmizly.com'}/dashboard/settings`,
       // discount_codes, not discount_code: the singular field is deprecated in the SDK in
       // favour of discount_id, and the plural takes the human-readable code. An invalid or

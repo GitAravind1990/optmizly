@@ -7,6 +7,8 @@ import { PHProvider } from '@/components/posthog-provider'
 import { PostHogUserIdentity } from '@/components/posthog-user-identity'
 import { ReferralCapture } from '@/components/referral-capture'
 import { Suspense } from 'react'
+import Script from 'next/script'
+import { AFFONSO_COOKIE_DAYS, AFFONSO_PROGRAM_ID } from '@/lib/affonso'
 import { VercelAnalytics } from '@/components/vercel-analytics'
 import localFont from 'next/font/local'
 import { headers } from 'next/headers'
@@ -104,6 +106,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </ClerkProviderWrapper>
         </PHProvider>
         <VercelAnalytics />
+        {/* Affiliate links. Needs api.affonso.io in the connect-src in middleware.ts too, or the
+            script loads and no referral is ever recorded. */}
+        <Script
+          src="https://cdn.affonso.io/js/pixel.min.js"
+          data-affonso={AFFONSO_PROGRAM_ID}
+          data-cookie_duration={String(AFFONSO_COOKIE_DAYS)}
+          strategy="afterInteractive"
+          nonce={nonce}
+        />
       </body>
     </html>
   )

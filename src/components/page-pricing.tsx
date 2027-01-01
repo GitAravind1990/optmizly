@@ -6,6 +6,7 @@ import posthog from 'posthog-js'
 import { SignedIn, SignedOut } from './clerk-provider'
 import { priceToNumber, rememberCheckout } from '@/lib/ad-checkout'
 import { readRef } from '@/lib/referral'
+import { readAffonsoReferral } from '@/lib/affonso'
 import { PRICING_FAQ, PRICING_UPDATED } from '@/lib/pricing-faq'
 import { isCouponEligibleProduct, isOfferProduct } from '@/lib/dodo-products'
 import { isPlausibleCode, readPendingCode, savePendingCode } from '@/lib/pending-code'
@@ -231,6 +232,7 @@ function CheckoutButton({ productId, price, cta, featured, couponEligible, planN
   async function handleCheckout() {
     setLoading(true)
     setError('')
+    const affonsoReferral = readAffonsoReferral()
     // Client-side counterpart to the server's checkout_started. Fired before the request
     // so a plan chosen but never reached — a refused code, a network failure — still
     // appears in the funnel rather than vanishing.
@@ -251,6 +253,7 @@ function CheckoutButton({ productId, price, cta, featured, couponEligible, planN
           // Read at click time rather than on mount: the visitor may have arrived through a
           // partner link on an earlier page in the same session.
           ...(readRef() ? { ref: readRef() } : {}),
+          ...(affonsoReferral ? { affonsoReferral } : {}),
         }),
       })
       const data = await res.json()
