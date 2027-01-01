@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { exportAiVisibilityPDF } from '@/lib/export'
 import {
-  emptyReason, gapRemainder, gapReport, gapSentence, queriesPhrase, rankLabel, surfacesText,
-  type PromptSource, type QueryRead,
+  emptyReason, gapRemainder, gapReport, gapSentence, nobodyInstead, queriesPhrase, rankLabel, surfacesText,
+  type DomainCount, type PromptSource, type QueryRead,
 } from '@/lib/ai-visibility-gap'
 import type { PromptOutcome } from '@/lib/ai-visibility'
 import { toHost } from '@/lib/ai-presence/derive'
@@ -38,7 +38,6 @@ export function Results({ result }: { result: RunResult }) {
   const top = useRef<HTMLDivElement>(null)
   const [onlyLosing, setOnlyLosing] = useState(false)
   const [allRows, setAllRows] = useState(false)
-  const [allCompetitors, setAllCompetitors] = useState(false)
   const [ranks, setRanks] = useState<Record<string, number>>({})
 
   // Past runs are opened from the bottom of the page, so bring the answer into view.
@@ -58,7 +57,7 @@ export function Results({ result }: { result: RunResult }) {
   const empty = emptyReason(g)
   const remainder = gapRemainder(g)
   const failed = result.totals.aiOverview.failed + result.totals.aiMode.failed
-  const competitors = allCompetitors ? g.competitors : g.competitors.slice(0, FIRST_ROWS)
+  const nobody = nobodyInstead(g)
   const matching = onlyLosing ? g.queries.filter(q => q.losing) : g.queries
   const rows = allRows ? matching : matching.slice(0, FIRST_ROWS)
 
@@ -89,38 +88,31 @@ export function Results({ result }: { result: RunResult }) {
             {remainder && <p className={`m-0 mt-3 text-xs ${MUTED}`}>{remainder}</p>}
           </section>
 
-          {g.competitors.length > 0 && (
-            <section className={CARD}>
-              <h2 className={HEADING}>Who&rsquo;s named instead of you</h2>
-              <p className={`m-0 mb-4 mt-1 text-xs ${MUTED}`}>
-                Domains Google&rsquo;s AI answers cite across your queries, including ones where you appear
-                too. General platforms such as Wikipedia, Reddit and YouTube are left out.
-              </p>
-              <ol className="m-0 list-none space-y-3 p-0 sm:space-y-2.5">
-                {competitors.map(c => (
-                  <li key={c.domain} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm sm:flex-nowrap">
-                    <span className="min-w-0 flex-1 truncate font-semibold text-slate-800 dark:text-slate-200 sm:w-60 sm:flex-none" title={c.domain}>{c.domain}</span>
-                    <span className="order-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800 sm:order-none sm:w-auto sm:flex-1">
-                      <span className="block h-full rounded-full bg-gradient-to-r from-brand-600 to-cyan-400"
-                        style={{ width: `${(c.queries / g.competitors[0].queries) * 100}%` }} />
-                    </span>
-                    <span className={`shrink-0 text-right text-xs tabular-nums sm:w-28 ${MUTED}`}>{c.queries} of your queries</span>
-                  </li>
-                ))}
-              </ol>
-              {g.competitors.length > FIRST_ROWS && (
-                <button onClick={() => setAllCompetitors(v => !v)} className={`mt-3 text-xs ${LINK}`}>
-                  {allCompetitors ? 'Show fewer' : `View all ${g.competitors.length}`}
-                </button>
-              )}
-              {g.hasUnknownSources && (
-                <p className="m-0 mt-3 text-[11px] text-amber-700 dark:text-amber-400">
-                  Some sources in this older scan were saved without their real address, so they are
-                  missing here. Run a new scan for the full list.
+          <section className={CARD}>
+            <h2 className={HEADING}>Who&rsquo;s named instead of you</h2>
+            {g.losing > 0 ? (
+              <>
+                <p className={`m-0 mb-4 mt-1 text-xs ${MUTED}`}>
+                  Who Google cited in the {g.losing === 1 ? '1 query' : `${g.losing} queries`} where you were
+                  neither named nor cited.{g.losing > 1 && ' One query can have more than one winner.'} {PLATFORMS}
                 </p>
-              )}
-            </section>
-          )}
+                <DomainList domains={g.competitors} tone="bg-gradient-to-r from-brand-600 to-cyan-400"
+                  count={n => `won ${n} of your queries`} />
+              </>
+            ) : nobody.win ? (
+              <p className="m-0 mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
+                {nobody.text}
+              </p>
+            ) : (
+              <p className={`m-0 mt-2 text-sm ${MUTED}`}>{nobody.text}</p>
+            )}
+            {g.hasUnknownSources && (
+              <p className="m-0 mt-3 text-[11px] text-amber-700 dark:text-amber-400">
+                Some sources in this older scan were saved without their real address, so they are
+                missing here. Run a new scan for the full list.
+              </p>
+            )}
+          </section>
 
           <section className={CARD}>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -163,6 +155,17 @@ export function Results({ result }: { result: RunResult }) {
             )}
             <p className="m-0 mt-2 text-[11px] text-slate-400 dark:text-slate-500">{RANK_NOTE[result.promptSource]}</p>
           </section>
+
+          {g.alongside.length > 0 && (
+            <section className={CARD}>
+              <h2 className={HEADING}>Who else Google cites for your topics</h2>
+              <p className={`m-0 mb-4 mt-1 text-xs ${MUTED}`}>
+                Other sources in answers where you appear too. These are not queries you lost. {PLATFORMS}
+              </p>
+              <DomainList domains={g.alongside} tone="bg-slate-300 dark:bg-slate-600"
+                count={n => `cited alongside you in ${n} of your queries`} />
+            </section>
+          )}
 
           <div className={`px-1 pt-1 text-xs ${MUTED}`}>
             <div className="flex flex-wrap items-baseline gap-x-7 gap-y-1">
@@ -222,6 +225,32 @@ const RANK_NOTE: Record<PromptSource, string> = {
   keywords: 'These queries came from a topic, not from this site’s rankings, so no Google rank is recorded.',
 }
 
+const PLATFORMS = 'General platforms such as Wikipedia, Reddit and YouTube are left out.'
+
+function DomainList({ domains, tone, count }: { domains: DomainCount[]; tone: string; count: (n: number) => string }) {
+  const [all, setAll] = useState(false)
+  return (
+    <>
+      <ol className="m-0 list-none space-y-3 p-0 sm:space-y-2.5">
+        {(all ? domains : domains.slice(0, FIRST_ROWS)).map(d => (
+          <li key={d.domain} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm sm:flex-nowrap">
+            <span className="min-w-0 flex-1 truncate font-semibold text-slate-800 dark:text-slate-200 sm:w-60 sm:flex-none" title={d.domain}>{d.domain}</span>
+            <span className="order-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800 sm:order-none sm:w-auto sm:flex-1">
+              <span className={`block h-full rounded-full ${tone}`} style={{ width: `${(d.queries / domains[0].queries) * 100}%` }} />
+            </span>
+            <span className={`w-full shrink-0 text-xs tabular-nums sm:w-60 sm:text-right ${MUTED}`}>{count(d.queries)}</span>
+          </li>
+        ))}
+      </ol>
+      {domains.length > FIRST_ROWS && (
+        <button onClick={() => setAll(v => !v)} className={`mt-3 text-xs ${LINK}`}>
+          {all ? 'Show fewer' : `View all ${domains.length}`}
+        </button>
+      )}
+    </>
+  )
+}
+
 function Tile({ value, of, label, warn = false }: { value: number; of?: number; label: string; warn?: boolean }) {
   return (
     <div className={`rounded-xl border px-4 py-3.5 ${warn
@@ -261,6 +290,7 @@ function AnswerCells({ q }: { q: QueryRead }) {
       <td className="py-2.5 pr-4"><YesNo yes={q.cited} /></td>
       <td className="py-2.5 pr-4 text-slate-700 dark:text-slate-300" title={q.instead.join(', ')}>
         {q.cited ? <span className="font-semibold text-emerald-700 dark:text-emerald-400">You were cited</span>
+          : q.named ? <span className="font-semibold text-emerald-700 dark:text-emerald-400">You were named</span>
           : q.instead.slice(0, 2).join(', ') || '—'}
         {more > 0 && <span className={MUTED}> +{more} more</span>}
       </td>

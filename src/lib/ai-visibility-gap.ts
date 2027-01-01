@@ -29,10 +29,12 @@ export type QueryRead = {
   losing: boolean
   /** What happened overall: one answered surface is enough to read the query. */
   state: SurfaceRead['state']
-  /** Sites cited where this one was not. Empty when it was cited anywhere. */
+  /** Who took this brand's place. Empty unless `losing`, so it can never contradict it. */
   instead: string[]
   surfaces: [SurfaceRead, SurfaceRead]
 }
+
+export type DomainCount = { domain: string; queries: number }
 
 export type GapReport = {
   total: number
@@ -45,8 +47,11 @@ export type GapReport = {
   absent: number
   /** Losing queries first, otherwise in the order they were checked. */
   queries: QueryRead[]
-  /** Queries each competitor was cited in, including ones this brand appears in too. */
-  competitors: Array<{ domain: string; queries: number }>
+  /** Who won the `losing` queries, and how many each. One query can have several winners, so
+   *  the counts can add up to more than `losing`, but together they cover exactly those. */
+  competitors: DomainCount[]
+  /** Who was cited where this brand also appeared. Not competitors winning anything. */
+  alongside: DomainCount[]
   /** Older scans stored Google's redirect address where the real source should be. */
   hasUnknownSources: boolean
 }
@@ -57,10 +62,14 @@ const isOn = (host: string, site: string) => host === site || host.endsWith(`.${
 const isPlatform = (host: string) =>
   isOn(host, 'google.com') || [...NEVER_COMPETITOR].some(site => isOn(host, site))
 
+const tally = (m: Map<string, number>, domain: string) => m.set(domain, (m.get(domain) ?? 0) + 1)
+const ranked = (m: Map<string, number>): DomainCount[] =>
+  [...m].map(([domain, queries]) => ({ domain, queries }))
+    .sort((a, b) => b.queries - a.queries || a.domain.localeCompare(b.domain))
+
 export function gapReport(outcomes: PromptOutcome[], domain: string | null): GapReport {
   const own = toHost(domain)
   let hasUnknownSources = false
-  const seenIn = new Map<string, number>()
 
   const read = (label: SurfaceRead['label'], s: SurfaceOutcome | null): SurfaceRead => {
     if (s === null) return { label, state: 'unchecked', mentions: 0, cited: false, rivals: [] }
@@ -76,15 +85,18 @@ export function gapReport(outcomes: PromptOutcome[], domain: string | null): Gap
     }
   }
 
+  const won = new Map<string, number>()
+  const beside = new Map<string, number>()
   const queries = outcomes.map((o): QueryRead => {
     const surfaces: QueryRead['surfaces'] = [read('AI Overview', o.aiOverview), read('AI Mode', o.aiMode)]
     const named = surfaces.some(s => s.mentions > 0)
     const cited = surfaces.some(s => s.cited)
     const rivals = [...new Set(surfaces.flatMap(s => s.rivals))]
-    for (const r of rivals) seenIn.set(r, (seenIn.get(r) ?? 0) + 1)
+    const losing = !named && !cited && rivals.length > 0
+    for (const r of rivals) tally(losing ? won : beside, r)
     // A query with one failed lookup and no answer on the other is unknown, not unanswered.
     const state = (['answered', 'unchecked'] as const).find(x => surfaces.some(s => s.state === x)) ?? 'no-answer'
-    return { query: o.prompt, named, cited, losing: !named && !cited && rivals.length > 0, state, instead: cited ? [] : rivals, surfaces }
+    return { query: o.prompt, named, cited, losing, state, instead: losing ? rivals : [], surfaces }
   })
 
   const rest = queries.filter(q => !q.named && !q.cited && !q.losing)
@@ -98,9 +110,8 @@ export function gapReport(outcomes: PromptOutcome[], domain: string | null): Gap
     unchecked: rest.filter(q => q.state === 'unchecked').length,
     noAnswer: rest.filter(q => q.state === 'no-answer').length,
     queries: [...queries.filter(q => q.losing), ...queries.filter(q => !q.losing)],
-    competitors: [...seenIn.entries()]
-      .map(([domain, queries]) => ({ domain, queries }))
-      .sort((a, b) => b.queries - a.queries || a.domain.localeCompare(b.domain)),
+    competitors: ranked(won),
+    alongside: ranked(beside),
     hasUnknownSources,
   }
 }
@@ -132,6 +143,19 @@ export function gapRemainder(g: GapReport): string | null {
     g.unchecked && `${plural(g.unchecked, 'query', 'queries')} could not be checked`,
   ].filter(Boolean)
   return parts.length ? `${parts.join(', ')}.` : null
+}
+
+/** What to say where the winners would be listed, when nothing was lost. Only a win if it is one. */
+export function nobodyInstead(g: GapReport, who = 'you'): { win: boolean; text: string } {
+  const [subject, their] = who === 'you' ? ['You’re', 'your'] : [`${who} is`, 'its']
+  const present = g.queries.filter(q => q.named || q.cited).length
+  const place = `no competitor is taking ${their} place`
+  if (g.total > 0 && g.named === g.total) return { win: true, text: `Nobody. ${subject} named in all ${g.total} queries we checked, ${place}.` }
+  if (g.total > 0 && present === g.total) return { win: true, text: `Nobody. ${subject} named or cited in all ${g.total} queries we checked, ${place}.` }
+  // Sources we could not identify, or lookups that failed, could be hiding a competitor.
+  const unsure = g.unchecked > 0 || (g.hasUnknownSources && g.absent > 0)
+  const text = `${subject} named or cited in ${present} of the ${g.total} queries we checked, and we found no competitor cited in the rest.`
+  return present > 0 && !unsure ? { win: true, text: `Nobody. ${text}` } : { win: false, text }
 }
 
 /** Why a scan has no gap to show, or null when it does. "0 of 25" would read as a finding. */

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { emptyReason, gapRemainder, gapReport, gapSentence, rankLabel, surfacesText } from '@/lib/ai-visibility-gap'
+import { emptyReason, gapRemainder, gapReport, gapSentence, nobodyInstead, rankLabel, surfacesText } from '@/lib/ai-visibility-gap'
 import type { PromptOutcome, SurfaceOutcome } from '@/lib/ai-visibility'
 
 const a = (citedDomains: string[] = [], mentions = 0, cited = false): SurfaceOutcome => ({ answerPresent: true, mentions, cited, citedDomains })
@@ -21,8 +21,29 @@ it('counts queries, not mentions, and every query lands somewhere', () => {
   expect(g).toMatchObject({ total: 7, named: 2, cited: 1, losing: 2, absent: 1, noAnswer: 1, unchecked: 1 })
 })
 
-it('counts a competitor once per query it is cited in, whatever the surface or spelling', () => {
-  expect(g.competitors).toEqual([{ domain: 'rival.com', queries: 4 }, { domain: 'other.com', queries: 1 }])
+it('counts a competitor once per lost query, whatever the surface or spelling', () => {
+  expect(g.competitors).toEqual([{ domain: 'rival.com', queries: 2 }, { domain: 'other.com', queries: 1 }])
+})
+
+it('never lets the competitor list and the lost count disagree', () => {
+  const lost = g.queries.filter(x => x.losing)
+  expect(lost).toHaveLength(g.losing)
+  expect(new Set(lost.flatMap(x => x.instead))).toEqual(new Set(g.competitors.map(c => c.domain)))
+  expect(g.queries.filter(x => x.instead.length).length).toBe(g.losing)
+  // Cited next to the brand in every answer, and still nobody's loss.
+  const safe = gapReport([run[0], run[1]], 'me.com')
+  expect(safe).toMatchObject({ losing: 0, competitors: [], alongside: [{ domain: 'rival.com', queries: 2 }] })
+})
+
+it('calls it a win only when it is one', () => {
+  const say = (o: PromptOutcome[], who?: string) => nobodyInstead(gapReport(o, 'me.com'), who)
+  const named = q('n', a(['rival.com'], 1), none), cited = q('c', a(['me.com'], 0, true), none)
+  expect(say([named, named])).toEqual({ win: true, text: 'Nobody. You’re named in all 2 queries we checked, no competitor is taking your place.' })
+  expect(say([named, cited], 'Acme').text).toBe('Nobody. Acme is named or cited in all 2 queries we checked, no competitor is taking its place.')
+  expect(say([named, q('x', none, none)])).toMatchObject({ win: true, text: expect.stringContaining('1 of the 2') })
+  for (const o of [[named, q('x', null, none)], [named, q('x', a(['google.com']), none)], [q('x', a([]), none)]]) {
+    expect(say(o)).toMatchObject({ win: false, text: expect.not.stringContaining('Nobody') })
+  }
 })
 
 it('never lists a platform, Google, or the site itself as a competitor', () => {
@@ -35,7 +56,7 @@ it('never lists a platform, Google, or the site itself as a competitor', () => {
 it('names nobody "instead" where the site was cited, and puts losses first', () => {
   const won = g.queries.find(x => x.query === 'won')!
   expect(won.instead).toEqual([])
-  expect(g.queries.find(x => x.query === 'named only')).toMatchObject({ losing: false, instead: ['rival.com'] })
+  expect(g.queries.find(x => x.query === 'named only')).toMatchObject({ losing: false, instead: [] })
   expect(g.queries.slice(0, 2).map(x => x.query)).toEqual(['lost twice', 'lost once'])
 })
 

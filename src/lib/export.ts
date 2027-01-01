@@ -3,7 +3,7 @@
 import { SCORE_DIMS } from './content-score'
 import { AUDIT_FRAMEWORK } from '@/lib/seo-audit/framework'
 import { parseDataQuality } from '@/lib/competitor-spy-quality'
-import { gapRemainder, gapReport, gapSentence, queriesPhrase, rankLabel, surfacesText, type PromptSource } from '@/lib/ai-visibility-gap'
+import { gapRemainder, gapReport, gapSentence, nobodyInstead, queriesPhrase, rankLabel, surfacesText, type PromptSource } from '@/lib/ai-visibility-gap'
 import type { PromptOutcome } from '@/lib/ai-visibility'
 import { MAGIC_MAX_KD, MAGIC_MIN_VOLUME, isMagicCandidate, isBrandQuery, parseTopDomains } from '@/lib/magic-keywords'
 
@@ -2278,12 +2278,14 @@ export function exportAiVisibilityPDF(run: {
   const remainder = gapRemainder(g)
   const yesNo = (yes: boolean) => `<span class="badge ${yes ? 'good' : 'bad'}">${yes ? 'Yes' : 'No'}</span>`
 
-  const competitorRows = g.competitors.slice(0, 15)
-    .map((c, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(c.domain)}</td><td>${c.queries} of ${g.total}</td></tr>`).join('')
+  const sites = (list: typeof g.competitors, heading: string) => `<table><thead><tr><th>#</th><th>Site</th><th>${heading}</th></tr></thead><tbody>${
+    list.slice(0, 15).map((c, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(c.domain)}</td><td>${c.queries}</td></tr>`).join('')
+  }</tbody></table>${list.length > 15 ? `<p>And ${list.length - 15} more sites.</p>` : ''}`
+  const platforms = 'General platforms such as Wikipedia, Reddit and YouTube are left out.'
   const queryRows = g.queries.map(q => `<tr>
       <td>${escapeHtml(q.query)}</td><td>${rankLabel(q.query, run.promptSource, run.ranks)}</td>${
       q.state === 'answered'
-        ? `<td>${yesNo(q.named)}</td><td>${yesNo(q.cited)}</td><td>${q.cited ? 'Cited' : q.instead.slice(0, 3).map(escapeHtml).join(', ') || '—'}</td>`
+        ? `<td>${yesNo(q.named)}</td><td>${yesNo(q.cited)}</td><td>${q.cited ? 'Cited' : q.named ? 'Named' : q.instead.slice(0, 3).map(escapeHtml).join(', ') || '—'}</td>`
         : `<td colspan="3">${q.state === 'unchecked' ? 'Not checked' : 'No AI answer'}</td>`}<td>${surfacesText(q)}</td></tr>`).join('')
 
   downloadPDF(`AI visibility report: ${brand}`, `
@@ -2292,14 +2294,14 @@ export function exportAiVisibilityPDF(run: {
     <p><span class="badge neutral">Named ${g.named}/${g.total}</span> <span class="badge neutral">Cited ${g.cited}/${g.total}</span>
       <span class="badge ${g.losing ? 'bad' : 'good'}">${g.losing} ${g.losing === 1 ? 'query' : 'queries'} a competitor won</span></p>
     ${remainder ? `<p>${remainder}</p>` : ''}
-    ${competitorRows
-      ? `<h2>Who is named instead</h2>
-         <p>Sites Google&rsquo;s AI answers cite across these queries, including ones where ${brand} appears too. General platforms such as Wikipedia, Reddit and YouTube are left out.</p>
-         <table><thead><tr><th>#</th><th>Site</th><th>Cited in</th></tr></thead><tbody>${competitorRows}</tbody></table>${g.competitors.length > 15 ? `<p>And ${g.competitors.length - 15} more sites.</p>` : ''}`
-      : ''}
+    <h2>Who is named instead</h2>
+    ${g.losing
+      ? `<p>Who Google cited in the ${g.losing === 1 ? '1 query' : `${g.losing} queries`} where ${brand} was neither named nor cited. ${platforms}</p>${sites(g.competitors, 'Queries won')}`
+      : `<p>${escapeHtml(nobodyInstead(g, run.brand).text)}</p>`}
     ${g.hasUnknownSources ? '<p>Some sources in this scan were saved without their real address and are not listed.</p>' : ''}
     <h2>Query by query</h2>
     <table><thead><tr><th>Query</th><th>Google rank</th><th>Named</th><th>Cited</th><th>Named instead</th><th>AI answer on</th></tr></thead><tbody>${queryRows}</tbody></table>
+    ${g.alongside.length ? `<h2>Who else Google cites for these topics</h2><p>Other sources in answers where ${brand} appears too. These are not lost queries. ${platforms}</p>${sites(g.alongside, 'Queries cited alongside')}` : ''}
     <p class="meta">${run.totalMentions} total mentions and ${run.totalCitations} citations across the ${queriesPhrase(g.total, run.promptSource, 'it')}, on Google AI Overviews and AI Mode.
       ChatGPT, Gemini and Perplexity are not measured. &ldquo;Not checked&rdquo; means the lookup did not complete.</p>`)
 }
