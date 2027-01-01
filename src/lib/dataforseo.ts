@@ -90,7 +90,7 @@ function dfsFailure(code: number | undefined): DfsFailure {
  * One task, with why it failed and what it cost. dfsPost above says only "null", which cannot
  * tell a site with no data from a spent budget. Without a body it is a GET.
  */
-export async function callDataForSEO<T>(path: string, task?: object): Promise<DfsAnswer<T>> {
+export async function callDataForSEO<T>(path: string, task?: object, timeoutMs = DFS_TIMEOUT_MS): Promise<DfsAnswer<T>> {
   const fail = (reason: DfsFailure, detail: string, costUsd = 0): DfsAnswer<T> => {
     console.error(`[dataforseo] ${path}: ${reason} (${detail})`)
     return { ok: false, reason, detail, costUsd }
@@ -101,7 +101,7 @@ export async function callDataForSEO<T>(path: string, task?: object): Promise<Df
       method: task ? 'POST' : 'GET',
       headers: { 'Content-Type': 'application/json', Authorization: getAuth() },
       body: task ? JSON.stringify([task]) : undefined,
-      signal: AbortSignal.timeout(DFS_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     })
     const json = (await res.json().catch(() => null)) as {
       status_code?: number
@@ -1434,119 +1434,4 @@ export async function getRankedKeywords(
       traffic: Math.round(item.ranked_serp_element!.serp_item!.etv ?? 0),
     }))
   return { items, totalCount: result.total_count ?? items.length }
-}
-
-type ReferringDomainsResponse = {
-  tasks: Array<{
-    status_code: number
-    result: Array<{
-      items?: Array<{ domain?: string; backlinks?: number; rank?: number }>
-    }> | null
-  }>
-}
-
-export type ReferringDomain = { domain: string; links: number; da: number }
-
-/** Real top referring domains for a domain, each with DataForSEO's own domain-level
- *  `rank` — a different scale/algorithm than Moz's Domain Authority (see the
- *  daFromOPR-adjacent authority scaling in analyze/route.ts), observed live in the
- *  0-1000+ range, clamped and scaled down to the same 0-100 display range the UI
- *  already uses for the OpenPageRank-derived `da` field, purely for a consistent
- *  on-screen scale — not a claim that the two scores are the same metric. */
-export async function getReferringDomains(domain: string, limit = 8): Promise<ReferringDomain[] | null> {
-  const data = await dfsPost<ReferringDomainsResponse>('/v3/backlinks/referring_domains/live', [
-    { target: domain, limit, order_by: ['backlinks,desc'] },
-  ])
-  const task = data?.tasks?.[0]
-  if (!task || task.status_code !== 20000) return null
-  const result = task.result?.[0]
-  if (!result) return null
-  return (result.items ?? [])
-    .filter(item => item.domain)
-    .map(item => ({
-      domain: item.domain!,
-      links: item.backlinks ?? 0,
-      da: Math.round(Math.min(1000, Math.max(0, item.rank ?? 0)) / 10),
-    }))
-}
-
-type RelevantPagesResponse = {
-  tasks: Array<{
-    status_code: number
-    result: Array<{
-      items?: Array<{ page_address?: string; metrics?: { organic?: { etv?: number } } }>
-    }> | null
-  }>
-}
-
-export type TopPage = { title: string; url: string; traffic: number }
-
-/** Real top pages by estimated organic traffic for a domain. This endpoint returns
- *  no human-readable title — `title` is derived from the URL path since DataForSEO
- *  doesn't supply one here, so it'll be lower-fidelity than a scraped <title> tag;
- *  acceptable given this only backs a supplementary "top pages" list, not the
- *  primary metric. */
-export async function getTopPagesByTraffic(domain: string, limit = 5): Promise<TopPage[] | null> {
-  const data = await dfsPost<RelevantPagesResponse>('/v3/dataforseo_labs/google/relevant_pages/live', [
-    { target: domain, location_code: 2840, language_code: 'en', limit, order_by: ['metrics.organic.etv,desc'] },
-  ])
-  const task = data?.tasks?.[0]
-  if (!task || task.status_code !== 20000) return null
-  const result = task.result?.[0]
-  if (!result) return null
-  return (result.items ?? [])
-    .filter(item => item.page_address)
-    .map(item => {
-      const url = item.page_address!
-      const path = url.replace(/^https?:\/\/[^/]+/, '') || '/'
-      const title = path === '/' ? 'Home' : path.split('/').filter(Boolean).pop()!.replace(/[-_]/g, ' ').replace(/\.\w+$/, '')
-      return {
-        title: title.charAt(0).toUpperCase() + title.slice(1),
-        url: path,
-        traffic: Math.round(item.metrics?.organic?.etv ?? 0),
-      }
-    })
-}
-
-type DomainIntersectionResponse = {
-  tasks: Array<{
-    status_code: number
-    result: Array<{
-      items?: Array<{
-        keyword_data?: {
-          keyword?: string
-          keyword_info?: { search_volume?: number }
-          keyword_properties?: { keyword_difficulty?: number }
-        }
-        second_domain_serp_element?: unknown
-      }>
-    }> | null
-  }>
-}
-
-export type GapKeyword = { keyword: string; volume: number; difficulty: number }
-
-/** Real "gap" keywords: keywords `competitorDomain` ranks for that `userDomain` does
- *  not. Verified live (2026-07-22) that `intersections: false` with
- *  target1=competitor/target2=user returns exactly this — every item has a
- *  `first_domain_serp_element` (competitor's ranking) and no `second_domain_serp_element`
- *  at all (confirmed by inspecting real API responses, not assumed from docs); this
- *  function filters defensively on that absence in case a future item does carry one.
- *  This endpoint doesn't accept an `order_by` param (rejected with a 40501 on a live
- *  test) — items come back in the API's own default order. */
-export async function getDomainIntersectionGaps(userDomain: string, competitorDomain: string, limit = 10): Promise<GapKeyword[] | null> {
-  const data = await dfsPost<DomainIntersectionResponse>('/v3/dataforseo_labs/google/domain_intersection/live', [
-    { target1: competitorDomain, target2: userDomain, location_code: 2840, language_code: 'en', intersections: false, limit },
-  ])
-  const task = data?.tasks?.[0]
-  if (!task || task.status_code !== 20000) return null
-  const result = task.result?.[0]
-  if (!result) return null
-  return (result.items ?? [])
-    .filter(item => item.keyword_data?.keyword && !item.second_domain_serp_element)
-    .map(item => ({
-      keyword: item.keyword_data!.keyword!,
-      volume: item.keyword_data!.keyword_info?.search_volume ?? 0,
-      difficulty: item.keyword_data!.keyword_properties?.keyword_difficulty ?? 0,
-    }))
 }

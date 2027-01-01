@@ -3,52 +3,31 @@
 import { useEffect, useState, use } from 'react'
 import Link from 'next/link'
 import { exportCompetitorSpyCSV, exportCompetitorSpyPDF } from '@/lib/export'
-import { parseDataQuality } from '@/lib/competitor-spy-quality'
+import { MetricValue } from '@/components/metric-value'
+import type { CompetitorReport, Listing } from '@/lib/competitor-report'
+import { metricName, metricOrigin, reasonText } from '@/lib/metrics/metric'
+import type { Metric } from '@/lib/metrics/types'
 
-type Keyword = { keyword: string; position: number; volume: number; traffic: number }
-type BacklinkSource = { domain: string; links: number; da: number }
-type Page = { title: string; url: string; traffic: number }
-type GapKeyword = { keyword: string; volume: number; difficulty: number }
-type ContentOpp = { title: string; opportunity: string; traffic: number }
-type AIInsights = { strengths?: string[]; weaknesses?: string[]; topOpportunity?: string; threatLevel?: string }
-
-type Analysis = {
-  id: string
-  domainName: string
-  domainUrl: string
-  estimatedTraffic: number
-  domainAuthority: number
-  pageAuthority: number
-  backlinksTotal: number
-  backlinksNew: number
-  keywordCount: number
-  contentCount: number
-  avgContentLength: number
-  topKeywords: Keyword[]
-  topPages: Page[]
-  topBacklinks: BacklinkSource[]
-  gapKeywords: GapKeyword[]
-  missingEntities: string[]
-  contentOpps: ContentOpp[]
-  aiInsights: AIInsights | null
-  dataQuality: string
-  lastAnalyzedAt: string
+function DifficultyBadge({ metric }: { metric: Metric }) {
+  const d = metric.value
+  const color = d === null ? 'bg-slate-100 text-slate-500' : d < 40 ? 'bg-green-100 text-green-700' : d < 60 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-600'
+  return <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${color}`}><MetricValue metric={metric} prefix="KD " /></span>
 }
 
-function diffBadge(d: number) {
-  const color = d < 40 ? 'bg-green-100 text-green-700' : d < 60 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-600'
-  return <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${color}`}>KD {d}</span>
+/** Where a list's numbers come from, under its heading. */
+function Origin({ metric }: { metric?: Metric }) {
+  return metric ? <p className="text-[11px] text-slate-500 mb-3">{metricOrigin(metric)}</p> : null
 }
 
-function qualityBadge(isReal: boolean) {
-  return isReal
-    ? <span className="ml-2 text-[9px] font-bold uppercase text-green-600 bg-green-50 px-1.5 py-0.5 rounded-full align-middle">Live data</span>
-    : <span className="ml-2 text-[9px] font-bold uppercase text-amber-500 bg-amber-50 px-1.5 py-0.5 rounded-full align-middle">Estimated</span>
+function Missing({ list, none }: { list: Listing<unknown>; none: string }) {
+  return <p className="text-xs text-slate-500 py-2">{!list.reason || list.reason === 'no_data' ? none : `Not available: ${reasonText(list.reason)}.`}</p>
 }
+
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
 export default function CompetitorDetailPage({ params }: { params: Promise<{ analysisId: string }> }) {
   const { analysisId } = use(params)
-  const [analysis, setAnalysis] = useState<Analysis | null>(null)
+  const [analysis, setAnalysis] = useState<CompetitorReport | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -61,14 +40,15 @@ export default function CompetitorDetailPage({ params }: { params: Promise<{ ana
   if (loading) return <div className="flex items-center justify-center flex-1 py-24 text-slate-400 text-sm">Loading analysis...</div>
   if (!analysis) return <div className="flex items-center justify-center flex-1 py-24 text-slate-400 text-sm">Analysis not found.</div>
 
-  const threatColor = analysis.aiInsights?.threatLevel === 'high' ? 'bg-red-100 text-red-700' : analysis.aiInsights?.threatLevel === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-green-100 text-green-700'
-  const quality = parseDataQuality(analysis.dataQuality)
-  const realLabels: string[] = []
-  const estimatedLabels: string[] = []
-  if (quality.traffic) realLabels.push('Traffic'); else estimatedLabels.push('Traffic')
-  if (quality.authority) realLabels.push('Domain Score'); else estimatedLabels.push('Domain Score')
-  if (quality.backlinks) realLabels.push('Backlinks'); else estimatedLabels.push('Backlinks')
-  if (quality.keywords) realLabels.push('Keyword data'); else estimatedLabels.push('Keyword data')
+  const threatColor = analysis.insights?.threatLevel === 'high' ? 'bg-red-100 text-red-700' : analysis.insights?.threatLevel === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-green-100 text-green-700'
+  const { metrics, topKeywords, topReferrers, topPages, keywordGaps, backlinksChange } = analysis
+  const stats: Array<{ name: string; metric: Metric; suffix?: string; title?: string }> = [
+    { name: 'monthly traffic', metric: metrics.traffic },
+    { name: 'keywords ranked', metric: metrics.rankedKeywords },
+    { name: 'domain score', metric: metrics.domainRating, suffix: '/100', title: "A rating from backlink data, a different metric and scale than Moz's Domain Authority" },
+    { name: 'total backlinks', metric: metrics.backlinks },
+    { name: 'referring domains', metric: metrics.referringDomains },
+  ]
 
   return (
     <div className="flex-1 overflow-y-auto p-6">
@@ -81,13 +61,13 @@ export default function CompetitorDetailPage({ params }: { params: Promise<{ ana
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-2xl font-extrabold text-slate-900">{analysis.domainName}</h1>
-              {analysis.aiInsights?.threatLevel && (
+              {analysis.insights?.threatLevel && (
                 <span className={`text-xs font-bold uppercase px-2.5 py-1 rounded-full ${threatColor}`}>
-                  {analysis.aiInsights.threatLevel} threat
+                  {analysis.insights.threatLevel} threat
                 </span>
               )}
             </div>
-            <p className="text-sm text-slate-500 mt-1">Last analyzed {new Date(analysis.lastAnalyzedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+            <p className="text-sm text-slate-500 mt-1">Last analyzed {new Date(analysis.analyzedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
           </div>
           <div className="flex gap-2">
             <button
@@ -105,14 +85,21 @@ export default function CompetitorDetailPage({ params }: { params: Promise<{ ana
           </div>
         </div>
 
+        {analysis.insightsWithheld && (
+          <p className="mb-6 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-4">
+            Some figures in this older report were stand-ins, not measurements. They now show as not available, and the
+            AI notes written from them are hidden. Analyze {analysis.domainName} again for a fully measured report.
+          </p>
+        )}
+
         {/* AI Insights banner */}
-        {analysis.aiInsights && (
+        {analysis.insights && (
           <div className="mb-6 bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-xl p-5">
             <div className="grid grid-cols-3 gap-6">
               <div>
                 <div className="text-xs font-bold text-orange-700 uppercase tracking-wider mb-2">Strengths</div>
                 <ul className="space-y-1">
-                  {(analysis.aiInsights.strengths ?? []).map((s, i) => (
+                  {(analysis.insights.strengths ?? []).map((s, i) => (
                     <li key={i} className="text-xs text-slate-700 flex gap-1.5"><span className="text-green-500 mt-0.5">✓</span>{s}</li>
                   ))}
                 </ul>
@@ -120,17 +107,21 @@ export default function CompetitorDetailPage({ params }: { params: Promise<{ ana
               <div>
                 <div className="text-xs font-bold text-orange-700 uppercase tracking-wider mb-2">Weaknesses</div>
                 <ul className="space-y-1">
-                  {(analysis.aiInsights.weaknesses ?? []).map((w, i) => (
+                  {(analysis.insights.weaknesses ?? []).map((w, i) => (
                     <li key={i} className="text-xs text-slate-700 flex gap-1.5"><span className="text-red-400 mt-0.5">✗</span>{w}</li>
                   ))}
                 </ul>
               </div>
               <div>
                 <div className="text-xs font-bold text-orange-700 uppercase tracking-wider mb-2">Top Opportunity</div>
-                <p className="text-sm text-slate-800 font-medium leading-snug">{analysis.aiInsights.topOpportunity}</p>
+                <p className="text-sm text-slate-800 font-medium leading-snug">{analysis.insights.topOpportunity}</p>
               </div>
             </div>
           </div>
+        )}
+
+        {!analysis.insights && !analysis.insightsWithheld && (
+          <p className="mb-6 text-sm text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-4">AI notes were not available for this run. The measurements below are not affected.</p>
         )}
 
         {/* Two-column grid */}
@@ -138,44 +129,41 @@ export default function CompetitorDetailPage({ params }: { params: Promise<{ ana
           {/* Quick stats */}
           <div className="bg-white border border-slate-200 rounded-xl p-5">
             <h2 className="text-sm font-bold text-slate-800 mb-3">Quick Stats</h2>
-            {[
-              ['Monthly Traffic', analysis.estimatedTraffic.toLocaleString(), !!quality.traffic],
-              ['Domain Score', `${analysis.domainAuthority}/100`, !!quality.authority],
-              ['Page Score', `${analysis.pageAuthority}/100`, !!quality.authority],
-              ['Total Backlinks', analysis.backlinksTotal.toLocaleString(), !!quality.backlinks],
-              ['New Backlinks (30d)', `+${analysis.backlinksNew}`, !!quality.backlinksNew],
-              ['Keywords Ranked', analysis.keywordCount.toLocaleString(), !!quality.keywords],
-              ['Content Pages', analysis.contentCount.toString(), false],
-              ['Avg Content Length', `${analysis.avgContentLength.toLocaleString()} words`, false],
-            ].map(([label, value, isReal]) => (
-              <div key={label as string} className="flex justify-between items-center py-2 border-b border-slate-50 last:border-0">
-                <span className="text-xs text-slate-500" title={/^(Domain|Page) Score/.test(label as string) ? "A domain-rank score from live backlink data, a different metric and scale than Moz's Domain Authority" : undefined}>{label}</span>
-                <span className="text-xs font-bold text-slate-800">
-                  {value}
-                  {!isReal && <span className="ml-1.5 text-[9px] font-semibold text-amber-500 uppercase align-middle">Est.</span>}
-                </span>
+            {stats.map(({ name, metric, suffix, title }) => (
+              <div key={name} className="flex justify-between items-start gap-3 py-2 border-b border-slate-50 last:border-0">
+                <div>
+                  <div className="text-xs text-slate-700" title={title}>{metricName(name, metric)}</div>
+                  <div className="text-[11px] text-slate-500">
+                    {metricOrigin(metric)}
+                    {name === 'domain score' && analysis.earlierRatingScale && metric.value !== null && ' · earlier scale, not comparable with newer reports'}
+                  </div>
+                </div>
+                <span className="text-xs font-bold text-slate-800 whitespace-nowrap"><MetricValue metric={metric} suffix={suffix} /></span>
               </div>
             ))}
-            <p className="text-[10px] text-slate-400 mt-2">
-              {realLabels.length > 0
-                ? `${realLabels.join(', ')} sourced from live data. ${estimatedLabels.join(', ')} ${estimatedLabels.length === 1 ? 'is' : 'are'} estimated.`
-                : 'All metrics on this analysis are estimated, not measured.'}
-            </p>
+            {backlinksChange && (
+              <p className="text-[11px] text-slate-500 mt-2">
+                Backlinks {backlinksChange.value >= 0 ? 'up' : 'down'} {Math.abs(backlinksChange.value).toLocaleString('en-US')} since your report from {shortDate(backlinksChange.since)}.
+              </p>
+            )}
+            <p className="text-[11px] text-slate-500 mt-2">Traffic and keywords cover Google search in the United States.</p>
           </div>
 
           {/* Top keywords */}
           <div className="bg-white border border-slate-200 rounded-xl p-5">
-            <h2 className="text-sm font-bold text-slate-800 mb-3">Top 20 Keywords{qualityBadge(!!quality.keywords)}</h2>
+            <h2 className="text-sm font-bold text-slate-800 mb-1">Top 20 Keywords</h2>
+            <Origin metric={topKeywords.rows?.[0]?.searchVolume} />
+            {!topKeywords.rows?.length && <Missing list={topKeywords} none="No ranked keywords found for this site." />}
             <div className="overflow-y-auto max-h-72 space-y-1 pr-1">
-              {analysis.topKeywords.map((k, i) => (
+              {(topKeywords.rows ?? []).map((k, i) => (
                 <div key={i} className="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-0">
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] text-slate-400 font-mono w-4">{i + 1}</span>
                     <span className="text-xs text-slate-700">{k.keyword}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-slate-400">{k.volume.toLocaleString()}/mo</span>
-                    <span className="text-xs font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">#{k.position}</span>
+                    <span className="text-[10px] text-slate-400"><MetricValue metric={k.searchVolume} suffix="/mo" /></span>
+                    <span className="text-xs font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded"><MetricValue metric={k.position} prefix="#" /></span>
                   </div>
                 </div>
               ))}
@@ -184,16 +172,18 @@ export default function CompetitorDetailPage({ params }: { params: Promise<{ ana
 
           {/* Backlinks */}
           <div className="bg-white border border-slate-200 rounded-xl p-5">
-            <h2 className="text-sm font-bold text-slate-800 mb-3">Top Backlink Sources{qualityBadge(!!quality.backlinksDetail)}</h2>
+            <h2 className="text-sm font-bold text-slate-800 mb-1">Top Backlink Sources</h2>
+            <Origin metric={topReferrers.rows?.[0]?.backlinks} />
+            {!topReferrers.rows?.length && <Missing list={topReferrers} none="No sites linking here were found." />}
             <div className="overflow-y-auto max-h-72 space-y-1 pr-1">
-              {analysis.topBacklinks.map((b, i) => (
+              {(topReferrers.rows ?? []).map((b, i) => (
                 <div key={i} className="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-0">
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] text-slate-400 w-4">{i + 1}</span>
                     <span className="text-xs text-slate-700 font-medium">{b.domain}</span>
-                    <span className="text-[10px] text-slate-400" title="A domain-rank score from live backlink data, scaled to 0-100 — a different metric than Moz's Domain Authority">Authority {b.da}</span>
+                    <span className="text-[10px] text-slate-400" title="A domain-rank score from backlink data, 0-100, a different metric than Moz's Domain Authority">Score <MetricValue metric={b.domainRating} /></span>
                   </div>
-                  <span className="text-xs font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded">{b.links} links</span>
+                  <span className="text-xs font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded"><MetricValue metric={b.backlinks} suffix=" links" /></span>
                 </div>
               ))}
             </div>
@@ -201,15 +191,14 @@ export default function CompetitorDetailPage({ params }: { params: Promise<{ ana
 
           {/* Top pages */}
           <div className="bg-white border border-slate-200 rounded-xl p-5">
-            <h2 className="text-sm font-bold text-slate-800 mb-3">Top Pages{qualityBadge(!!quality.pages)}</h2>
+            <h2 className="text-sm font-bold text-slate-800 mb-1">Top Pages</h2>
+            <Origin metric={topPages.rows?.[0]?.traffic} />
+            {!topPages.rows?.length && <Missing list={topPages} none="No pages with search traffic found." />}
             <div className="overflow-y-auto max-h-72 space-y-1 pr-1">
-              {analysis.topPages.map((p, i) => (
+              {(topPages.rows ?? []).map((p, i) => (
                 <div key={i} className="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-0">
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs text-slate-700 font-medium truncate">{p.title}</div>
-                    <div className="text-[10px] text-slate-400 truncate">{p.url}</div>
-                  </div>
-                  <span className="text-xs font-bold text-blue-600 ml-3">{p.traffic.toLocaleString()}/mo</span>
+                  <div className="flex-1 min-w-0 text-xs text-slate-700 font-medium truncate" title={p.url}>{p.url.replace(/^https?:\/\/[^/]+/, '') || '/'}</div>
+                  <span className="text-xs font-bold text-blue-600 ml-3"><MetricValue metric={p.traffic} suffix=" est. visits/mo" /></span>
                 </div>
               ))}
             </div>
@@ -218,10 +207,14 @@ export default function CompetitorDetailPage({ params }: { params: Promise<{ ana
 
         {/* Keyword opportunities */}
         <div className="bg-white border border-slate-200 rounded-xl p-5 mb-5">
-          <h2 className="text-sm font-bold text-slate-800 mb-3">
-            Keyword Opportunities <span className="text-slate-400 font-normal">({analysis.gapKeywords.length})</span>{qualityBadge(!!quality.gaps)}
+          <h2 className="text-sm font-bold text-slate-800 mb-1">
+            Keyword Opportunities <span className="text-slate-500 font-normal">({keywordGaps.rows?.length ?? 0})</span>
           </h2>
-          <table className="w-full">
+          <Origin metric={keywordGaps.rows?.[0]?.searchVolume} />
+          {!keywordGaps.rows?.length && (keywordGaps.reason === 'not_requested'
+            ? <p className="text-xs text-slate-500 py-2">Add your own domain when you analyze a competitor to see keywords they rank for and you don&apos;t.</p>
+            : <Missing list={keywordGaps} none={`No keywords found that ${analysis.domainName} ranks for and ${analysis.userDomain ?? 'your site'} does not.`} />)}
+          {!!keywordGaps.rows?.length && <table className="w-full">
             <thead>
               <tr className="bg-slate-50">
                 <th className="px-4 py-2 text-left text-xs font-bold text-slate-500 uppercase tracking-wider rounded-l-lg">Keyword</th>
@@ -231,11 +224,11 @@ export default function CompetitorDetailPage({ params }: { params: Promise<{ ana
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
-              {analysis.gapKeywords.map((g, i) => (
+              {keywordGaps.rows.map((g, i) => (
                 <tr key={i} className="hover:bg-slate-50 transition-colors">
                   <td className="px-4 py-3 text-sm font-medium text-slate-800">{g.keyword}</td>
-                  <td className="px-4 py-3 text-sm text-slate-600">{g.volume.toLocaleString()}/mo</td>
-                  <td className="px-4 py-3">{diffBadge(g.difficulty)}</td>
+                  <td className="px-4 py-3 text-sm text-slate-600"><MetricValue metric={g.searchVolume} suffix="/mo" /></td>
+                  <td className="px-4 py-3"><DifficultyBadge metric={g.difficulty} /></td>
                   <td className="px-4 py-3">
                     <Link href="/dashboard/ideas" className="text-xs font-bold text-brand-600 hover:text-brand-900">
                       Plan Content →
@@ -244,11 +237,11 @@ export default function CompetitorDetailPage({ params }: { params: Promise<{ ana
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table>}
         </div>
 
         {/* Content opportunities */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 mb-5">
+        {analysis.contentOpps.length > 0 && <div className="bg-white border border-slate-200 rounded-xl p-5 mb-5">
           <h2 className="text-sm font-bold text-slate-800 mb-3">
             Content Opportunities <span className="text-slate-400 font-normal">({analysis.contentOpps.length})</span>
           </h2>
@@ -258,7 +251,7 @@ export default function CompetitorDetailPage({ params }: { params: Promise<{ ana
                 <div className="text-sm font-bold text-slate-800 leading-snug mb-2">{o.title}</div>
                 <p className="text-xs text-amber-800 leading-relaxed mb-3">{o.opportunity}</p>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-orange-600">{o.traffic.toLocaleString()} est. traffic</span>
+                  <span className="text-xs font-semibold text-orange-600">{o.searchVolume ? <MetricValue metric={o.searchVolume} suffix=" searches/mo" /> : null}</span>
                   <Link href="/dashboard/ideas" className="text-xs font-bold text-white bg-orange-500 px-2.5 py-1 rounded-lg hover:bg-orange-600 transition-colors">
                     Write →
                   </Link>
@@ -266,7 +259,7 @@ export default function CompetitorDetailPage({ params }: { params: Promise<{ ana
               </div>
             ))}
           </div>
-        </div>
+        </div>}
 
         {/* Missing entities */}
         {analysis.missingEntities.length > 0 && (

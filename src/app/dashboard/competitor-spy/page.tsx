@@ -2,49 +2,26 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
-import { parseDataQuality } from '@/lib/competitor-spy-quality'
+import { MetricValue } from '@/components/metric-value'
+import type { CompetitorReport } from '@/lib/competitor-report'
+import { metricName, metricOrigin } from '@/lib/metrics/metric'
+import type { Metric } from '@/lib/metrics/types'
 
-type Keyword = { keyword: string; position: number; volume: number; traffic: number }
-type BacklinkSource = { domain: string; links: number; da: number }
-type Page = { title: string; url: string; traffic: number }
-type GapKeyword = { keyword: string; volume: number; difficulty: number }
-type ContentOpp = { title: string; opportunity: string; traffic: number }
-
-type Analysis = {
-  id: string
-  domainUrl: string
-  domainName: string
-  estimatedTraffic: number
-  domainAuthority: number
-  pageAuthority: number
-  backlinksTotal: number
-  backlinksNew: number
-  topKeywords: string
-  keywordCount: number
-  topPages: string
-  topBacklinks: string
-  gapKeywords: string
-  contentOpps: string
-  aiInsights: string | null
-  dataQuality: string
-  createdAt: string
+function DifficultyBadge({ metric }: { metric: Metric }) {
+  const d = metric.value
+  const color = d === null ? 'bg-slate-100 text-slate-500' : d < 40 ? 'bg-green-100 text-green-700' : d < 60 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-600'
+  return <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${color}`}><MetricValue metric={metric} /></span>
 }
 
-function diffBadge(d: number) {
-  const color = d < 40 ? 'bg-green-100 text-green-700' : d < 60 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-600'
-  return <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${color}`}>{d}</span>
-}
-
-function AnalysisCard({ analysis, onDelete }: { analysis: Analysis; onDelete: () => void }) {
+function AnalysisCard({ analysis, onDelete }: { analysis: CompetitorReport; onDelete: () => void }) {
   const [expanded, setExpanded] = useState(false)
 
-  const keywords: Keyword[] = JSON.parse(analysis.topKeywords || '[]')
-  const backlinks: BacklinkSource[] = JSON.parse(analysis.topBacklinks || '[]')
-  const pages: Page[] = JSON.parse(analysis.topPages || '[]')
-  const gaps: GapKeyword[] = JSON.parse(analysis.gapKeywords || '[]')
-  const opps: ContentOpp[] = JSON.parse(analysis.contentOpps || '[]')
-  const insights = analysis.aiInsights ? JSON.parse(analysis.aiInsights) : null
-  const quality = parseDataQuality(analysis.dataQuality)
+  const { metrics, insights } = analysis
+  const keywords = analysis.topKeywords.rows ?? []
+  const backlinks = analysis.topReferrers.rows ?? []
+  const pages = analysis.topPages.rows ?? []
+  const gaps = analysis.keywordGaps.rows ?? []
+  const opps = analysis.contentOpps
   const threatColor = insights?.threatLevel === 'high' ? 'text-red-600' : insights?.threatLevel === 'medium' ? 'text-amber-600' : 'text-green-600'
 
   return (
@@ -53,7 +30,7 @@ function AnalysisCard({ analysis, onDelete }: { analysis: Analysis; onDelete: ()
       <div className="flex items-start justify-between mb-4">
         <div>
           <h3 className="text-lg font-extrabold text-slate-900">{analysis.domainName}</h3>
-          <p className="text-xs text-slate-400 mt-0.5">{analysis.domainUrl} · Analyzed {new Date(analysis.createdAt).toLocaleDateString()}</p>
+          <p className="text-xs text-slate-400 mt-0.5">Analyzed {new Date(analysis.analyzedAt).toLocaleDateString()}</p>
         </div>
         <div className="flex items-center gap-2">
           {insights?.threatLevel && (
@@ -68,15 +45,17 @@ function AnalysisCard({ analysis, onDelete }: { analysis: Analysis; onDelete: ()
       {/* Metrics grid */}
       <div className="grid grid-cols-4 gap-3 mb-4">
         {[
-          { label: 'Monthly Traffic', value: analysis.estimatedTraffic.toLocaleString(), bg: 'bg-orange-50', text: 'text-orange-600', real: !!quality.traffic },
-          { label: 'Domain Score', value: analysis.domainAuthority.toString(), bg: 'bg-blue-50', text: 'text-blue-600', real: !!quality.authority },
-          { label: 'Backlinks', value: analysis.backlinksTotal.toLocaleString(), bg: 'bg-green-50', text: 'text-green-600', real: !!quality.backlinks },
-          { label: 'Keywords Ranked', value: analysis.keywordCount.toLocaleString(), bg: 'bg-purple-50', text: 'text-purple-600', real: !!quality.keywords },
+          { name: 'monthly traffic', metric: metrics.traffic, bg: 'bg-orange-50', text: 'text-orange-700' },
+          { name: 'domain score', metric: metrics.domainRating, bg: 'bg-blue-50', text: 'text-blue-700' },
+          { name: 'backlinks', metric: metrics.backlinks, bg: 'bg-green-50', text: 'text-green-700' },
+          { name: 'keywords ranked', metric: metrics.rankedKeywords, bg: 'bg-purple-50', text: 'text-purple-700' },
         ].map(m => (
-          <div key={m.label} className={`${m.bg} rounded-lg p-3 text-center`} title={m.label.startsWith('Domain Score') ? "A domain-rank score from live backlink data, a different metric and scale than Moz's Domain Authority" : undefined}>
-            <div className={`text-xl font-black ${m.text}`}>{m.value}</div>
-            <div className="text-[10px] text-slate-500 font-medium mt-0.5">
-              {m.label}{!m.real && <span className="text-slate-400"> (est.)</span>}
+          <div key={m.name} className={`${m.bg} rounded-lg p-3 text-center`} title={m.name === 'domain score' ? "A rating from backlink data, a different metric and scale than Moz's Domain Authority" : undefined}>
+            <div className={m.metric.value === null ? 'text-sm leading-7' : `text-xl font-black ${m.text}`}><MetricValue metric={m.metric} /></div>
+            <div className="text-[11px] text-slate-700 font-medium mt-0.5">{metricName(m.name, m.metric)}</div>
+            <div className="text-[11px] text-slate-500">
+              {metricOrigin(m.metric)}
+              {m.name === 'domain score' && analysis.earlierRatingScale && m.metric.value !== null && ' · earlier scale'}
             </div>
           </div>
         ))}
@@ -86,6 +65,7 @@ function AnalysisCard({ analysis, onDelete }: { analysis: Analysis; onDelete: ()
       <div className="mb-3">
         <div className="text-xs font-bold text-slate-500 mb-1.5">Top Keywords</div>
         <div className="flex flex-wrap gap-1.5">
+          {!keywords.length && <span className="text-xs text-slate-500">Not available</span>}
           {keywords.slice(0, 10).map((k, i) => (
             <span key={i} className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full font-medium">{k.keyword}</span>
           ))}
@@ -96,25 +76,29 @@ function AnalysisCard({ analysis, onDelete }: { analysis: Analysis; onDelete: ()
       <div className="mb-4">
         <div className="text-xs font-bold text-slate-500 mb-1.5">Top Backlink Sources</div>
         <div className="flex flex-wrap gap-2">
+          {!backlinks.length && <span className="text-xs text-slate-500">Not available</span>}
           {backlinks.slice(0, 5).map((b, i) => (
             <span key={i} className="text-xs text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full">
-              {b.domain} <span className="text-slate-400">· {b.links}</span>
+              {b.domain} <span className="text-slate-400">· <MetricValue metric={b.backlinks} /></span>
             </span>
           ))}
         </div>
       </div>
 
       {/* Opportunities */}
-      <div className="bg-green-50 border border-green-100 rounded-lg p-3 mb-4">
+      {(gaps.length > 0 || opps.length > 0 || insights?.topOpportunity || analysis.insightsWithheld) && <div className="bg-green-50 border border-green-100 rounded-lg p-3 mb-4">
         <div className="text-xs font-bold text-green-700 mb-1">Opportunities Found</div>
-        <p className="text-xs text-green-800">
+        {(gaps.length > 0 || opps.length > 0) && <p className="text-xs text-green-800">
           <span className="font-bold">{gaps.length} gap keywords</span> to target
           {' + '}<span className="font-bold">{opps.length} content gaps</span> identified
-        </p>
+        </p>}
+        {analysis.insightsWithheld && (
+          <p className="text-xs text-green-800 mt-1.5">Parts of this older report were never measured. Analyze the site again for a complete one.</p>
+        )}
         {insights?.topOpportunity && (
           <p className="text-xs text-green-700 mt-1.5 italic">"{insights.topOpportunity}"</p>
         )}
-      </div>
+      </div>}
 
       {/* Action buttons */}
       <div className="flex gap-2">
@@ -140,8 +124,8 @@ function AnalysisCard({ analysis, onDelete }: { analysis: Analysis; onDelete: ()
             <div className="space-y-1 max-h-40 overflow-y-auto">
               {pages.map((p, i) => (
                 <div key={i} className="flex justify-between text-xs text-slate-600">
-                  <span className="truncate flex-1">{p.title}</span>
-                  <span className="text-blue-500 font-semibold ml-2">{p.traffic.toLocaleString()}</span>
+                  <span className="truncate flex-1" title={p.url}>{p.url.replace(/^https?:\/\/[^/]+/, '') || '/'}</span>
+                  <span className="text-blue-500 font-semibold ml-2"><MetricValue metric={p.traffic} /></span>
                 </div>
               ))}
             </div>
@@ -153,8 +137,8 @@ function AnalysisCard({ analysis, onDelete }: { analysis: Analysis; onDelete: ()
                 <div key={i} className="flex items-center justify-between text-xs">
                   <span className="text-slate-700 truncate flex-1">{g.keyword}</span>
                   <div className="flex items-center gap-1 ml-1">
-                    <span className="text-slate-400">{g.volume.toLocaleString()}</span>
-                    {diffBadge(g.difficulty)}
+                    <span className="text-slate-400"><MetricValue metric={g.searchVolume} /></span>
+                    <DifficultyBadge metric={g.difficulty} />
                   </div>
                 </div>
               ))}
@@ -166,7 +150,7 @@ function AnalysisCard({ analysis, onDelete }: { analysis: Analysis; onDelete: ()
               {opps.map((o, i) => (
                 <div key={i} className="text-xs bg-amber-50 rounded-lg p-2">
                   <div className="font-semibold text-slate-800 leading-tight">{o.title}</div>
-                  <div className="text-amber-700 mt-0.5">{o.traffic.toLocaleString()} est. traffic</div>
+                  {o.searchVolume && <div className="text-amber-700 mt-0.5"><MetricValue metric={o.searchVolume} suffix=" searches/mo" /></div>}
                 </div>
               ))}
             </div>
@@ -178,7 +162,7 @@ function AnalysisCard({ analysis, onDelete }: { analysis: Analysis; onDelete: ()
 }
 
 export default function CompetitorSpyPage() {
-  const [analyses, setAnalyses] = useState<Analysis[]>([])
+  const [analyses, setAnalyses] = useState<CompetitorReport[]>([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [domainUrl, setDomainUrl] = useState('')

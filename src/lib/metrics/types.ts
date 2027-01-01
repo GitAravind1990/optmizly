@@ -14,6 +14,8 @@ export type UnavailableReason =
   | 'invalid_domain'
   | 'unsupported_market'
   | 'not_requested'
+  /** An old report that held a stand-in number here instead of a measurement. */
+  | 'not_measured'
   | 'daily_cap'
   | 'rate_limited'
   | 'timeout'
@@ -90,12 +92,19 @@ export type RankedKeywords = Envelope & {
   available: { total: boolean; keywords: boolean }
 }
 
+/** A list the provider sent, or null with the reason there isn't one. */
+export type MetricList<Row> = Envelope & { rows: Row[] | null; reason?: UnavailableReason; available: boolean }
+
+export type TopPageRow = { url: string; traffic: Metric }
+export type KeywordGapRow = { keyword: string; searchVolume: Metric; difficulty: Metric }
+
 /** `location` is a country code such as US or GB; `language` such as en. */
 export type MarketOpts = { location?: string; language?: string }
 /** `fields` limits the work, and the spend, to what the caller will use. */
 export type DomainMetricsOpts<F extends DomainMetricField = DomainMetricField> = MarketOpts & { fields?: F[] }
 /** `topReferringDomains` is how many to list. It is a second paid call, so 0 by default. */
 export type BacklinksOpts = { topReferringDomains?: number }
+export type ListOpts = MarketOpts & { limit?: number }
 export type RankedKeywordsOpts = MarketOpts & { limit?: number; maxPosition?: number }
 
 export interface MetricsProvider {
@@ -108,6 +117,10 @@ export interface MetricsProvider {
   getDomainMetrics(domain: string, opts?: DomainMetricsOpts): Promise<DomainMetrics>
   getBacklinks(domain: string, opts?: BacklinksOpts): Promise<BacklinkMetrics>
   getRankedKeywords(domain: string, opts?: RankedKeywordsOpts): Promise<RankedKeywords>
+  /** Pages bringing the domain the most traffic. */
+  getTopPages(domain: string, opts?: ListOpts): Promise<MetricList<TopPageRow>>
+  /** Keywords `competitor` ranks for and `domain` does not. */
+  getKeywordGaps(domain: string, competitor: string, opts?: ListOpts): Promise<MetricList<KeywordGapRow>>
 }
 
 export type ProviderId = 'dataforseo' | 'se-ranking' | 'openweb-ninja'

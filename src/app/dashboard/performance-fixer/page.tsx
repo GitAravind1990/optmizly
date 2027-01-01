@@ -38,13 +38,6 @@ interface Fix {
   language: string;
 }
 
-interface ROI {
-  currentRevenueLoss: number;
-  potentialRevenue: number;
-  fixTime: number;
-  estimatedCost: number;
-}
-
 interface IndustryData {
   avg: number;
   topPercent: number;
@@ -55,7 +48,6 @@ interface AuditResult {
   metrics: Metrics;
   projectedScore: number;
   fixes: Fix[];
-  roi: ROI | null;
   industryData: IndustryData | null;
   auditId: string;
 }
@@ -129,7 +121,7 @@ export default function PerformanceFixerPage() {
       const data1 = await res1.json();
       if (!res1.ok) { setError(data1.error ?? 'Analysis failed'); return; }
 
-      setResult({ ...data1, fixes: [], roi: null, projectedScore: data1.metrics.overallScore });
+      setResult({ ...data1, fixes: [], projectedScore: data1.metrics.overallScore });
       setLoading(false);
       setLoadingFixes(true);
 
@@ -141,7 +133,7 @@ export default function PerformanceFixerPage() {
       });
       const data2 = await res2.json();
       if (res2.ok) {
-        setResult(prev => prev ? { ...prev, fixes: data2.fixes, roi: data2.roi, projectedScore: data2.projectedScore } : prev);
+        setResult(prev => prev ? { ...prev, fixes: data2.fixes, projectedScore: data2.projectedScore } : prev);
       }
     } catch (err) {
       setError(`Request failed: ${err instanceof Error ? err.message : String(err)}`);
@@ -168,7 +160,6 @@ export default function PerformanceFixerPage() {
               <ul className="space-y-2 text-sm text-slate-600">
                 <li className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" /> All PageSpeed Insights metrics (20+)</li>
                 <li className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" /> AI-Generated Code Fixes</li>
-                <li className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" /> ROI Calculator: revenue impact analysis</li>
                 <li className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" /> Industry Benchmarks</li>
                 <li className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" /> 50 audits / month</li>
               </ul>
@@ -195,7 +186,7 @@ export default function PerformanceFixerPage() {
             AI Performance Fixer
             <span className="text-[10px] bg-amber-500 text-white px-2 py-0.5 rounded font-bold">AGENCY</span>
           </h1>
-          <p className="text-sm text-slate-500 mt-1">Full PageSpeed Insights audit with AI-generated code fixes and ROI projections.</p>
+          <p className="text-sm text-slate-500 mt-1">Full PageSpeed Insights audit with AI-generated code fixes.</p>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
@@ -259,7 +250,6 @@ function ResultsDisplay({ result, loadingFixes, onBack }: { result: AuditResult;
               metrics: m,
               projectedScore: result.projectedScore,
               fixes: result.fixes,
-              roi: result.roi,
               industryData: result.industryData,
             })}
             className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors"
@@ -273,7 +263,6 @@ function ResultsDisplay({ result, loadingFixes, onBack }: { result: AuditResult;
               metrics: m,
               projectedScore: result.projectedScore,
               fixes: result.fixes,
-              roi: result.roi,
               industryData: result.industryData,
             })}
             className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors"
@@ -354,30 +343,6 @@ function ResultsDisplay({ result, loadingFixes, onBack }: { result: AuditResult;
           </div>
         )}
       </div>
-
-      {/* ROI — only shown after fixes load */}
-      {result.roi && (
-        <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-green-100 rounded-xl p-6">
-          <h2 className="text-sm font-bold text-slate-700 mb-1">ROI Calculator</h2>
-          <p className="text-[11px] text-slate-500 mb-3">
-            Based on this domain&apos;s real estimated monthly organic search traffic, assuming a typical 2.5% conversion rate and $30 average order value.
-          </p>
-          <div className="grid grid-cols-3 gap-4 text-center">
-            <div>
-              <div className="text-2xl font-black text-red-500">${result.roi.currentRevenueLoss}</div>
-              <div className="text-xs text-slate-500 mt-1">Monthly Revenue Loss</div>
-            </div>
-            <div>
-              <div className="text-2xl font-black text-green-600">${result.roi.potentialRevenue}</div>
-              <div className="text-xs text-slate-500 mt-1">Potential Monthly Revenue</div>
-            </div>
-            <div>
-              <div className="text-2xl font-black text-blue-600">{result.roi.fixTime}min</div>
-              <div className="text-xs text-slate-500 mt-1">Est. Time to Fix</div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Industry Benchmark */}
       {result.industryData && (

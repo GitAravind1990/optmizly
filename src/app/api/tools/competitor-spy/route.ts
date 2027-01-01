@@ -5,6 +5,7 @@ import { apiError, apiSuccess } from '@/lib/api'
 import { Plan } from '@prisma/client'
 import { AuthError, getOrCreateUser } from '@/lib/auth'
 import { captureServerException } from '@/lib/posthog-server'
+import { readReport } from '@/lib/competitor-report'
 
 export const runtime = 'nodejs'
 
@@ -26,7 +27,7 @@ export async function GET() {
       orderBy: { createdAt: 'desc' },
       take: 50,
     })
-    return apiSuccess(analyses)
+    return apiSuccess(analyses.map(readReport))
   } catch (e) {
     await captureServerException(clerkId, e, { route: '/api/tools/competitor-spy' })
     return apiError(e)

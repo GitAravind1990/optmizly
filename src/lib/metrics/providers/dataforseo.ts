@@ -2,7 +2,7 @@ import { callDataForSEO, organicMarket, isDataForSEOConfigured, type DfsAnswer }
 import { createCache, type Answer } from '../cache'
 import { availability, metric, normalizeDomain, unavailable } from '../metric'
 import type {
-  BacklinkField, DomainMetricField, Metric, MetricsProvider, MetricScope, UnavailableReason,
+  BacklinkField, DomainMetricField, Metric, MetricList, MetricsProvider, MetricScope, UnavailableReason,
 } from '../types'
 
 /**
@@ -12,12 +12,14 @@ import type {
  *   keyword list             /dataforseo_labs/google/ranked_keywords/live         $0.012 + $0.00012 a row
  *   links, domains, rating   /backlinks/summary/live                              $0.0240
  *   top referring domains    /backlinks/referring_domains/live                    $0.024 + $0.000036 a row
+ *   top pages                /dataforseo_labs/google/relevant_pages/live          $0.012 + $0.00012 a row
+ *   keyword gaps             /dataforseo_labs/google/domain_intersection/live     $0.012 + $0.00012 a row
  *   date of the Labs data    /dataforseo_labs/status                              free
  */
 
 const SOURCE = 'DataForSEO'
 
-type Call = <T>(path: string, body?: object) => Promise<DfsAnswer<T>>
+type Call = <T>(path: string, body?: object, timeoutMs?: number) => Promise<DfsAnswer<T>>
 
 type Overview = {
   items?: Array<{ metrics?: { organic?: { etv?: number | null; count?: number | null } | null } }> | null
@@ -35,6 +37,17 @@ type Summary = {
   referring_domains?: number | null
 }
 type Referrers = { items?: Array<{ domain?: string; backlinks?: number | null; rank?: number | null }> | null }
+type Pages = { items?: Array<{ page_address?: string; metrics?: { organic?: { etv?: number | null } | null } }> | null }
+type Intersection = {
+  items?: Array<{
+    keyword_data?: {
+      keyword?: string
+      keyword_info?: { search_volume?: number | null }
+      keyword_properties?: { keyword_difficulty?: number | null }
+    }
+    second_domain_serp_element?: unknown
+  }> | null
+}
 type Status = { google?: { date_update?: string } }
 
 /** What we keep: small, and already free of the provider's field names. */
@@ -45,6 +58,8 @@ type KeywordList = {
   rows: Array<{ keyword: string; position: number | null; volume: number | null; traffic: number | null }>
   asOf: string | null
 }
+type PageList = { rows: Array<{ url: string; traffic: number | null }>; asOf: string | null }
+type GapList = { rows: Array<{ keyword: string; volume: number | null; difficulty: number | null }>; asOf: string | null }
 type TopDomains = { rows: Array<{ domain: string; backlinks: number | null; rating: number | null }>; asOf: string }
 
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
@@ -83,7 +98,8 @@ export function createDataForSEO(
   let labsDate: { value: string; until: number } | null = null
   async function labsAsOf(): Promise<string | null> {
     if (labsDate && labsDate.until > Date.now()) return labsDate.value
-    const res = await call<Status>('/v3/dataforseo_labs/status')
+    // Short: it runs after the paid call, and a missing date must not cost the caller the answer.
+    const res = await call<Status>('/v3/dataforseo_labs/status', undefined, 5_000)
     const value = res.ok ? res.result?.google?.date_update : undefined
     if (!value) return null
     labsDate = { value, until: Date.now() + 6 * 3_600_000 }
@@ -120,6 +136,15 @@ export function createDataForSEO(
     domain,
     fetchedAt: answers.map(a => a.fetchedAt).sort()[0] ?? now(),
     costUsd: answers.reduce((sum, a) => sum + a.costUsd, 0),
+  })
+
+  const clamp = (n: number | undefined, fallback: number) => Math.min(Math.max(1, Math.floor(n ?? fallback)), 1000)
+
+  const list = <T, Row>(domain: string, a: Answer<T>, rows: (data: T) => Row[]): MetricList<Row> => ({
+    ...envelope(domain, [a]),
+    rows: a.ok ? rows(a.data) : null,
+    ...(a.ok ? {} : { reason: a.reason }),
+    available: a.ok,
   })
 
   return {
@@ -182,10 +207,51 @@ export function createDataForSEO(
       }
     },
 
+    async getTopPages(input, opts = {}) {
+      const domain = normalizeDomain(input)
+      const market = organicMarket(opts.location, opts.language)
+      const a: Answer<PageList> = domain && market
+        ? await ask<Pages, PageList>('dfs:pages', '/v3/dataforseo_labs/google/relevant_pages/live', {
+            target: domain, ...market, limit: clamp(opts.limit, 5), order_by: ['metrics.organic.etv,desc'],
+          }, async raw => {
+            const rows = (raw.items ?? []).filter(i => i.page_address)
+              .map(i => ({ url: i.page_address!, traffic: num(i.metrics?.organic?.etv) }))
+            return rows.length ? { rows, asOf: await labsAsOf() } : null
+          })
+        : refuse(domain ? 'unsupported_market' : 'invalid_domain')
+      return list(domain ?? input, a, d => d.rows.map(r => ({
+        url: r.url, traffic: metric(META.traffic, r.traffic, d.asOf),
+      })))
+    },
+
+    async getKeywordGaps(input, competitorInput, opts = {}) {
+      const domain = normalizeDomain(input)
+      const competitor = normalizeDomain(competitorInput)
+      const market = organicMarket(opts.location, opts.language)
+      const a: Answer<GapList> = domain && competitor && market
+        ? await ask<Intersection, GapList>('dfs:gaps', '/v3/dataforseo_labs/google/domain_intersection/live', {
+            // Keywords target1 ranks for and target2 does not. This endpoint refuses order_by.
+            target1: competitor, target2: domain, ...market, intersections: false, limit: clamp(opts.limit, 10),
+          }, async raw => {
+            const rows = (raw.items ?? []).filter(i => i.keyword_data?.keyword && !i.second_domain_serp_element).map(i => ({
+              keyword: i.keyword_data!.keyword!,
+              volume: num(i.keyword_data!.keyword_info?.search_volume),
+              difficulty: num(i.keyword_data!.keyword_properties?.keyword_difficulty),
+            }))
+            return rows.length ? { rows, asOf: await labsAsOf() } : null
+          })
+        : refuse(domain && competitor ? 'unsupported_market' : 'invalid_domain')
+      return list(domain ?? input, a, d => d.rows.map(r => ({
+        keyword: r.keyword,
+        searchVolume: metric(meta(true), r.volume, d.asOf),
+        difficulty: metric(meta(true), r.difficulty, d.asOf),
+      })))
+    },
+
     async getRankedKeywords(input, opts = {}) {
       const domain = normalizeDomain(input)
       const market = organicMarket(opts.location, opts.language)
-      const limit = Math.min(Math.max(1, Math.floor(opts.limit ?? 20)), 1000)
+      const limit = clamp(opts.limit, 20)
       const a: Answer<KeywordList> = domain && market
         ? await ask<Keywords, KeywordList>('dfs:keywords', '/v3/dataforseo_labs/google/ranked_keywords/live', {
             target: domain, ...market, limit,

@@ -2,7 +2,9 @@
 
 import { SCORE_DIMS } from './content-score'
 import { AUDIT_FRAMEWORK } from '@/lib/seo-audit/framework'
-import { parseDataQuality } from '@/lib/competitor-spy-quality'
+import type { CompetitorReport, Listing } from '@/lib/competitor-report'
+import { metricName, metricOrigin, metricText, reasonText } from '@/lib/metrics/metric'
+import type { Metric } from '@/lib/metrics/types'
 import { gapRemainder, gapReport, gapSentence, nobodyInstead, queriesPhrase, rankLabel, surfacesText, type PromptSource } from '@/lib/ai-visibility-gap'
 import type { PromptOutcome } from '@/lib/ai-visibility'
 import { MAGIC_MAX_KD, MAGIC_MIN_VOLUME, isMagicCandidate, isBrandQuery, parseTopDomains } from '@/lib/magic-keywords'
@@ -936,7 +938,6 @@ type PerformanceFixerData = {
   }
   projectedScore: number
   fixes: Array<{ type: string; issue: string; beforeCode: string; afterCode: string; description: string; estimatedImpact: number; language: string }>
-  roi?: { currentRevenueLoss: number; potentialRevenue: number; fixTime: number; estimatedCost: number } | null
   industryData?: { avg: number; topPercent: number } | null
 }
 
@@ -989,15 +990,6 @@ export function exportPerformanceFixerCSV(data: PerformanceFixerData) {
     rows.push([''])
   }
 
-  if (data.roi) {
-    rows.push(['ROI & IMPACT (based on real estimated organic traffic; assumes a typical 2.5% conversion rate and $30 average order value)'])
-    rows.push(['Current Revenue Loss / Month', `$${data.roi.currentRevenueLoss.toLocaleString()}`])
-    rows.push(['Potential Revenue / Month', `$${data.roi.potentialRevenue.toLocaleString()}`])
-    rows.push(['Est. Fix Time', `${data.roi.fixTime} hours`])
-    rows.push(['Est. Implementation Cost', `$${data.roi.estimatedCost.toLocaleString()}`])
-    rows.push([''])
-  }
-
   rows.push(['RECOMMENDED FIXES (Count: ' + data.fixes.length + ')'])
   rows.push(['#', 'Issue', 'Impact', 'Type', 'Description'])
   data.fixes.forEach((fix, idx) => {
@@ -1046,15 +1038,6 @@ export function exportPerformanceFixerPDF(data: PerformanceFixerData) {
     <h2>Recommended Fixes (${data.fixes.length} total)</h2>
     <table><thead><tr><th>Issue</th><th style="text-align:right;width:50px">Impact</th><th style="width:80px">Type</th><th style="width:300px">Description</th></tr></thead><tbody>${fixRows}</tbody></table>
 
-    ${data.roi ? `<h2>ROI & Business Impact</h2>
-    <p class="meta">Based on this domain's real estimated monthly organic traffic, assuming a typical 2.5% conversion rate and $30 average order value.</p>
-    <table style="width:auto">
-      <tr><td style="padding:4px 12px 4px 0"><strong>Current Revenue Loss/Mo</strong></td><td>$${data.roi.currentRevenueLoss.toLocaleString()}</td></tr>
-      <tr><td style="padding:4px 12px 4px 0"><strong>Potential Revenue/Mo</strong></td><td>$${data.roi.potentialRevenue.toLocaleString()}</td></tr>
-      <tr><td style="padding:4px 12px 4px 0"><strong>Est. Fix Time</strong></td><td>${data.roi.fixTime} hours</td></tr>
-      <tr><td style="padding:4px 12px 4px 0"><strong>Est. Implementation Cost</strong></td><td>$${data.roi.estimatedCost.toLocaleString()}</td></tr>
-    </table>` : ''}
-
     ${data.industryData ? `<h2>Industry Benchmarks</h2>
     <p class="meta">Typical reference figures for this category, not a live measurement across real sites. Your score above is real, measured PageSpeed data.</p>
     <table style="width:auto">
@@ -1069,187 +1052,127 @@ export function exportPerformanceFixerPDF(data: PerformanceFixerData) {
 // COMPETITOR SPY EXPORTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-type Keyword = { keyword: string; position: number; volume: number; traffic: number }
-type BacklinkSource = { domain: string; links: number; da: number }
-type Page = { title: string; url: string; traffic: number }
-type GapKeyword = { keyword: string; volume: number; difficulty: number }
-type ContentOpp = { title: string; opportunity: string; traffic: number }
-type AIInsights = { strengths?: string[]; weaknesses?: string[]; topOpportunity?: string; threatLevel?: string }
+const spyStats = (d: CompetitorReport): Array<[string, Metric, string]> => [
+  ['monthly traffic (Google, US)', d.metrics.traffic, ''],
+  ['keywords ranked (Google, US)', d.metrics.rankedKeywords, ''],
+  ['domain score, 0-100 (not Moz Domain Authority)', d.metrics.domainRating, d.earlierRatingScale ? 'earlier scale, not comparable with newer reports' : ''],
+  ['total backlinks', d.metrics.backlinks, ''],
+  ['referring domains', d.metrics.referringDomains, ''],
+]
 
-type CompetitorSpyData = {
-  id: string
-  domainName: string
-  domainUrl: string
-  estimatedTraffic: number
-  domainAuthority: number
-  pageAuthority: number
-  backlinksTotal: number
-  backlinksNew: number
-  keywordCount: number
-  contentCount: number
-  avgContentLength: number
-  topKeywords: Keyword[]
-  topPages: Page[]
-  topBacklinks: BacklinkSource[]
-  gapKeywords: GapKeyword[]
-  missingEntities: string[]
-  contentOpps: ContentOpp[]
-  aiInsights: AIInsights | null
-  lastAnalyzedAt: string
-  dataQuality?: string
+/** "DataForSEO · as of 2027-01" for a list, or why it is empty. */
+function listOrigin(list: Listing<unknown>, sample?: Metric): string {
+  if (list.rows?.length) return sample ? metricOrigin(sample) : ''
+  return !list.reason || list.reason === 'no_data' ? 'None found'
+    : list.reason === 'not_requested' ? 'Not looked up: no site of your own was given to compare with'
+    : `Not available: ${reasonText(list.reason)}`
 }
 
-function qualityTag(isReal: boolean | undefined): string {
-  return isReal ? '(Real)' : '(Est.)'
-}
+const WITHHELD = 'Some figures in this older report were stand-ins, not measurements. They are shown as not available, and the AI notes written from them are left out.'
 
-export function exportCompetitorSpyCSV(data: CompetitorSpyData) {
+export function exportCompetitorSpyCSV(data: CompetitorReport) {
   const rows: string[][] = []
-  const q = parseDataQuality(data.dataQuality ?? '')
+  const add = (...cells: unknown[]) => rows.push(cells.map(csvSafe))
+  const insights = data.insights
 
-  rows.push(['COMPETITOR ANALYSIS REPORT'])
-  rows.push(['Domain', data.domainName])
-  rows.push(['URL', data.domainUrl])
-  rows.push(['Date', new Date(data.lastAnalyzedAt).toLocaleDateString()])
-  rows.push([''])
+  add('COMPETITOR ANALYSIS REPORT')
+  add('Domain', data.domainName)
+  add('Date', new Date(data.analyzedAt).toLocaleDateString())
+  if (data.insightsWithheld) add('Note', WITHHELD)
+  add('')
 
-  rows.push(['KEY METRICS', '(Real) = measured from live vendor data, (Est.) = AI estimate'])
-  rows.push(['Metric', 'Value'])
-  rows.push([`Estimated Monthly Traffic ${qualityTag(q.traffic)}`, String(data.estimatedTraffic.toLocaleString())])
-  rows.push([`Domain Score (domain-rank metric, not Moz DA) ${qualityTag(q.authority)}`, String(data.domainAuthority)])
-  rows.push([`Page Score (domain-rank metric, not Moz PA) ${qualityTag(q.authority)}`, String(data.pageAuthority)])
-  rows.push([`Total Backlinks ${qualityTag(q.backlinks)}`, String(data.backlinksTotal.toLocaleString())])
-  rows.push([`New Backlinks ${qualityTag(q.backlinksNew)}`, String(data.backlinksNew.toLocaleString())])
-  rows.push([`Keywords Ranked ${qualityTag(q.keywords)}`, String(data.keywordCount.toLocaleString())])
-  rows.push([`Content Count ${qualityTag(q.pages)}`, String(data.contentCount)])
-  rows.push(['Avg Content Length (Est.)', String(data.avgContentLength) + ' words'])
-  rows.push([''])
+  add('KEY METRICS')
+  add('Metric', 'Value', 'Source', 'Note')
+  for (const [name, m, note] of spyStats(data)) add(metricName(name, m), metricText(m), metricOrigin(m), m.value === null ? '' : note)
+  if (data.backlinksChange) add(`Change in backlinks since ${data.backlinksChange.since}`, String(data.backlinksChange.value))
+  add('')
 
-  if (data.aiInsights?.threatLevel) {
-    rows.push(['THREAT ASSESSMENT'])
-    rows.push(['Threat Level', data.aiInsights.threatLevel.toUpperCase()])
-    rows.push([''])
+  if (insights) {
+    add('AI NOTES (written by AI from the measurements above)')
+    if (insights.threatLevel) add('Threat level', insights.threatLevel.toUpperCase())
+    ;(insights.strengths ?? []).forEach(x => add('Strength', x))
+    ;(insights.weaknesses ?? []).forEach(x => add('Weakness', x))
+    if (insights.topOpportunity) add('Top opportunity', insights.topOpportunity)
+    add('')
   }
 
-  rows.push(['STRENGTHS'])
-  if (data.aiInsights?.strengths && data.aiInsights.strengths.length > 0) {
-    data.aiInsights.strengths.forEach(s => rows.push([s]))
+  add('TOP KEYWORDS', listOrigin(data.topKeywords, data.topKeywords.rows?.[0]?.searchVolume))
+  add('Keyword', 'Position', 'Searches / month', 'Est. visits / month')
+  data.topKeywords.rows?.forEach(k => add(k.keyword, metricText(k.position), metricText(k.searchVolume), metricText(k.traffic)))
+  add('')
+
+  add('TOP PAGES', listOrigin(data.topPages, data.topPages.rows?.[0]?.traffic))
+  add('URL', 'Est. visits / month')
+  data.topPages.rows?.forEach(p => add(p.url, metricText(p.traffic)))
+  add('')
+
+  add('TOP BACKLINK SOURCES', listOrigin(data.topReferrers, data.topReferrers.rows?.[0]?.backlinks))
+  add('Domain', 'Links', 'Domain score, 0-100 (not Moz Domain Authority)')
+  data.topReferrers.rows?.forEach(b => add(b.domain, metricText(b.backlinks), metricText(b.domainRating)))
+  add('')
+
+  add('KEYWORD GAPS', listOrigin(data.keywordGaps, data.keywordGaps.rows?.[0]?.searchVolume))
+  add('Keyword', 'Searches / month', 'Difficulty')
+  data.keywordGaps.rows?.forEach(g => add(g.keyword, metricText(g.searchVolume), metricText(g.difficulty)))
+
+  if (data.contentOpps.length) {
+    add('')
+    add('CONTENT OPPORTUNITIES (suggested by AI)')
+    add('Title', 'Opportunity', 'Searches / month for its keyword')
+    data.contentOpps.forEach(o => add(o.title, o.opportunity, o.searchVolume ? metricText(o.searchVolume) : ''))
   }
-  rows.push([''])
-
-  rows.push(['WEAKNESSES'])
-  if (data.aiInsights?.weaknesses && data.aiInsights.weaknesses.length > 0) {
-    data.aiInsights.weaknesses.forEach(w => rows.push([w]))
-  }
-  rows.push([''])
-
-  if (data.aiInsights?.topOpportunity) {
-    rows.push(['TOP OPPORTUNITY'])
-    rows.push([data.aiInsights.topOpportunity])
-    rows.push([''])
-  }
-
-  rows.push([`TOP KEYWORDS ${qualityTag(q.keywords)}`])
-  rows.push(['Keyword', 'Position', 'Volume', 'Traffic'])
-  data.topKeywords.forEach(k => {
-    rows.push([k.keyword, String(k.position), String(k.volume), String(k.traffic)])
-  })
-  rows.push([''])
-
-  rows.push([`TOP PAGES ${qualityTag(q.pages)}`])
-  rows.push(['Title', 'URL', 'Traffic'])
-  data.topPages.forEach(p => {
-    rows.push([p.title, p.url, String(p.traffic)])
-  })
-  rows.push([''])
-
-  rows.push([`TOP BACKLINK SOURCES ${qualityTag(q.backlinksDetail)}`])
-  rows.push(['Domain', 'Links', 'Domain Score (domain-rank metric, not Moz DA)'])
-  data.topBacklinks.forEach(b => {
-    rows.push([b.domain, String(b.links), String(b.da)])
-  })
-  rows.push([''])
-
-  rows.push([`KEYWORD GAPS (Opportunities) ${qualityTag(q.gaps)}`])
-  rows.push(['Keyword', 'Volume', 'Difficulty'])
-  data.gapKeywords.forEach(g => {
-    rows.push([g.keyword, String(g.volume), String(g.difficulty)])
-  })
-  rows.push([''])
-
-  rows.push(['CONTENT OPPORTUNITIES'])
-  rows.push(['Title', 'Opportunity', 'Potential Traffic'])
-  data.contentOpps.forEach(c => {
-    rows.push([c.title, c.opportunity, String(c.traffic)])
-  })
 
   downloadCSV('Optmizly-competitor-spy.csv', rows)
 }
 
-export function exportCompetitorSpyPDF(data: CompetitorSpyData) {
-  const q = parseDataQuality(data.dataQuality ?? '')
-  const strengthsList = (data.aiInsights?.strengths ?? []).map(s => `<li style="margin:4px 0;font-size:11px">${s}</li>`).join('')
-  const weaknessList = (data.aiInsights?.weaknesses ?? []).map(w => `<li style="margin:4px 0;font-size:11px">${w}</li>`).join('')
-  const keywordRows = data.topKeywords.map(k => `
-    <tr><td>${k.keyword}</td><td style="text-align:right">${k.position}</td><td style="text-align:right">${k.volume.toLocaleString()}</td><td style="text-align:right">${k.traffic.toLocaleString()}</td></tr>`).join('')
-  const pageRows = data.topPages.map(p => `
-    <tr><td style="word-break:break-all;font-size:10px">${p.url}</td><td style="text-align:right">${p.traffic.toLocaleString()}</td></tr>`).join('')
-  const backlinkRows = data.topBacklinks.map(b => `
-    <tr><td>${b.domain}</td><td style="text-align:right">${b.links}</td><td style="text-align:right">${b.da}</td></tr>`).join('')
-  const gapRows = data.gapKeywords.map(g => `
-    <tr><td>${g.keyword}</td><td style="text-align:right">${g.volume.toLocaleString()}</td><td style="text-align:right;background:#fee2e2;color:#dc2626;font-weight:600">${g.difficulty}</td></tr>`).join('')
-  const oppRows = data.contentOpps.map(c => `
-    <tr><td>${c.title}</td><td style="font-size:10px">${c.opportunity}</td><td style="text-align:right">${c.traffic.toLocaleString()}</td></tr>`).join('')
-
-  // Also Tailwind names, which this document does not load, so the threat pill printed
-  // colourless. Threat is severity-polarity: high threat is the bad one.
-  const threatColor = !data.aiInsights?.threatLevel ? 'good' : data.aiInsights.threatLevel === 'high' ? 'bad' : 'mid'
-  const threatLevel = data.aiInsights?.threatLevel?.toUpperCase() || 'LOW'
+export function exportCompetitorSpyPDF(data: CompetitorReport) {
+  const { insights } = data
+  const right = (v: string) => `<td style="text-align:right">${esc(v)}</td>`
+  const origin = (text: string) => `<p class="meta">${esc(text)}</p>`
+  const table = (title: string, list: Listing<unknown>, sample: Metric | undefined, heads: string[], body: string[]) => `
+    <h2>${title} (${body.length})</h2>
+    ${origin(listOrigin(list, sample))}
+    ${body.length ? `<table><thead><tr>${heads.map((h, i) => `<th${i ? ' style="text-align:right"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${body.join('')}</tbody></table>` : ''}`
+  const notes = (title: string, color: string, items: string[] = []) => items.length
+    ? `<h3 style="color:${color};margin:0 0 6px 0;font-size:12px;font-weight:600">${title}</h3>
+       <ul style="margin:4px 0 12px 20px;padding:0">${items.map(x => `<li style="margin:4px 0;font-size:11px">${esc(x)}</li>`).join('')}</ul>` : ''
+  // Threat is severity-polarity: high threat is the bad one. No threat level means no pill.
+  const threat = insights?.threatLevel
+  const threatColor = threat === 'high' ? 'bad' : threat === 'medium' ? 'mid' : 'good'
 
   const html = `
     <h1>Competitor Analysis Report</h1>
-    <p class="meta">${data.domainName} · ${data.domainUrl} · Generated by Optmizly · ${new Date(data.lastAnalyzedAt).toLocaleDateString()}</p>
+    <p class="meta">${esc(data.domainName)} · Generated by Optmizly · ${new Date(data.analyzedAt).toLocaleDateString()}</p>
+    ${data.insightsWithheld ? origin(WITHHELD) : ''}
 
-    <table style="width:auto;margin-bottom:16px">
-      <tr><td style="padding:4px 16px 4px 0"><strong>Threat Level</strong></td><td><span class="badge ${threatColor}">${threatLevel}</span></td></tr>
-      <tr><td style="padding:4px 16px 4px 0"><strong>Est. Monthly Traffic ${qualityTag(q.traffic)}</strong></td><td>${data.estimatedTraffic.toLocaleString()}</td></tr>
-      <tr><td style="padding:4px 16px 4px 0"><strong>Domain Score ${qualityTag(q.authority)}</strong></td><td>${data.domainAuthority} <span style="color:#94a3b8;font-size:9px">— not Moz Domain Authority</span></td></tr>
-      <tr><td style="padding:4px 16px 4px 0"><strong>Backlinks ${qualityTag(q.backlinks)}</strong></td><td>${data.backlinksTotal.toLocaleString()}</td></tr>
-      <tr><td style="padding:4px 16px 4px 0"><strong>Keywords Ranked ${qualityTag(q.keywords)}</strong></td><td>${data.keywordCount.toLocaleString()}</td></tr>
+    <table style="margin-bottom:16px">
+      ${threat ? `<tr><td><strong>Threat level (AI opinion)</strong></td><td colspan="2"><span class="badge ${threatColor}">${esc(threat.toUpperCase())}</span></td></tr>` : ''}
+      ${spyStats(data).map(([name, m, note]) => `<tr><td><strong>${esc(metricName(name, m))}</strong></td><td>${esc(metricText(m))}</td><td style="color:#64748b;font-size:10px">${esc(metricOrigin(m))}${note && m.value !== null ? ` · ${esc(note)}` : ''}</td></tr>`).join('')}
+      ${data.backlinksChange ? `<tr><td><strong>Change in backlinks</strong></td><td>${data.backlinksChange.value.toLocaleString('en-US')}</td><td style="color:#64748b;font-size:10px">since ${esc(data.backlinksChange.since)}</td></tr>` : ''}
     </table>
-    <p class="meta">(Real) = measured from live vendor data. (Est.) = AI estimate, not measured.</p>
 
-    ${data.aiInsights ? `<h2>Competitive Analysis</h2>
+    ${insights ? `<h2>AI notes</h2>
+    ${origin('Written by AI from the measurements in this report.')}
     <div style="background:#f8fafc;padding:12px;border-radius:6px;margin-bottom:16px">
-      ${data.aiInsights.strengths && data.aiInsights.strengths.length > 0 ? `
-        <h3 style="color:#16a34a;margin:0 0 6px 0;font-size:12px;font-weight:600">Strengths</h3>
-        <ul style="margin:4px 0 12px 20px;padding:0">${strengthsList}</ul>
-      ` : ''}
-      ${data.aiInsights.weaknesses && data.aiInsights.weaknesses.length > 0 ? `
-        <h3 style="color:#dc2626;margin:0 0 6px 0;font-size:12px;font-weight:600">Weaknesses</h3>
-        <ul style="margin:4px 0 12px 20px;padding:0">${weaknessList}</ul>
-      ` : ''}
-      ${data.aiInsights.topOpportunity ? `
-        <h3 style="color:#1e3a8a;margin:0 0 6px 0;font-size:12px;font-weight:600">Top Opportunity</h3>
-        <p style="margin:4px 0;font-size:11px">${data.aiInsights.topOpportunity}</p>
-      ` : ''}
+      ${notes('Strengths', '#16a34a', insights.strengths)}
+      ${notes('Weaknesses', '#dc2626', insights.weaknesses)}
+      ${notes('Top opportunity', '#1e3a8a', insights.topOpportunity ? [insights.topOpportunity] : [])}
     </div>` : ''}
 
-    <h2>Top Keywords (${data.topKeywords.length}) ${qualityTag(q.keywords)}</h2>
-    <table><thead><tr><th>Keyword</th><th style="width:50px">Position</th><th style="width:60px">Volume</th><th style="width:60px">Traffic</th></tr></thead><tbody>${keywordRows}</tbody></table>
+    ${table('Top keywords', data.topKeywords, data.topKeywords.rows?.[0]?.searchVolume, ['Keyword', 'Position', 'Searches / mo', 'Est. visits / mo'],
+      (data.topKeywords.rows ?? []).map(k => `<tr><td>${esc(k.keyword)}</td>${right(metricText(k.position))}${right(metricText(k.searchVolume))}${right(metricText(k.traffic))}</tr>`))}
+    ${table('Top pages', data.topPages, data.topPages.rows?.[0]?.traffic, ['URL', 'Est. visits / mo'],
+      (data.topPages.rows ?? []).map(p => `<tr><td style="word-break:break-all;font-size:10px">${esc(p.url)}</td>${right(metricText(p.traffic))}</tr>`))}
+    ${table('Top backlink sources', data.topReferrers, data.topReferrers.rows?.[0]?.backlinks, ['Domain', 'Links', 'Domain score*'],
+      (data.topReferrers.rows ?? []).map(b => `<tr><td>${esc(b.domain)}</td>${right(metricText(b.backlinks))}${right(metricText(b.domainRating))}</tr>`))}
+    <p style="font-size:9px;color:#64748b;margin-top:2px">*0-100, from backlink data. Not Moz Domain Authority.</p>
+    ${table('Keyword gaps', data.keywordGaps, data.keywordGaps.rows?.[0]?.searchVolume, ['Keyword', 'Searches / mo', 'Difficulty'],
+      (data.keywordGaps.rows ?? []).map(g => `<tr><td>${esc(g.keyword)}</td>${right(metricText(g.searchVolume))}${right(metricText(g.difficulty))}</tr>`))}
 
-    <h2>Top Pages (${data.topPages.length}) ${qualityTag(q.pages)}</h2>
-    <table><thead><tr><th style="width:400px">URL</th><th style="text-align:right;width:80px">Traffic</th></tr></thead><tbody>${pageRows}</tbody></table>
-
-    <h2>Top Backlink Sources (${data.topBacklinks.length}) ${qualityTag(q.backlinksDetail)}</h2>
-    <table><thead><tr><th>Domain</th><th style="width:50px;text-align:right">Links</th><th style="width:110px;text-align:right">Authority*</th></tr></thead><tbody>${backlinkRows}</tbody></table>
-    <p style="font-size:9px;color:#94a3b8;margin-top:2px">*Domain-rank score from live backlink data, scaled to 0-100 — not Moz Domain Authority.</p>
-
-    <h2>Keyword Gaps - Opportunities (${data.gapKeywords.length}) ${qualityTag(q.gaps)}</h2>
-    <table><thead><tr><th>Keyword</th><th style="width:60px;text-align:right">Volume</th><th style="width:60px;text-align:right">Difficulty</th></tr></thead><tbody>${gapRows}</tbody></table>
-
-    <h2>Content Opportunities (${data.contentOpps.length})</h2>
-    <table><thead><tr><th>Title</th><th style="width:250px">Opportunity</th><th style="width:80px;text-align:right">Traffic</th></tr></thead><tbody>${oppRows}</tbody></table>`
+    ${data.contentOpps.length ? `<h2>Content opportunities (${data.contentOpps.length}), suggested by AI</h2>
+    <table><thead><tr><th>Title</th><th style="width:250px">Opportunity</th><th style="text-align:right">Searches / mo</th></tr></thead><tbody>
+      ${data.contentOpps.map(o => `<tr><td>${esc(o.title)}</td><td style="font-size:10px">${esc(o.opportunity)}</td>${right(o.searchVolume ? metricText(o.searchVolume) : '')}</tr>`).join('')}
+    </tbody></table>` : ''}`
 
   downloadPDF('Optmizly Competitor Spy Report', html)
 }

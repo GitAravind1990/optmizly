@@ -5,6 +5,7 @@ import { apiError, apiSuccess } from '@/lib/api'
 import { Plan } from '@prisma/client'
 import { AuthError, getOrCreateUser } from '@/lib/auth'
 import { captureServerException } from '@/lib/posthog-server'
+import { readReport } from '@/lib/competitor-report'
 
 export const runtime = 'nodejs'
 
@@ -26,16 +27,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ ana
     const analysis = await prisma.competitorAnalysis.findUnique({ where: { id: analysisId } })
     if (!analysis || analysis.userId !== user.id) throw new AuthError(404, 'Analysis not found')
 
-    return apiSuccess({
-      ...analysis,
-      topKeywords: JSON.parse(analysis.topKeywords),
-      topPages: JSON.parse(analysis.topPages),
-      topBacklinks: JSON.parse(analysis.topBacklinks),
-      gapKeywords: JSON.parse(analysis.gapKeywords),
-      missingEntities: JSON.parse(analysis.missingEntities),
-      contentOpps: JSON.parse(analysis.contentOpps),
-      aiInsights: analysis.aiInsights ? JSON.parse(analysis.aiInsights) : null,
-    })
+    return apiSuccess(readReport(analysis))
   } catch (e) {
     await captureServerException(clerkId, e, { route: '/api/tools/competitor-spy/[analysisId]' })
     return apiError(e)

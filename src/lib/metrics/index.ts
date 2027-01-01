@@ -6,7 +6,7 @@ import { availability } from './metric'
 import { createDataForSEO } from './providers/dataforseo'
 import { openWebNinja, seRanking } from './providers/stub'
 import type {
-  BacklinksOpts, Capability, DomainMetricField, DomainMetrics, DomainMetricsOpts, MetricsProvider,
+  BacklinksOpts, Capability, DomainMetricField, DomainMetrics, DomainMetricsOpts, ListOpts, MetricsProvider,
   ProviderId, RankedKeywordsOpts,
 } from './types'
 
@@ -57,6 +57,10 @@ export function createMetrics(
     },
     getBacklinks: (domain: string, opts?: BacklinksOpts) =>
       providers[config.backlinks].getBacklinks(domain, opts),
+    getTopPages: (domain: string, opts?: ListOpts) =>
+      providers[config.traffic].getTopPages(domain, opts),
+    getKeywordGaps: (domain: string, competitor: string, opts?: ListOpts) =>
+      providers[config.keywords].getKeywordGaps(domain, competitor, opts),
     getRankedKeywords: (domain: string, opts?: RankedKeywordsOpts) =>
       providers[config.keywords].getRankedKeywords(domain, opts),
   }

@@ -33,6 +33,7 @@ const REASON_TEXT: Record<UnavailableReason, string> = {
   invalid_domain: 'not a valid domain',
   unsupported_market: 'country not supported',
   not_requested: 'not looked up',
+  not_measured: 'not measured in this report',
   daily_cap: 'daily data limit reached, try again tomorrow',
   rate_limited: 'too many lookups, try again shortly',
   timeout: 'the provider took too long',
@@ -43,12 +44,23 @@ const REASON_TEXT: Record<UnavailableReason, string> = {
  * The caption that goes with a number: "Estimated organic traffic · DataForSEO · as of 2027-01".
  * `name` is the plain noun: "traffic", "referring domains".
  */
-export function metricLabel(name: string, m: Metric): string {
+export const metricLabel = (name: string, m: Metric): string => m.value === null
+  ? `${metricName(name, m)} · ${m.source} · not available (${REASON_TEXT[m.reason]})`
+  : `${metricName(name, m)} · ${metricOrigin(m)}`
+
+/** "Estimated organic traffic" */
+export function metricName(name: string, m: Metric): string {
   const words = [m.estimated ? 'estimated' : '', m.scope ?? '', name].filter(Boolean).join(' ')
-  const label = `${words.charAt(0).toUpperCase()}${words.slice(1)} · ${m.source}`
-  if (m.value === null) return `${label} · not available (${REASON_TEXT[m.reason]})`
-  return m.asOf ? `${label} · as of ${m.asOf.slice(0, 7)}` : label
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`
 }
+
+/** "DataForSEO · as of 2027-01", or why there is no number. Goes beside metricText(). */
+export function metricOrigin(m: Metric): string {
+  if (m.value === null) return `${m.source} · ${REASON_TEXT[m.reason]}`
+  return m.asOf ? `${m.source} · as of ${m.asOf.slice(0, 7)}` : m.source
+}
+
+export const reasonText = (r: UnavailableReason): string => REASON_TEXT[r]
 
 export const metricText = (m: Metric): string =>
   m.value === null ? 'not available' : Math.round(m.value).toLocaleString('en-US')

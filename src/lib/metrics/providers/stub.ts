@@ -25,6 +25,12 @@ function stubProvider(p: Pick<MetricsProvider, 'id' | 'source' | 'trafficScope'>
         available: { ...availability(metrics), topReferringDomains: false },
       }
     },
+    async getTopPages(domain) {
+      return { ...envelope(domain), rows: null, reason: 'not_implemented', available: false }
+    },
+    async getKeywordGaps(domain) {
+      return { ...envelope(domain), rows: null, reason: 'not_implemented', available: false }
+    },
     async getRankedKeywords(domain) {
       return {
         ...envelope(domain), total: none(true, 'organic'), keywords: null, reason: 'not_implemented',

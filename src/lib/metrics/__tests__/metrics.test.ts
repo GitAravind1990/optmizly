@@ -86,6 +86,19 @@ describe('DataForSEO adapter', () => {
     expect(r.keywords![0].position).toMatchObject({ value: 3, estimated: false })
   })
 
+  it('lists top pages and keyword gaps, leaving out keywords both sites rank for', async () => {
+    const kw = (keyword: string, extra = {}) => ({ keyword_data: { keyword, keyword_info: { search_volume: 90 }, keyword_properties: {} }, ...extra })
+    const { p, calls } = provider({
+      relevant_pages: { items: [{ page_address: 'https://a.com/x', metrics: { organic: { etv: 5 } } }] },
+      domain_intersection: { items: [kw('only them'), kw('both', { second_domain_serp_element: {} })] },
+    })
+    expect((await p.getTopPages('a.com')).rows).toMatchObject([{ url: 'https://a.com/x', traffic: { value: 5 } }])
+    const gaps = await p.getKeywordGaps('mine.com', 'them.com')
+    expect(gaps.rows).toMatchObject([{ keyword: 'only them', searchVolume: { value: 90 }, difficulty: { value: null, reason: 'no_data' } }])
+    expect(calls.find(c => c.path.includes('intersection'))!.body).toMatchObject({ target1: 'them.com', target2: 'mine.com' })
+    expect(await provider({ relevant_pages: 'daily_cap' }).p.getTopPages('a.com')).toMatchObject({ rows: null, reason: 'daily_cap', available: false })
+  })
+
   it('spends nothing on a bad domain or an unsupported country', async () => {
     const { p, paid } = provider()
     expect((await p.getDomainMetrics('not a domain')).metrics.traffic.reason).toBe('invalid_domain')
