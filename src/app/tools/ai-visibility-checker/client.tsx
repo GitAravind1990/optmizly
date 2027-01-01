@@ -166,7 +166,7 @@ export function FreeAiVisibilityChecker() {
           {running ? 'Checking Google’s AI answers…' : 'Check my AI visibility'}
         </button>
         <p className="m-0 mt-2 text-center text-xs text-slate-500">
-          Free, no signup. {FREE_AIV_CHECKS_PER_DAY} checks a day, US results. Takes about 20 seconds.
+          Free, no signup. {FREE_AIV_CHECKS_PER_DAY} checks a day, US results. Usually takes 20 to 40 seconds.
         </p>
         {error && <p className="m-0 mt-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">{error}</p>}
       </form>
