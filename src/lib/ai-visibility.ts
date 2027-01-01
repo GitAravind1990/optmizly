@@ -51,17 +51,28 @@ export type SurfaceOutcome = {
 }
 
 /**
- * Strips markdown link targets before counting.
+ * Keeps only what the answer says, dropping what it points at.
  *
  * The measured AI Overview text is markdown and embeds its sources inline as
  * `[](https://onelittleweb.com/...)`. A brand whose name appears in a cited URL would otherwise
  * be counted as having been named in the answer, which is a different and much weaker claim —
  * `semrush.com` appearing as a source is a citation, not a mention. Citations are reported
  * separately, from the references array, where they can be counted exactly.
+ *
+ * The same goes for the publisher's name printed beside a source: "...on your plan.Ahrefs +3[1]".
+ * Counted, those were 90 of the 359 mentions in one 2027-01-01 scan, and a brand that was only
+ * ever a source would have read as named. Google puts a word joiner (U+2060) before each label
+ * and a [[n]] reference after it: true of all 194 labels in that scan's 47 answers, the longest
+ * 46 characters. Result cards print the name as "Ahrefs·https://ahrefs.com" instead.
+ *
+ * Link text is kept. "You probably mean [Ahrefs](...)" is the answer naming the brand.
  */
 function proseOnly(markdown: string): string {
   return markdown
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')                     // images and their captions
     .replace(/\]\([^)]*\)/g, ']')       // link targets, keeping any anchor text
+    .replace(/\u2060[^\n\u2060]{0,80}?(?=\[\[\d)/g, ' ')        // source labels
+    .replace(/[^\n[\]\u00b7]{1,60}\u00b7(?=https?:\/\/)/g, ' ')  // result card site names
     .replace(/https?:\/\/\S+/g, ' ')    // bare URLs
 }
 
