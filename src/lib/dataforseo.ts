@@ -38,7 +38,7 @@ const DFS_AI_TIMEOUT_MS = 45_000
 /** Runs before the rank checks in the same request. */
 const DFS_BUSINESS_TIMEOUT_MS = 20_000
 
-async function dfsPost<T>(path: string, body: unknown, timeoutMs = DFS_TIMEOUT_MS): Promise<T | null> {
+async function dfsPost<T>(path: string, body: unknown, timeoutMs = DFS_TIMEOUT_MS, onTimeout?: () => void): Promise<T | null> {
   try {
     const res = await fetch(`${DFS_BASE}${path}`, {
       method: 'POST',
@@ -51,16 +51,17 @@ async function dfsPost<T>(path: string, body: unknown, timeoutMs = DFS_TIMEOUT_M
     })
     if (!res.ok) return null
     return (await res.json()) as T
-  } catch {
+  } catch (e) {
+    if ((e as Error)?.name === 'TimeoutError') onTimeout?.()
     return null
   }
 }
 
-async function dfsGet<T>(path: string): Promise<T | null> {
+async function dfsGet<T>(path: string, timeoutMs = DFS_TIMEOUT_MS): Promise<T | null> {
   try {
     const res = await fetch(`${DFS_BASE}${path}`, {
       headers: { Authorization: getAuth() },
-      signal: AbortSignal.timeout(DFS_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     })
     if (!res.ok) return null
     return (await res.json()) as T
@@ -443,7 +444,8 @@ async function unwrapGoogleRedirects(answer: AiAnswer | null): Promise<AiAnswer 
  */
 export async function getAiOverviewAnswer(
   prompt: string,
-  targetLocation = 'US'
+  targetLocation = 'US',
+  ticket?: LookupTicket
 ): Promise<AiAnswer | null> {
   const data = await dfsPost<AiSerpResponse>('/v3/serp/google/organic/live/advanced', [
     {
@@ -453,8 +455,9 @@ export async function getAiOverviewAnswer(
       device: 'desktop',
       depth: 10,
       load_async_ai_overview: true,
+      ...(ticket && { tag: ticket.tag }),
     },
-  ], DFS_AI_TIMEOUT_MS)
+  ], DFS_AI_TIMEOUT_MS, () => { if (ticket) ticket.late = true })
   return unwrapGoogleRedirects(extractAiAnswer(data, 'ai_overview'))
 }
 
@@ -464,16 +467,64 @@ export async function getAiOverviewAnswer(
  */
 export async function getAiModeAnswer(
   prompt: string,
-  targetLocation = 'US'
+  targetLocation = 'US',
+  ticket?: LookupTicket
 ): Promise<AiAnswer | null> {
   const data = await dfsPost<AiSerpResponse>('/v3/serp/google/ai_mode/live/advanced', [
     {
       keyword: prompt,
       location_code: ORGANIC_LOCATION_CODES[targetLocation] ?? ORGANIC_LOCATION_CODES.US,
       language_code: ORGANIC_LANGUAGE_CODES[targetLocation] ?? 'en',
+      ...(ticket && { tag: ticket.tag }),
     },
-  ], DFS_AI_TIMEOUT_MS)
+  ], DFS_AI_TIMEOUT_MS, () => { if (ticket) ticket.late = true })
   return unwrapGoogleRedirects(extractAiAnswer(data, 'ai_mode'))
+}
+
+/** Names one lookup so its answer can be collected if we stop waiting before it is ready. */
+export type LookupTicket = { tag: string; late: boolean }
+
+/** A scan takes minutes, and its first batch may hold a late answer. */
+const LATE_WINDOW_MS = 20 * 60 * 1000
+const DFS_IN_PROGRESS = new Set([20100, 40601, 40602])
+
+/**
+ * Collects answers that finished after we hung up.
+ *
+ * DataForSEO completes and bills a live lookup whether or not we are still connected, and keeps
+ * the result. Measured 2027-01-01: four AI Mode questions took 59-76s against our 45s limit, and
+ * all four were still there an hour later. Listing and fetching them costs nothing.
+ *
+ * A tag missing from the result is not ready yet. Null means the lookup ended without a usable
+ * answer, so there is nothing to keep waiting for.
+ */
+export async function getLateAiAnswers(
+  wanted: Array<{ tag: string; surface: AiAnswer['surface'] }>
+): Promise<Map<string, AiAnswer | null>> {
+  const found = new Map<string, AiAnswer | null>()
+  if (!wanted.length) return found
+  const at = (ms: number) => `${new Date(ms).toISOString().slice(0, 19).replace('T', ' ')} +00:00`
+  const list = await dfsPost<{
+    tasks?: Array<{ result?: Array<{ id: string; status?: number; metadata?: { tag?: string } }> | null }>
+  }>('/v3/serp/id_list', [{
+    datetime_from: at(Date.now() - LATE_WINDOW_MS),
+    // A window ending now or later is refused outright (40501).
+    datetime_to: at(Date.now() - 1000),
+    limit: 1000,
+    sort: 'desc',
+    include_metadata: true,
+  }], 15_000)
+  const byTag = new Map((list?.tasks?.[0]?.result ?? []).map(r => [r.metadata?.tag, r]))
+
+  await Promise.all(wanted.map(async ({ tag, surface }) => {
+    const row = byTag.get(tag)
+    if (!row || DFS_IN_PROGRESS.has(row.status ?? 0)) return
+    const engine = surface === 'ai_mode' ? 'ai_mode' : 'organic'
+    const data = await dfsGet<AiSerpResponse>(`/v3/serp/google/${engine}/task_get/advanced/${row.id}`, 20_000)
+    // Our fetch failing says nothing about the answer, so leave it to be asked for again.
+    if (data) found.set(tag, await unwrapGoogleRedirects(extractAiAnswer(data, surface)))
+  }))
+  return found
 }
 
 /* Removed: getAllInTitleCount, and with it the KGR-style "Opportunity Ratio".

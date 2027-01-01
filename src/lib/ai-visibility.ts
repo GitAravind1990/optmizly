@@ -1,4 +1,5 @@
-import { getAiOverviewAnswer, getAiModeAnswer, type AiAnswer } from '@/lib/dataforseo'
+import { getAiOverviewAnswer, getAiModeAnswer, getLateAiAnswers, type AiAnswer } from '@/lib/dataforseo'
+import type { LateItem, LateTags } from '@/lib/late-answers'
 import { prisma } from '@/lib/prisma'
 
 /**
@@ -22,6 +23,8 @@ export type PromptOutcome = {
   /** Null when the lookup itself failed — distinct from an AI answer that exists without you. */
   aiOverview: SurfaceOutcome | null
   aiMode: SurfaceOutcome | null
+  /** Lookups we stopped waiting for, which can still be collected. Never stored. */
+  late?: LateTags
 }
 
 export type SurfaceOutcome = {
@@ -183,15 +186,46 @@ export async function runPrompt(
   aliases: string[] = [],
   location = 'US'
 ): Promise<PromptOutcome> {
+  const tickets = {
+    aiOverview: { tag: crypto.randomUUID(), late: false },
+    aiMode: { tag: crypto.randomUUID(), late: false },
+  }
   const [overview, mode] = await Promise.all([
-    getAiOverviewAnswer(prompt, location).catch(() => null),
-    getAiModeAnswer(prompt, location).catch(() => null),
+    getAiOverviewAnswer(prompt, location, tickets.aiOverview).catch(() => null),
+    getAiModeAnswer(prompt, location, tickets.aiMode).catch(() => null),
   ])
+  const late: LateTags = {}
+  if (tickets.aiOverview.late) late.aiOverview = tickets.aiOverview.tag
+  if (tickets.aiMode.late) late.aiMode = tickets.aiMode.tag
   return {
     prompt,
     aiOverview: summarise(overview, brand, domain, aliases),
     aiMode: summarise(mode, brand, domain, aliases),
+    ...(tickets.aiOverview.late || tickets.aiMode.late ? { late } : {}),
   }
+}
+
+/** Reads the follow-up request. Tags are random UUIDs, so only whoever ran a lookup can name it. */
+export function readLateItems(v: unknown, max: number): LateItem[] {
+  if (!Array.isArray(v)) return []
+  return v
+    .filter((i): i is LateItem =>
+      !!i && typeof i === 'object' && typeof i.tag === 'string' && /^[0-9a-f-]{36}$/.test(i.tag) &&
+      (i.surface === 'aiOverview' || i.surface === 'aiMode'))
+    .slice(0, max)
+}
+
+/** Scores whichever late answers are ready. Absent means not yet; null means it will not come. */
+export async function lateOutcomes(
+  items: LateItem[],
+  brand: string,
+  domain: string | null,
+  aliases: string[] = []
+): Promise<Record<string, SurfaceOutcome | null>> {
+  const answers = await getLateAiAnswers(
+    items.map(i => ({ tag: i.tag, surface: i.surface === 'aiMode' ? 'ai_mode' : 'ai_overview' }))
+  )
+  return Object.fromEntries([...answers].map(([tag, a]) => [tag, summarise(a, brand, domain, aliases)]))
 }
 
 /**

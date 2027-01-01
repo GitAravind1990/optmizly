@@ -102,6 +102,15 @@ it('does not add up failures with an answer between them', async () => {
   expect((await check()).status).toBe(502)
 })
 
+it('hands a slow prompt back uncounted, with what is needed to collect it', async () => {
+  runPrompt.mockResolvedValue({ prompt: 'q', aiOverview: null, aiMode: null, late: { aiMode: 't' } })
+  expect((await check()).body.outcome.late).toEqual({ aiMode: 't' })
+  expect(quota).toEqual({ taken: 1, refunded: 1 })
+  await check()
+  expect((await check()).body).toEqual({ outage: true })
+  expect(quota).toEqual({ taken: 3, refunded: 3 })
+})
+
 it('ignores failures that are not the vendor going quiet', async () => {
   runPrompt.mockRejectedValue(new Error('bug of ours'))
   for (let i = 0; i < 4; i++) expect((await check()).status).toBe(500)

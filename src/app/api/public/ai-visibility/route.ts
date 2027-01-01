@@ -27,12 +27,14 @@ export const maxDuration = 60
 /**
  * How long we wait for Google before giving the visitor their prompt back.
  *
- * Has to finish well inside maxDuration. The DataForSEO calls carry no timeout of their own,
- * and on 2026-12-21, the day this shipped, one live prompt ran the full 60s: Vercel killed the
+ * Has to finish well inside maxDuration. On 2026-12-21, the day this shipped, one live prompt ran the full 60s: Vercel killed the
  * function, the visitor got Vercel's raw 504 page, and the catch below never ran, so the prompt
- * was never refunded. Stopping ourselves at 45s is what keeps the refund reachable.
+ * was never refunded. Stopping ourselves is what keeps the refund reachable.
+ *
+ * Later than the 45s each DataForSEO call allows itself. Set equal, this could win the race and
+ * throw away a finished AI Overview because AI Mode was slow.
  */
-const PROMPT_TIMEOUT_MS = 45_000
+const PROMPT_TIMEOUT_MS = 53_000
 
 const googleAnswers = outageMonitor('dataforseo-live-serp')
 
@@ -119,6 +121,14 @@ export async function POST(req: NextRequest) {
 
     // Both lookups failing is our failure (or the vendor's), not a finding about their site.
     if (outcome.aiOverview === null && outcome.aiMode === null) {
+      if (outcome.late) {
+        // Slow rather than failed: the page collects the answer from ./late. Not counted, since
+        // it may never arrive.
+        await refundQuota?.()
+        refundQuota = undefined
+        if (await googleAnswers.failed()) return apiSuccess({ outage: true })
+        return apiSuccess({ outcome, domain, remaining: quota.remaining })
+      }
       throw new NoAnswerError(502, 'We could not reach Google for that prompt. Please try it again.')
     }
     refundQuota = undefined

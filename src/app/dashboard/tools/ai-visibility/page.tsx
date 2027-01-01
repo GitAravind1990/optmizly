@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { LockedState } from '@/components/ui'
 import type { PromptOutcome } from '@/lib/ai-visibility'
+import { askForLate, collectLate } from '@/lib/late-answers'
 import AiPresencePanel from './presence'
 import { Results, ScopeNote, type RunResult } from './results'
 
@@ -31,6 +32,7 @@ export default function AiVisibilityPage() {
   const [result, setResult] = useState<RunResult | null>(null)
   const [past, setPast] = useState<PastRun[]>([])
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
+  const [collecting, setCollecting] = useState(0)
   const [running, setRunning] = useState(false)
   const [error, setError] = useState('')
   const [locked, setLocked] = useState(false)
@@ -84,7 +86,7 @@ export default function AiVisibilityPage() {
       const promptSource: RunResult['promptSource'] = promptsData.data.source
       setProgress({ done: 0, total: prompts.length })
 
-      const outcomes: Outcome[] = []
+      let outcomes: Outcome[] = []
       for (let i = 0; i < prompts.length; i += BATCH) {
         const slice = prompts.slice(i, i + BATCH)
         const r = await fetch('/api/tools/ai-visibility/batch', {
@@ -110,6 +112,12 @@ export default function AiVisibilityPage() {
 
       if (!outcomes.length) throw new Error('No prompts could be checked.')
 
+      // Before storing, pick up any answer Google finished after we stopped waiting for it.
+      setCollecting(outcomes.reduce((n, o) => n + Object.keys(o.late ?? {}).length, 0))
+      outcomes = await collectLate(outcomes, askForLate('/api/tools/ai-visibility/late', {
+        brand: brand.trim(), domain: domain.trim() || undefined,
+      }))
+
       const storeRes = await fetch('/api/tools/ai-visibility', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -128,6 +136,7 @@ export default function AiVisibilityPage() {
       setError(prev => prev || (e instanceof Error ? e.message : 'Something went wrong.'))
     } finally {
       setRunning(false)
+      setCollecting(0)
       setProgress(null)
     }
   }
@@ -280,7 +289,9 @@ export default function AiVisibilityPage() {
             </button>
             {progress && (
               <span className="text-xs text-slate-500 font-medium">
-                {progress.done} of {progress.total} prompts checked
+                {collecting > 0
+                  ? `Waiting for ${collecting} slower answer${collecting === 1 ? '' : 's'} from Google`
+                  : `${progress.done} of ${progress.total} prompts checked`}
               </span>
             )}
             {!running && <span className="text-[11px] text-slate-400">3 analysis credits &middot; about a minute</span>}

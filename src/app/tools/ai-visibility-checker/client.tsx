@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import posthog from 'posthog-js'
 import { trackAdConversion } from '@/lib/google-ads'
+import { askForLate, collectLate, type LateTags } from '@/lib/late-answers'
 import {
   FREE_AIV_CHECKS_PER_DAY,
   FREE_AIV_PROMPTS_PER_CHECK,
@@ -24,6 +25,8 @@ type Row = {
   status: 'running' | 'done' | 'error' | 'capacity' | 'outage'
   aiOverview?: Surface
   aiMode?: Surface
+  /** Answers Google had not finished when we stopped waiting. Gone once collected or given up on. */
+  late?: LateTags
   message?: string
 }
 
@@ -34,10 +37,13 @@ const SURFACES = [
 
 /** One line per surface. "No AI answer" and "an answer without you" are different findings,
  *  and a failed lookup is a third: none of them may read as another. */
-function SurfaceLine({ label, s, domain }: { label: string; s: Surface | undefined; domain: string }) {
+function SurfaceLine({ label, s, domain, waiting }: { label: string; s: Surface | undefined; domain: string; waiting: boolean }) {
   let verdict: React.ReactNode
   let tone = 'text-slate-600'
-  if (s === null || s === undefined) {
+  if (waiting) {
+    verdict = 'Google is still writing this one…'
+    tone = 'text-slate-500'
+  } else if (s === null || s === undefined) {
     verdict = 'Could not check this one. Try the prompt again later.'
     tone = 'text-slate-500'
   } else if (!s.answerPresent) {
@@ -93,6 +99,8 @@ export function FreeAiVisibilityChecker() {
       setRows(prev => prev && prev.map((x, j) => (j === i ? { ...x, ...r } : x)))
 
     let answered = false
+    let found = ''
+    const slow: Array<{ i: number; aiOverview: Surface; aiMode: Surface; late?: LateTags }> = []
     await Promise.all(list.map(async (prompt, i) => {
       try {
         const res = await fetch('/api/public/ai-visibility', {
@@ -104,13 +112,25 @@ export function FreeAiVisibilityChecker() {
         if (!res.ok) return update(i, { status: 'error', message: data.error ?? 'Something went wrong.' })
         if (data.outage) return update(i, { status: 'outage' })
         if (data.capacityReached) return update(i, { status: 'capacity', message: data.message })
-        if (data.domain) setCheckedDomain(data.domain)
-        answered = true
-        update(i, { status: 'done', aiOverview: data.outcome.aiOverview, aiMode: data.outcome.aiMode })
+        if (data.domain) { found = data.domain; setCheckedDomain(data.domain) }
+        const { aiOverview, aiMode, late } = data.outcome
+        if (aiOverview || aiMode) answered = true
+        if (late) slow.push({ i, aiOverview, aiMode, late })
+        update(i, { status: 'done', aiOverview, aiMode, late })
       } catch {
         update(i, { status: 'error', message: 'Could not reach the checker. Check your connection and try again.' })
       }
     }))
+
+    const ask = askForLate('/api/public/ai-visibility/late', { brand, domain: found })
+    for (const { i, aiOverview, aiMode } of await collectLate(slow, ask)) {
+      if (aiOverview || aiMode) {
+        answered = true
+        update(i, { aiOverview, aiMode, late: undefined })
+      } else {
+        update(i, { status: 'error', late: undefined, message: 'Google took too long to answer that prompt. It has not been counted, so try it again.' })
+      }
+    }
 
     setRunning(false)
     posthog.capture('ai_visibility_free_completed', { prompts: list.length })
@@ -202,7 +222,7 @@ export function FreeAiVisibilityChecker() {
                   <p className="m-0 mt-2 text-sm text-amber-700">{r.message}</p>
                 )}
                 {r.status === 'done' && SURFACES.map(([k, label]) => (
-                  <SurfaceLine key={k} label={label} s={r[k]} domain={checkedDomain} />
+                  <SurfaceLine key={k} label={label} s={r[k]} domain={checkedDomain} waiting={!!r.late?.[k]} />
                 ))}
               </div>
             ))}
