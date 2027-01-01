@@ -70,6 +70,64 @@ async function dfsGet<T>(path: string, timeoutMs = DFS_TIMEOUT_MS): Promise<T | 
   }
 }
 
+// ─── For the metrics layer (src/lib/metrics) ──────────────────────────────────
+
+export type DfsFailure = 'not_configured' | 'daily_cap' | 'rate_limited' | 'timeout' | 'provider_error'
+
+export type DfsAnswer<T> =
+  /** `result` is null when the call worked and DataForSEO had nothing to return. */
+  | { ok: true; result: T | null; costUsd: number }
+  | { ok: false; reason: DfsFailure; detail: string; costUsd: number }
+
+/** DataForSEO answers HTTP 200 and puts the real outcome in a status code of its own. */
+function dfsFailure(code: number | undefined): DfsFailure {
+  if (code === 40203) return 'daily_cap'
+  if (code === 40202 || code === 40209) return 'rate_limited'
+  return 'provider_error'
+}
+
+/**
+ * One task, with why it failed and what it cost. dfsPost above says only "null", which cannot
+ * tell a site with no data from a spent budget. Without a body it is a GET.
+ */
+export async function callDataForSEO<T>(path: string, task?: object): Promise<DfsAnswer<T>> {
+  const fail = (reason: DfsFailure, detail: string, costUsd = 0): DfsAnswer<T> => {
+    console.error(`[dataforseo] ${path}: ${reason} (${detail})`)
+    return { ok: false, reason, detail, costUsd }
+  }
+  if (!isDataForSEOConfigured()) return fail('not_configured', 'no credentials')
+  try {
+    const res = await fetch(`${DFS_BASE}${path}`, {
+      method: task ? 'POST' : 'GET',
+      headers: { 'Content-Type': 'application/json', Authorization: getAuth() },
+      body: task ? JSON.stringify([task]) : undefined,
+      signal: AbortSignal.timeout(DFS_TIMEOUT_MS),
+    })
+    const json = (await res.json().catch(() => null)) as {
+      status_code?: number
+      status_message?: string
+      tasks?: Array<{ status_code?: number; status_message?: string; cost?: number; result?: T[] | null }>
+    } | null
+    const t = json?.tasks?.[0]
+    const code = t?.status_code ?? json?.status_code
+    if (res.status === 429) return fail('rate_limited', 'HTTP 429')
+    // 40501 and the like arrive as task errors too, so only 20000 counts as an answer.
+    if (!res.ok || !t || code !== 20000) {
+      return fail(dfsFailure(code), `HTTP ${res.status}, ${code}: ${t?.status_message ?? json?.status_message ?? 'no body'}`, t?.cost)
+    }
+    return { ok: true, result: t.result?.[0] ?? null, costUsd: t.cost ?? 0 }
+  } catch (e) {
+    const timedOut = (e as Error)?.name === 'TimeoutError'
+    return fail(timedOut ? 'timeout' : 'provider_error', (e as Error)?.message ?? 'unknown')
+  }
+}
+
+/** US in English by default. Null for a country we have no code for, rather than US numbers. */
+export function organicMarket(location = 'US', language?: string): { location_code: number; language_code: string } | null {
+  const code = ORGANIC_LOCATION_CODES[location.toUpperCase()]
+  return code ? { location_code: code, language_code: language ?? ORGANIC_LANGUAGE_CODES[location.toUpperCase()] } : null
+}
+
 // ─── Organic rank (rank tracker) ──────────────────────────────────────────────
 
 // Google Ads geotargeting criteria IDs, which DataForSEO's location_code reuses.
