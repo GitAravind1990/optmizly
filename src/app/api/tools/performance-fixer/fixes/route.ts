@@ -4,6 +4,7 @@ import { AuthError, requireAuth, refundUsage } from '@/lib/auth';
 import { apiError } from '@/lib/api';
 import { NextRequest, NextResponse } from 'next/server';
 import { captureServerException } from '@/lib/posthog-server';
+import { metrics as seoMetrics } from '@/lib/metrics';
 
 export const maxDuration = 60;
 
@@ -24,7 +25,8 @@ export async function POST(req: NextRequest) {
   let clerkId: string | null = null;
   try {
     // Was getOrCreateUser + canUseTool: a tier check with no quota at all, so this route
-    // generated a model response on every call, unmetered, for as many calls as an Agency account cared to make. requireAuth
+    // generated a model response and spent a real DataForSEO traffic lookup on every
+    // call, unmetered, for as many calls as an Agency account cared to make. requireAuth
     // does the same tier check and also charges the run.
     const user = await requireAuth('performance-fixer');
     clerkId = user.clerkId;
@@ -42,15 +44,20 @@ export async function POST(req: NextRequest) {
     const fixes = await generateAIFixes(audit.url, metrics);
     const projectedScore = calculateProjectedScore(metrics.overallScore, fixes);
 
+    // ROI is only computed from a real measured traffic baseline — no traffic data
+    // means no ROI claim, rather than falling back to an invented visitor count.
+    const { metrics: { traffic } } = await seoMetrics.getDomainMetrics(audit.url, { fields: ['traffic'] });
+    const roi = traffic.value !== null ? calculateROI(metrics.overallScore, projectedScore, traffic.value) : null;
+
     await prisma.performanceFixerAudit.update({
       where: { id: auditId },
       data: {
         fixes: JSON.stringify(fixes),
         totalFixes: fixes.length,
         projectedScore,
-        revenueLoss: null,
-        potentialRevenue: null,
-        fixTime: 0,
+        revenueLoss: roi?.currentRevenueLoss ?? null,
+        potentialRevenue: roi?.potentialRevenue ?? null,
+        fixTime: roi?.fixTime ?? 0,
       },
     });
     // The fixes are on the audit from here on, so the unit is earned even if recording
@@ -71,7 +78,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    return NextResponse.json({ fixes, projectedScore });
+    return NextResponse.json({ fixes, projectedScore, roi });
   } catch (error) {
     // requireAuth charged before any work happened, so a run that ends here never
     // delivered what the user paid for. See CLAUDE.md.
@@ -146,4 +153,21 @@ function calculateProjectedScore(currentScore: number, fixes: AIFix[]): number {
   if (fixes.length === 0) return currentScore;
   const avgGain = fixes.reduce((sum, f) => sum + f.estimatedImpact, 0) / fixes.length;
   return Math.min(100, Math.max(0, currentScore + Math.round(avgGain)));
+}
+
+// Conversion rate (2.5%) and average order value ($30) are typical e-commerce
+// assumptions, not measurable per-site without a store integration — disclosed to
+// the user in the UI. Monthly traffic itself is real (DataForSEO organic estimate).
+const ASSUMED_CONVERSION_RATE = 0.025;
+const ASSUMED_AOV = 30;
+
+function calculateROI(currentScore: number, projectedScore: number, monthlyOrganicTraffic: number) {
+  const improvement = projectedScore - currentScore;
+  const currentRevenue = monthlyOrganicTraffic * ASSUMED_CONVERSION_RATE * ASSUMED_AOV;
+  const potentialRevenue = currentRevenue * (1 + improvement * 0.005);
+  return {
+    currentRevenueLoss: Math.round((potentialRevenue - currentRevenue) * 0.5),
+    potentialRevenue: Math.round(potentialRevenue),
+    fixTime: Math.ceil(improvement * 5),
+  };
 }

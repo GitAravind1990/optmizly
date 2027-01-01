@@ -932,9 +932,13 @@ type PerformanceFixerData = {
     domSize?: number | null; mainthreadWork?: number | null; networkRtt?: number | null
   }
   projectedScore: number
+  roi?: { currentRevenueLoss: number; potentialRevenue: number; fixTime: number } | null
   fixes: Array<{ type: string; issue: string; beforeCode: string; afterCode: string; description: string; estimatedImpact: number; language: string }>
   industryData?: { avg: number; topPercent: number } | null
 }
+
+export const ROI_NOTE = "Estimated from DataForSEO's figure for this domain's monthly organic traffic (Google, US), assuming a typical 2.5% conversion rate, a $30 average order and 0.5% more revenue per point of score gained. Not your actual revenue."
+export const ROI_UNAVAILABLE = 'Not available: there is no traffic figure for this site to base it on.'
 
 export function exportPerformanceFixerCSV(data: PerformanceFixerData) {
   const rows: string[][] = []
@@ -985,6 +989,14 @@ export function exportPerformanceFixerCSV(data: PerformanceFixerData) {
     rows.push([''])
   }
 
+  rows.push(['REVENUE ESTIMATE'], [data.roi ? ROI_NOTE : ROI_UNAVAILABLE])
+  if (data.roi) {
+    rows.push(['Est. Revenue Loss / Month', `$${data.roi.currentRevenueLoss.toLocaleString()}`])
+    rows.push(['Est. Potential Revenue / Month', `$${data.roi.potentialRevenue.toLocaleString()}`])
+    rows.push(['Est. Fix Time', `${data.roi.fixTime} minutes`])
+  }
+  rows.push([''])
+
   rows.push(['RECOMMENDED FIXES (Count: ' + data.fixes.length + ')'])
   rows.push(['#', 'Issue', 'Impact', 'Type', 'Description'])
   data.fixes.forEach((fix, idx) => {
@@ -1032,6 +1044,14 @@ export function exportPerformanceFixerPDF(data: PerformanceFixerData) {
 
     <h2>Recommended Fixes (${data.fixes.length} total)</h2>
     <table><thead><tr><th>Issue</th><th style="text-align:right;width:50px">Impact</th><th style="width:80px">Type</th><th style="width:300px">Description</th></tr></thead><tbody>${fixRows}</tbody></table>
+
+    <h2>Revenue Estimate</h2>
+    <p class="meta">${esc(data.roi ? ROI_NOTE : ROI_UNAVAILABLE)}</p>
+    ${data.roi ? `<table style="width:auto">
+      <tr><td style="padding:4px 12px 4px 0"><strong>Est. Revenue Loss / Month</strong></td><td>$${data.roi.currentRevenueLoss.toLocaleString()}</td></tr>
+      <tr><td style="padding:4px 12px 4px 0"><strong>Est. Potential Revenue / Month</strong></td><td>$${data.roi.potentialRevenue.toLocaleString()}</td></tr>
+      <tr><td style="padding:4px 12px 4px 0"><strong>Est. Fix Time</strong></td><td>${data.roi.fixTime} minutes</td></tr>
+    </table>` : ''}
 
     ${data.industryData ? `<h2>Industry Benchmarks</h2>
     <p class="meta">Typical reference figures for this category, not a live measurement across real sites. Your score above is real, measured PageSpeed data.</p>
