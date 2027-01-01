@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { gapRemainder, gapReport, gapSentence, rankLabel } from '@/lib/ai-visibility-gap'
+import { emptyReason, gapRemainder, gapReport, gapSentence, rankLabel, surfacesText } from '@/lib/ai-visibility-gap'
 import type { PromptOutcome, SurfaceOutcome } from '@/lib/ai-visibility'
 
 const a = (citedDomains: string[] = [], mentions = 0, cited = false): SurfaceOutcome => ({ answerPresent: true, mentions, cited, citedDomains })
@@ -21,25 +21,33 @@ it('counts queries, not mentions, and every query lands somewhere', () => {
   expect(g).toMatchObject({ total: 7, named: 2, cited: 1, losing: 2, absent: 1, noAnswer: 1, unchecked: 1 })
 })
 
-it('counts a competitor once per losing query, whatever the surface or spelling', () => {
-  expect(g.competitors).toEqual([{ domain: 'rival.com', won: 2 }, { domain: 'other.com', won: 1 }])
+it('counts a competitor once per query it is cited in, whatever the surface or spelling', () => {
+  expect(g.competitors).toEqual([{ domain: 'rival.com', queries: 4 }, { domain: 'other.com', queries: 1 }])
 })
 
 it('never lists a platform, Google, or the site itself as a competitor', () => {
   const p = g.queries.find(x => x.query === 'platforms only')!
   expect(p.losing).toBe(false)
-  expect(p.surfaces[0].citedInstead).toEqual([])
+  expect(p.instead).toEqual([])
   expect(g.hasUnknownSources).toBe(true)
 })
 
 it('names nobody "instead" where the site was cited, and puts losses first', () => {
   const won = g.queries.find(x => x.query === 'won')!
-  expect(won.surfaces.map(s => s.citedInstead)).toEqual([[], ['rival.com']])
+  expect(won.instead).toEqual([])
+  expect(g.queries.find(x => x.query === 'named only')).toMatchObject({ losing: false, instead: ['rival.com'] })
   expect(g.queries.slice(0, 2).map(x => x.query)).toEqual(['lost twice', 'lost once'])
 })
 
 it('keeps a failed lookup apart from an answer without the brand', () => {
-  expect(g.queries.find(x => x.query === 'lost once')!.surfaces.map(s => s.state)).toEqual(['answered', 'unchecked'])
+  expect(surfacesText(g.queries.find(x => x.query === 'lost once')!)).toBe('AI Overview, AI Mode not checked')
+  expect(g.queries.find(x => x.query === 'failed')!.state).toBe('unchecked')
+})
+
+it('explains a scan with nothing to read instead of scoring it zero', () => {
+  expect(emptyReason(g)).toBeNull()
+  expect(emptyReason(gapReport([q('a', null, null)], 'me.com'))!.title).toContain('couldn’t read')
+  expect(emptyReason(gapReport([q('a', none, none)], 'me.com'))!.title).toContain('no AI answers')
 })
 
 it('writes the headline, and only claims a ranking when there was one', () => {

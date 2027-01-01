@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { LockedState } from '@/components/ui'
 import type { PromptOutcome } from '@/lib/ai-visibility'
 import AiPresencePanel from './presence'
-import { Results, type RunResult } from './results'
+import { Results, ScopeNote, type RunResult } from './results'
 
 type Outcome = PromptOutcome
 type SurfaceTotals = RunResult['totals']['aiMode']
@@ -208,21 +208,11 @@ export default function AiVisibilityPage() {
         </div>
       ) : (
       <div className="p-6 max-w-5xl mx-auto space-y-5">
-        {/* What this measures, stated before the button, because "AI visibility" is a phrase
-            other products use for different things. */}
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4">
-          <p className="text-xs text-slate-600 leading-relaxed">
-            <span className="font-bold text-slate-800">Every number here is read from a real AI answer.</span>{' '}
-            We ask Google&rsquo;s AI Overviews and AI Mode the questions <em>this business</em>{' '}
-            already appears for &mdash; from its Search Console when it is a property you have
-            connected, otherwise from the keywords the domain ranks for &mdash; then count whether
-            the answer names you and which sources it cited instead. Nothing is predicted or
-            modelled. We measure Google&rsquo;s AI answers precisely, the surface that drives the
-            most search traffic. ChatGPT, Gemini and Perplexity are a separate surface we
-            don&rsquo;t guess at.
-          </p>
-        </div>
+        {/* A finished scan leads, and the form to run another moves below it. */}
+        {result && error && <p className="m-0 text-sm font-medium text-red-600">{error}</p>}
+        {result ? <Results key={result.id} result={result} /> : <ScopeNote />}
 
+        {result && <h2 className="pt-4 text-sm font-bold text-slate-800">Run another scan</h2>}
         <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4">
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
@@ -278,7 +268,7 @@ export default function AiVisibilityPage() {
             </div>
           )}
 
-          {error && <p className="text-xs text-red-600 font-medium">{error}</p>}
+          {error && !result && <p className="text-xs text-red-600 font-medium">{error}</p>}
 
           <div className="flex items-center gap-3 flex-wrap">
             <button
@@ -296,8 +286,6 @@ export default function AiVisibilityPage() {
             {!running && <span className="text-[11px] text-slate-400">3 analysis credits &middot; about a minute</span>}
           </div>
         </div>
-
-        {result && <Results key={result.id} result={result} />}
 
         {past.length > 0 && (
           <div className="rounded-2xl border border-slate-200 bg-white p-5">

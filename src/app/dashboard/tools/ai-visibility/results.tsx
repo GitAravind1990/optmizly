@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { exportAiVisibilityPDF } from '@/lib/export'
 import {
-  gapRemainder, gapReport, gapSentence, queriesPhrase, rankLabel,
-  type PromptSource, type SurfaceRead,
+  emptyReason, gapRemainder, gapReport, gapSentence, queriesPhrase, rankLabel, surfacesText,
+  type PromptSource, type QueryRead,
 } from '@/lib/ai-visibility-gap'
 import type { PromptOutcome } from '@/lib/ai-visibility'
+import { toHost } from '@/lib/ai-presence/derive'
 import { ALL_TOOLS } from '@/lib/tools'
 
 type SurfaceTotals = { mentions: number; cited: number; answers: number; failed: number }
@@ -24,21 +25,23 @@ export type RunResult = {
   outcomes: PromptOutcome[]
 }
 
-const TOP_COMPETITORS = 10
+const FIRST_ROWS = 10
 
-const FIXES = [
-  { id: 'optimizer', what: 'Content', why: 'Answer the query more directly and completely than the page Google cites.' },
-  { id: 'seo-audit', what: 'Schema', why: 'Check the page’s structured data, so Google can tell what it is about.' },
-  { id: 'citation', what: 'AEO', why: 'Get a plan for earning citations in AI answers.' },
-]
+const CARD = 'rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-900'
+const HEADING = 'm-0 text-base font-bold text-slate-900 dark:text-slate-100'
+const MUTED = 'text-slate-500 dark:text-slate-400'
+const LINK = 'font-semibold text-blue-600 hover:underline dark:text-blue-400'
+
+const toolHref = (id: string) => ALL_TOOLS.find(t => t.id === id)?.href ?? '/dashboard'
 
 export function Results({ result }: { result: RunResult }) {
   const top = useRef<HTMLDivElement>(null)
   const [onlyLosing, setOnlyLosing] = useState(false)
+  const [allRows, setAllRows] = useState(false)
   const [allCompetitors, setAllCompetitors] = useState(false)
   const [ranks, setRanks] = useState<Record<string, number>>({})
 
-  // The form sits above, so bring the answer into view when a run finishes or is opened.
+  // Past runs are opened from the bottom of the page, so bring the answer into view.
   useEffect(() => { top.current?.scrollIntoView({ block: 'start' }) }, [result.id])
 
   useEffect(() => {
@@ -52,166 +55,163 @@ export function Results({ result }: { result: RunResult }) {
   }, [result.id, result.promptSource])
 
   const g = gapReport(result.outcomes, result.domain)
+  const empty = emptyReason(g)
   const remainder = gapRemainder(g)
-  const competitors = allCompetitors ? g.competitors : g.competitors.slice(0, TOP_COMPETITORS)
-  const rows = onlyLosing ? g.queries.filter(q => q.losing) : g.queries
+  const failed = result.totals.aiOverview.failed + result.totals.aiMode.failed
+  const competitors = allCompetitors ? g.competitors : g.competitors.slice(0, FIRST_ROWS)
+  const matching = onlyLosing ? g.queries.filter(q => q.losing) : g.queries
+  const rows = allRows ? matching : matching.slice(0, FIRST_ROWS)
 
   return (
-    <div id="aiv-results" ref={top} className="scroll-mt-20 space-y-5">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
-        <p className="m-0 text-xl font-bold leading-snug text-slate-900 sm:text-2xl">
-          {gapSentence(g, result.promptSource)}
-        </p>
-        <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
-          <Chip value={`${g.named}/${g.total}`} label="Named" />
-          <Chip value={`${g.cited}/${g.total}`} label="Cited" />
-          <Chip value={String(g.losing)} label={g.losing === 1 ? 'Query losing' : 'Queries losing'} bad={g.losing > 0} />
-        </div>
-        {remainder && <p className="m-0 mt-3 text-xs text-slate-500">{remainder}</p>}
-      </section>
+    <div id="aiv-results" ref={top} className="scroll-mt-20 space-y-4">
+      <p className={`m-0 text-xs ${MUTED}`}>
+        Brand <b className="text-slate-800 dark:text-slate-200">{result.brand}</b>
+        {result.domain && <> &middot; <b className="break-all text-slate-800 dark:text-slate-200">{toHost(result.domain)}</b></>}
+        {' '}&middot; {g.total} queries checked on Google AI Overviews and AI Mode
+      </p>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="text-sm font-bold text-slate-800">Who&rsquo;s named instead of you</h2>
-        <p className="mt-1 text-xs text-slate-500">
-          Sites Google&rsquo;s AI answers cite on the queries you&rsquo;re losing, and how many each one wins.
-          General platforms such as Wikipedia, Reddit and YouTube are left out.
-        </p>
-        {competitors.length === 0 ? (
-          <p className="m-0 mt-3 text-sm text-slate-600">No competitor is winning a query you are missing from.</p>
-        ) : (
-          <ol className="m-0 mt-3 list-none space-y-1.5 p-0">
-            {competitors.map((c, i) => (
-              <li key={c.domain} className="flex items-center gap-3 text-sm">
-                <span className="w-5 shrink-0 text-right text-xs tabular-nums text-slate-400">{i + 1}</span>
-                <span className="w-32 shrink-0 truncate font-semibold text-slate-800 sm:w-60" title={c.domain}>{c.domain}</span>
-                <span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-                  <span className="block h-full rounded-full bg-red-400" style={{ width: `${(c.won / g.losing) * 100}%` }} />
-                </span>
-                <span className="w-20 shrink-0 text-right text-xs tabular-nums text-slate-600">
-                  {c.won} {c.won === 1 ? 'query' : 'queries'}
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
-        {g.competitors.length > TOP_COMPETITORS && (
-          <button onClick={() => setAllCompetitors(v => !v)} className="mt-3 text-xs font-semibold text-blue-600 hover:underline">
-            {allCompetitors ? 'Show fewer' : `Show all ${g.competitors.length}`}
-          </button>
-        )}
-        {g.hasUnknownSources && (
-          <p className="m-0 mt-3 text-[11px] text-amber-700">
-            Some sources in this older scan were saved without their real address, so they are
-            missing here. Run a new scan for the full list.
-          </p>
-        )}
-      </section>
+      {empty ? (
+        <section className={CARD}>
+          <h2 className={HEADING}>{empty.title}</h2>
+          <p className={`m-0 mt-2 text-sm ${MUTED}`}>{empty.body}</p>
+        </section>
+      ) : (
+        <>
+          <section className={`${CARD} sm:p-6`}>
+            <p className="m-0 max-w-3xl text-lg font-bold leading-snug text-slate-900 dark:text-slate-100 sm:text-xl">
+              {gapSentence(g, result.promptSource)}
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <Tile value={g.named} of={g.total} label="Named" />
+              <Tile value={g.cited} of={g.total} label="Cited" />
+              <Tile value={g.losing} label={`${g.losing === 1 ? 'Query' : 'Queries'} a competitor won`} warn={g.losing > 0} />
+            </div>
+            {remainder && <p className={`m-0 mt-3 text-xs ${MUTED}`}>{remainder}</p>}
+          </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-slate-800">Fix list</h2>
-          <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600">
-            <input type="checkbox" checked={onlyLosing} onChange={e => setOnlyLosing(e.target.checked)} />
-            Only queries I&rsquo;m losing ({g.losing})
-          </label>
-        </div>
-        {rows.length === 0 ? (
-          <p className="m-0 mt-3 text-sm text-slate-600">You aren&rsquo;t losing any of these queries to a competitor.</p>
-        ) : (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
-              <thead>
-                <tr className="text-left text-[10px] uppercase tracking-wider text-slate-400">
-                  <th className="pb-2 font-bold">Query</th>
-                  <th className="pb-2 font-bold">Google rank</th>
-                  <th className="pb-2 font-bold">Surface</th>
-                  <th className="pb-2 font-bold">Named</th>
-                  <th className="pb-2 font-bold">Cited</th>
-                  <th className="pb-2 font-bold">Competitor cited instead</th>
-                </tr>
-              </thead>
-              {rows.map((q, i) => (
-                <tbody key={i} data-query className="border-t border-slate-100">
-                  {q.surfaces.map((s, j) => (
-                    <tr key={s.label}>
-                      {j === 0 && (
-                        <>
-                          <td rowSpan={2} className="py-2 pr-3 align-top text-slate-800">
-                            {q.query}
-                            {q.losing && <span className="ml-2 rounded-full bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-red-700">Losing</span>}
-                          </td>
-                          <td rowSpan={2} className="py-2 pr-3 align-top tabular-nums text-slate-600">
-                            {rankLabel(q.query, result.promptSource, ranks)}
-                          </td>
-                        </>
-                      )}
-                      <td className="py-1.5 pr-3 text-xs text-slate-500">{s.label}</td>
-                      <SurfaceCells s={s} />
+          {g.competitors.length > 0 && (
+            <section className={CARD}>
+              <h2 className={HEADING}>Who&rsquo;s named instead of you</h2>
+              <p className={`m-0 mb-4 mt-1 text-xs ${MUTED}`}>
+                Domains Google&rsquo;s AI answers cite across your queries, including ones where you appear
+                too. General platforms such as Wikipedia, Reddit and YouTube are left out.
+              </p>
+              <ol className="m-0 list-none space-y-3 p-0 sm:space-y-2.5">
+                {competitors.map(c => (
+                  <li key={c.domain} className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm sm:flex-nowrap">
+                    <span className="min-w-0 flex-1 truncate font-semibold text-slate-800 dark:text-slate-200 sm:w-60 sm:flex-none" title={c.domain}>{c.domain}</span>
+                    <span className="order-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800 sm:order-none sm:w-auto sm:flex-1">
+                      <span className="block h-full rounded-full bg-gradient-to-r from-brand-600 to-cyan-400"
+                        style={{ width: `${(c.queries / g.competitors[0].queries) * 100}%` }} />
+                    </span>
+                    <span className={`shrink-0 text-right text-xs tabular-nums sm:w-28 ${MUTED}`}>{c.queries} of your queries</span>
+                  </li>
+                ))}
+              </ol>
+              {g.competitors.length > FIRST_ROWS && (
+                <button onClick={() => setAllCompetitors(v => !v)} className={`mt-3 text-xs ${LINK}`}>
+                  {allCompetitors ? 'Show fewer' : `View all ${g.competitors.length}`}
+                </button>
+              )}
+              {g.hasUnknownSources && (
+                <p className="m-0 mt-3 text-[11px] text-amber-700 dark:text-amber-400">
+                  Some sources in this older scan were saved without their real address, so they are
+                  missing here. Run a new scan for the full list.
+                </p>
+              )}
+            </section>
+          )}
+
+          <section className={CARD}>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h2 className={HEADING}>Your fix list</h2>
+              <div className="flex flex-wrap gap-2">
+                <Pill on={!onlyLosing} onClick={() => setOnlyLosing(false)}>All {g.total}</Pill>
+                <Pill on={onlyLosing} onClick={() => setOnlyLosing(true)}>Only queries I&rsquo;m losing</Pill>
+              </div>
+            </div>
+            {rows.length === 0 ? (
+              <p className={`m-0 text-sm ${MUTED}`}>You aren&rsquo;t losing any of these queries to a competitor.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[720px] text-sm">
+                  <thead>
+                    <tr className={`border-b-2 border-slate-200 text-left text-[11px] uppercase tracking-wide dark:border-slate-700 ${MUTED}`}>
+                      {['Query', 'Your Google rank', 'Named', 'Cited', 'Named instead', 'Surface'].map(h => (
+                        <th key={h} className="whitespace-nowrap py-2.5 pr-4 font-bold">{h}</th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              ))}
-            </table>
+                  </thead>
+                  <tbody>
+                    {rows.map((q, i) => (
+                      <tr key={i} data-query className="border-b border-slate-100 dark:border-slate-800">
+                        <td className="py-2.5 pr-4 font-semibold text-slate-800 dark:text-slate-200">{q.query}</td>
+                        <td className={`py-2.5 pr-4 tabular-nums ${MUTED}`}>{rankLabel(q.query, result.promptSource, ranks)}</td>
+                        <AnswerCells q={q} />
+                        <td className={`py-2.5 text-xs ${MUTED}`}>{surfacesText(q)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {matching.length > FIRST_ROWS && (
+              <p className={`m-0 mt-3 text-xs ${MUTED}`}>
+                Showing {rows.length} of {matching.length} queries.{' '}
+                <button onClick={() => setAllRows(v => !v)} className={LINK}>{allRows ? 'Show fewer' : 'View all'}</button>
+              </p>
+            )}
+            <p className="m-0 mt-2 text-[11px] text-slate-400 dark:text-slate-500">{RANK_NOTE[result.promptSource]}</p>
+          </section>
+
+          <div className={`px-1 pt-1 text-xs ${MUTED}`}>
+            <div className="flex flex-wrap items-baseline gap-x-7 gap-y-1">
+              <Count n={result.totalMentions}>total mentions</Count>
+              <Count n={result.totalCitations}>times cited</Count>
+              <Count n={result.promptsRun}>prompts checked</Count>
+            </div>
+            <p className="m-0 mt-1">
+              Counted across the {queriesPhrase(result.promptsRun, result.promptSource)}, on Google AI Overviews and AI Mode.
+              {failed > 0 && ` ${failed} of ${result.promptsRun * 2} lookups did not complete and are marked “not checked”.`}
+            </p>
           </div>
-        )}
-        <p className="m-0 mt-3 text-[11px] text-slate-400">{RANK_NOTE[result.promptSource]}</p>
-      </section>
+        </>
+      )}
 
-      <section className="rounded-2xl border border-blue-200 bg-blue-50 p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-bold text-slate-900">Fix these gaps</h2>
-          <button
-            onClick={() => exportAiVisibilityPDF({ ...result, ranks })}
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
-          >
-            Export client report
-          </button>
-        </div>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          {FIXES.map(f => {
-            const tool = ALL_TOOLS.find(t => t.id === f.id)
-            return tool && (
-              <Link key={f.id} href={tool.href} className="rounded-xl border border-slate-200 bg-white p-4 no-underline hover:border-blue-400">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">{f.what}</span>
-                <span className="mt-0.5 block text-sm font-bold text-blue-700">{tool.label} &rarr;</span>
-                <span className="mt-1 block text-xs text-slate-600">{f.why}</span>
-              </Link>
-            )
-          })}
-        </div>
-      </section>
+      <ScopeNote />
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-xs text-slate-500">
-          <span><b className="text-slate-800">{result.totalMentions.toLocaleString()}</b> total mentions</span>
-          <span><b className="text-slate-800">{result.totalCitations.toLocaleString()}</b> times cited</span>
-          <span><b className="text-slate-800">{result.promptsRun.toLocaleString()}</b> queries checked</span>
+      {!empty && (
+        <div>
+          <div className="flex flex-wrap gap-3">
+            <Link href={toolHref('optimizer')} className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white no-underline hover:bg-blue-700">
+              Fix these gaps
+            </Link>
+            <button
+              onClick={() => exportAiVisibilityPDF({ ...result, ranks })}
+              className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-800 hover:bg-slate-50 dark:border-slate-600 dark:bg-transparent dark:text-slate-100 dark:hover:bg-slate-800"
+            >
+              Export client report
+            </button>
+          </div>
+          <p className={`m-0 mt-2 text-xs ${MUTED}`}>
+            Opens Content Optimizer. You can also{' '}
+            <Link href={toolHref('seo-audit')} className={LINK}>check the page&rsquo;s schema</Link> or{' '}
+            <Link href={toolHref('citation')} className={LINK}>plan how to get cited</Link>.
+          </p>
         </div>
-        <p className="m-0 mt-1 text-[11px] text-slate-400">
-          Across the {queriesPhrase(result.promptsRun, result.promptSource)}, on Google AI Overviews and AI Mode.
-        </p>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[420px] text-xs">
-            <thead>
-              <tr className="text-[10px] uppercase tracking-wider text-slate-400">
-                <th className="pb-2 text-left font-bold">Surface</th>
-                <th className="pb-2 text-right font-bold">AI answers found</th>
-                <th className="pb-2 text-right font-bold">Mentions</th>
-                <th className="pb-2 text-right font-bold">Cited</th>
-                <th className="pb-2 text-right font-bold">Not checked</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              <SurfaceRow label="AI Overviews" t={result.totals.aiOverview} of={result.promptsRun} />
-              <SurfaceRow label="AI Mode" t={result.totals.aiMode} of={result.promptsRun} />
-            </tbody>
-          </table>
-        </div>
-        <p className="m-0 mt-3 text-[11px] text-slate-400">
-          &ldquo;AI answers found&rdquo; counts queries where Google produced an AI answer at all. No AI
-          answer is a real result. &ldquo;Not checked&rdquo; means the lookup itself did not complete.
-        </p>
-      </section>
+      )}
+    </div>
+  )
+}
+
+export function ScopeNote() {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-xs leading-relaxed text-slate-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-400">
+      <b className="text-slate-800 dark:text-slate-200">Every number here is read from a real AI answer.</b>{' '}
+      We measure Google&rsquo;s AI answers precisely, the surface that drives the most search traffic.
+      Nothing is predicted or modelled. ChatGPT, Gemini and Perplexity are a separate surface we
+      don&rsquo;t guess at, and aren&rsquo;t included yet.{' '}
+      <Link href="/tools/ai-search-readiness#why-no-score" target="_blank" className={LINK}>Why some sites can&rsquo;t be scanned</Link>
     </div>
   )
 }
@@ -222,49 +222,60 @@ const RANK_NOTE: Record<PromptSource, string> = {
   keywords: 'These queries came from a topic, not from this site’s rankings, so no Google rank is recorded.',
 }
 
-function Chip({ value, label, bad = false }: { value: string; label: string; bad?: boolean }) {
+function Tile({ value, of, label, warn = false }: { value: number; of?: number; label: string; warn?: boolean }) {
   return (
-    <div className={`rounded-xl border px-3 py-3 sm:px-4 ${bad ? 'border-red-200 bg-red-50' : 'border-slate-200 bg-slate-50'}`}>
-      <div className={`text-2xl font-black tabular-nums sm:text-3xl ${bad ? 'text-red-700' : 'text-slate-900'}`}>{value}</div>
-      <div className="text-xs font-semibold text-slate-600">{label}</div>
+    <div className={`rounded-xl border px-4 py-3.5 ${warn
+      ? 'border-orange-200 bg-orange-50 dark:border-orange-900 dark:bg-orange-950'
+      : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950'}`}>
+      <div className={`text-3xl font-black leading-none tabular-nums ${warn ? 'text-orange-700 dark:text-orange-300' : 'text-slate-900 dark:text-slate-100'}`}>
+        {value}{of !== undefined && <span className="text-lg text-slate-400 dark:text-slate-500">/{of}</span>}
+      </div>
+      <div className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">{label}</div>
     </div>
   )
 }
 
+function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button onClick={onClick} aria-pressed={on} className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${on
+      ? 'border-blue-600 bg-blue-600 text-white'
+      : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'}`}>
+      {children}
+    </button>
+  )
+}
+
 /** A failed lookup and a missing AI answer each say so, rather than reading as two "No"s. */
-function SurfaceCells({ s }: { s: SurfaceRead }) {
-  if (s.state !== 'answered') {
+function AnswerCells({ q }: { q: QueryRead }) {
+  if (q.state !== 'answered') {
     return (
-      <td colSpan={3} className={`py-1.5 text-xs ${s.state === 'unchecked' ? 'font-semibold text-amber-600' : 'text-slate-400'}`}>
-        {s.state === 'unchecked' ? 'Not checked' : 'No AI answer'}
+      <td colSpan={3} className={`py-2.5 pr-4 text-xs ${q.state === 'unchecked' ? 'font-semibold text-amber-600 dark:text-amber-400' : MUTED}`}>
+        {q.state === 'unchecked' ? 'Not checked' : 'No AI answer'}
       </td>
     )
   }
-  const more = s.citedInstead.length - 2
+  const more = q.instead.length - 2
   return (
     <>
-      <td className="py-1.5 pr-3 text-xs"><YesNo yes={s.mentions > 0} /></td>
-      <td className="py-1.5 pr-3 text-xs"><YesNo yes={s.cited} /></td>
-      <td className="py-1.5 text-xs text-slate-600" title={s.citedInstead.join(', ')}>
-        {s.citedInstead.length ? s.citedInstead.slice(0, 2).join(', ') : <span className="text-slate-300">—</span>}
-        {more > 0 && <span className="text-slate-400"> +{more} more</span>}
+      <td className="py-2.5 pr-4"><YesNo yes={q.named} /></td>
+      <td className="py-2.5 pr-4"><YesNo yes={q.cited} /></td>
+      <td className="py-2.5 pr-4 text-slate-700 dark:text-slate-300" title={q.instead.join(', ')}>
+        {q.cited ? <span className="font-semibold text-emerald-700 dark:text-emerald-400">You were cited</span>
+          : q.instead.slice(0, 2).join(', ') || '—'}
+        {more > 0 && <span className={MUTED}> +{more} more</span>}
       </td>
     </>
   )
 }
 
 function YesNo({ yes }: { yes: boolean }) {
-  return yes ? <span className="font-bold text-emerald-700">Yes</span> : <span className="font-semibold text-red-600">No</span>
+  return (
+    <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${yes
+      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400'
+      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'}`}>{yes ? 'Yes' : 'No'}</span>
+  )
 }
 
-function SurfaceRow({ label, t, of }: { label: string; t: SurfaceTotals; of: number }) {
-  return (
-    <tr>
-      <td className="py-2 font-semibold text-slate-700">{label}</td>
-      <td className="py-2 text-right tabular-nums text-slate-600">{t.answers} of {of}</td>
-      <td className="py-2 text-right tabular-nums text-slate-600">{t.mentions}</td>
-      <td className="py-2 text-right tabular-nums text-slate-600">{t.cited}</td>
-      <td className={`py-2 text-right tabular-nums ${t.failed > 0 ? 'font-semibold text-amber-600' : 'text-slate-300'}`}>{t.failed}</td>
-    </tr>
-  )
+function Count({ n, children }: { n: number; children: React.ReactNode }) {
+  return <span><b className="text-base text-slate-800 dark:text-slate-200">{n.toLocaleString()}</b> {children}</span>
 }

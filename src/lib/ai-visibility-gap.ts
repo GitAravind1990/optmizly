@@ -17,8 +17,8 @@ export type SurfaceRead = {
   state: 'answered' | 'no-answer' | 'unchecked'
   mentions: number
   cited: boolean
-  /** Other sites cited in an answer that did not cite this one. */
-  citedInstead: string[]
+  /** Other sites the answer cited, whether or not it cited this one too. */
+  rivals: string[]
 }
 
 export type QueryRead = {
@@ -27,6 +27,10 @@ export type QueryRead = {
   cited: boolean
   /** A competitor was cited, and this brand was neither named nor cited on either surface. */
   losing: boolean
+  /** What happened overall: one answered surface is enough to read the query. */
+  state: SurfaceRead['state']
+  /** Sites cited where this one was not. Empty when it was cited anywhere. */
+  instead: string[]
   surfaces: [SurfaceRead, SurfaceRead]
 }
 
@@ -41,7 +45,8 @@ export type GapReport = {
   absent: number
   /** Losing queries first, otherwise in the order they were checked. */
   queries: QueryRead[]
-  competitors: Array<{ domain: string; won: number }>
+  /** Queries each competitor was cited in, including ones this brand appears in too. */
+  competitors: Array<{ domain: string; queries: number }>
   /** Older scans stored Google's redirect address where the real source should be. */
   hasUnknownSources: boolean
 }
@@ -55,11 +60,11 @@ const isPlatform = (host: string) =>
 export function gapReport(outcomes: PromptOutcome[], domain: string | null): GapReport {
   const own = toHost(domain)
   let hasUnknownSources = false
-  const wins = new Map<string, number>()
+  const seenIn = new Map<string, number>()
 
   const read = (label: SurfaceRead['label'], s: SurfaceOutcome | null): SurfaceRead => {
-    if (s === null) return { label, state: 'unchecked', mentions: 0, cited: false, citedInstead: [] }
-    if (!s.answerPresent) return { label, state: 'no-answer', mentions: 0, cited: false, citedInstead: [] }
+    if (s === null) return { label, state: 'unchecked', mentions: 0, cited: false, rivals: [] }
+    if (!s.answerPresent) return { label, state: 'no-answer', mentions: 0, cited: false, rivals: [] }
     const hosts = [...new Set(s.citedDomains.map(toHost).filter((h): h is string => !!h))]
     if (hosts.includes('google.com')) hasUnknownSources = true
     return {
@@ -67,7 +72,7 @@ export function gapReport(outcomes: PromptOutcome[], domain: string | null): Gap
       state: 'answered',
       mentions: s.mentions,
       cited: s.cited,
-      citedInstead: s.cited ? [] : hosts.filter(h => !isPlatform(h) && !(own && isOn(h, own))),
+      rivals: hosts.filter(h => !isPlatform(h) && !(own && isOn(h, own))),
     }
   }
 
@@ -75,29 +80,27 @@ export function gapReport(outcomes: PromptOutcome[], domain: string | null): Gap
     const surfaces: QueryRead['surfaces'] = [read('AI Overview', o.aiOverview), read('AI Mode', o.aiMode)]
     const named = surfaces.some(s => s.mentions > 0)
     const cited = surfaces.some(s => s.cited)
-    const rivals = new Set(surfaces.flatMap(s => s.citedInstead))
-    const losing = !named && !cited && rivals.size > 0
-    if (losing) for (const r of rivals) wins.set(r, (wins.get(r) ?? 0) + 1)
-    return { query: o.prompt, named, cited, losing, surfaces }
+    const rivals = [...new Set(surfaces.flatMap(s => s.rivals))]
+    for (const r of rivals) seenIn.set(r, (seenIn.get(r) ?? 0) + 1)
+    // A query with one failed lookup and no answer on the other is unknown, not unanswered.
+    const state = (['answered', 'unchecked'] as const).find(x => surfaces.some(s => s.state === x)) ?? 'no-answer'
+    return { query: o.prompt, named, cited, losing: !named && !cited && rivals.length > 0, state, instead: cited ? [] : rivals, surfaces }
   })
 
   const rest = queries.filter(q => !q.named && !q.cited && !q.losing)
-  const answered = (q: QueryRead) => q.surfaces.some(s => s.state === 'answered')
-  const failed = (q: QueryRead) => q.surfaces.some(s => s.state === 'unchecked')
 
   return {
     total: queries.length,
     named: queries.filter(q => q.named).length,
     cited: queries.filter(q => q.cited).length,
     losing: queries.filter(q => q.losing).length,
-    absent: rest.filter(answered).length,
-    // A query with one failed lookup and no answer on the other is unknown, not unanswered.
-    unchecked: rest.filter(q => !answered(q) && failed(q)).length,
-    noAnswer: rest.filter(q => !answered(q) && !failed(q)).length,
+    absent: rest.filter(q => q.state === 'answered').length,
+    unchecked: rest.filter(q => q.state === 'unchecked').length,
+    noAnswer: rest.filter(q => q.state === 'no-answer').length,
     queries: [...queries.filter(q => q.losing), ...queries.filter(q => !q.losing)],
-    competitors: [...wins.entries()]
-      .map(([domain, won]) => ({ domain, won }))
-      .sort((a, b) => b.won - a.won || a.domain.localeCompare(b.domain)),
+    competitors: [...seenIn.entries()]
+      .map(([domain, queries]) => ({ domain, queries }))
+      .sort((a, b) => b.queries - a.queries || a.domain.localeCompare(b.domain)),
     hasUnknownSources,
   }
 }
@@ -131,10 +134,31 @@ export function gapRemainder(g: GapReport): string | null {
   return parts.length ? `${parts.join(', ')}.` : null
 }
 
+/** Why a scan has no gap to show, or null when it does. "0 of 25" would read as a finding. */
+export function emptyReason(g: GapReport): { title: string; body: string } | null {
+  if (g.queries.some(q => q.state === 'answered')) return null
+  if (g.unchecked > 0) return {
+    title: 'We couldn’t read Google’s AI answers for this scan',
+    body: 'The lookups did not complete, so there is no result to show. This says nothing about the site. Please run the scan again later.',
+  }
+  return {
+    title: 'Google showed no AI answers for these queries',
+    body: 'With no AI answer there is nobody to be named, so there is no gap to report. Google adds AI answers to more searches over time, so it is worth checking again.',
+  }
+}
+
 /** What is known about Google rank without another lookup: ranked keywords are picked from the
  *  top 10, Search Console has a measured average, and a topic says nothing about rank. */
 export function rankLabel(query: string, source: PromptSource, ranks: Record<string, number>): string {
   if (source === 'ranked-keywords') return 'Top 10'
   const r = ranks[query]
   return source === 'search-console' && r ? r.toFixed(1) : '—'
+}
+
+/** Which surfaces the row was read from, naming any that could not be. */
+export function surfacesText(q: QueryRead): string {
+  return q.surfaces
+    .filter(s => s.state !== 'no-answer')
+    .map(s => (s.state === 'unchecked' ? `${s.label} not checked` : s.label))
+    .join(', ') || '—'
 }
